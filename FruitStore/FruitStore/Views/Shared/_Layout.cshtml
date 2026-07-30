@@ -1,0 +1,420 @@
+@using FruitStore.Interfaces
+@inject ISiteSettingsRepository SettingsRepo
+@{
+    var settings    = await SettingsRepo.GetAsync();
+    var cartService = Context.RequestServices.GetService<ICartService>();
+    var cartCount   = cartService?.GetCartCount() ?? 0;
+    var curCtrl     = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
+    var curAction   = ViewContext.RouteData.Values["action"]?.ToString()     ?? "";
+    var successMsg  = TempData["Success"]?.ToString();
+    var errorMsg    = TempData["Error"]?.ToString();
+}
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - @settings.SiteName</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.rtl.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+   
+    @await RenderSectionAsync("Styles", required: false)
+    <style>
+        @@keyframes gradientShift { 0%{background-position:0% center} 100%{background-position:200% center} }
+        .footer-link { color:#6c757d; transition:all .3s ease; padding:2px 0; display:inline-block; }
+        .footer-link:hover { color:#1ab870!important; }
+    </style>
+
+</head>
+<body>
+
+<!-- ══ DESKTOP NAVBAR ══ -->
+<nav class="navbar navbar-expand-lg navbar-light bg-white shadow-sm sticky-top d-none d-lg-flex">
+    <div class="container">
+        <a class="navbar-brand fw-bold text-success" asp-controller="Home" asp-action="Index">
+            @if (!string.IsNullOrEmpty(settings.LogoPath))
+            { <img src="@settings.LogoPath" alt="@settings.SiteName" height="38" class="me-2" /> }
+            else { <i class="bi bi-apple me-2"></i> }
+            @settings.SiteName
+        </a>
+
+        <div class="d-flex align-items-center gap-1 ms-4">
+            <a class="nav-link px-3 @(curCtrl=="Home"?"fw-semibold text-success":"")"
+               asp-controller="Home" asp-action="Index">الرئيسية</a>
+            <a class="nav-link px-3 @(curCtrl=="Products"?"fw-semibold text-success":"")"
+               asp-controller="Products" asp-action="Index">المنتجات</a>
+        </div>
+
+        <div class="ms-auto d-flex align-items-center gap-2">
+            <a class="btn btn-light position-relative px-3" asp-controller="Cart" asp-action="Index">
+                <i class="bi bi-cart3 fs-5"></i>
+                @if (cartCount > 0)
+                {
+                    <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-success" style="font-size:.65rem">@cartCount</span>
+                }
+            </a>
+
+            @if (User.Identity?.IsAuthenticated == true)
+            {
+                if (User.IsInRole("Admin"))
+                {
+                    <a class="btn btn-outline-danger btn-sm" asp-controller="Admin" asp-action="Index">
+                        <i class="bi bi-shield-lock me-1"></i>الإدارة
+                    </a>
+                }
+                <div class="dropdown">
+                    <button class="btn btn-light dropdown-toggle d-flex align-items-center gap-2" data-bs-toggle="dropdown">
+                        <i class="bi bi-person-circle"></i>
+                        <span class="d-none d-xl-inline">@User.Identity.Name</span>
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end shadow border-0" style="min-width:200px">
+                        <li class="px-3 py-2">
+                            <small class="text-muted">مسجّل الدخول بـ</small>
+                            <p class="mb-0 fw-semibold small text-truncate" style="max-width:160px">@User.Identity.Name</p>
+                        </li>
+                        <li><hr class="dropdown-divider my-1" /></li>
+                        <li><a class="dropdown-item" asp-controller="Account" asp-action="Dashboard"><i class="bi bi-speedometer2 me-2 text-muted"></i>لوحة التحكم</a></li>
+                        <li><a class="dropdown-item" asp-controller="Account" asp-action="Orders"><i class="bi bi-receipt me-2 text-muted"></i>طلباتي</a></li>
+                        <li><a class="dropdown-item" asp-controller="Account" asp-action="Addresses"><i class="bi bi-geo-alt me-2 text-muted"></i>عناويني</a></li>
+                        <li><a class="dropdown-item" asp-controller="Account" asp-action="Profile"><i class="bi bi-person me-2 text-muted"></i>ملفي الشخصي</a></li>
+                        <li><hr class="dropdown-divider my-1" /></li>
+                        <li>
+                            <form method="post" asp-controller="Account" asp-action="Logout">
+                                @Html.AntiForgeryToken()
+                                <button type="submit" class="dropdown-item text-danger">
+                                    <i class="bi bi-box-arrow-left me-2"></i>تسجيل الخروج
+                                </button>
+                            </form>
+                        </li>
+                    </ul>
+                </div>
+            }
+            else
+            {
+                <a class="btn btn-outline-secondary btn-sm" asp-controller="Account" asp-action="Login">دخول</a>
+                <a class="btn btn-success btn-sm" asp-controller="Account" asp-action="Register">إنشاء حساب</a>
+            }
+        </div>
+    </div>
+</nav>
+
+<!-- ══ MOBILE TOP BAR ══ -->
+<header class="d-flex d-lg-none align-items-center justify-content-between bg-white shadow-sm px-3 sticky-top mobile-topbar">
+    <button class="btn btn-light border-0 p-2" type="button"
+            data-bs-toggle="offcanvas" data-bs-target="#mobileMenu">
+        <i class="bi bi-list fs-4"></i>
+    </button>
+    <a class="text-success fw-bold text-decoration-none fs-5" asp-controller="Home" asp-action="Index">
+        @if (!string.IsNullOrEmpty(settings.LogoPath))
+        { <img src="@settings.LogoPath" alt="@settings.SiteName" height="30" class="me-1" /> }
+        else { <i class="bi bi-apple me-1"></i> }
+        @settings.SiteName
+    </a>
+    <a class="btn btn-light border-0 p-2 position-relative" asp-controller="Cart" asp-action="Index">
+        <i class="bi bi-cart3 fs-5"></i>
+        @if (cartCount > 0)
+        {
+            <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-success" style="font-size:.6rem">@cartCount</span>
+        }
+    </a>
+</header>
+
+<!-- ══ MOBILE OFFCANVAS ══ -->
+<div class="offcanvas offcanvas-start mobile-sidebar" tabindex="-1" id="mobileMenu" style="max-width:280px;width:85%">
+    <div class="offcanvas-header border-bottom">
+        <span class="fw-bold text-success"><i class="bi bi-apple me-2"></i>@settings.SiteName</span>
+        <button type="button" class="btn-close" data-bs-dismiss="offcanvas"></button>
+    </div>
+    <div class="offcanvas-body d-flex flex-column p-0">
+        @if (User.Identity?.IsAuthenticated == true)
+        {
+            <div class="px-4 py-3 bg-success-subtle border-bottom">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="bg-success rounded-circle d-flex align-items-center justify-content-center text-white" style="width:40px;height:40px;min-width:40px">
+                        <i class="bi bi-person-fill"></i>
+                    </div>
+                    <div class="overflow-hidden">
+                        <p class="mb-0 fw-semibold small text-truncate">@User.Identity.Name</p>
+                        <small class="text-muted">@(User.IsInRole("Admin") ? "مدير" : "عميل")</small>
+                    </div>
+                </div>
+            </div>
+        }
+
+        <nav class="flex-grow-1 py-2" id="sidebarNav">
+            <a class="sidebar-link @(curCtrl=="Home"?"active":"")"
+               href="@Url.Action("Index","Home")">
+                <i class="bi bi-house-door"></i><span>الرئيسية</span>
+            </a>
+            <a class="sidebar-link @(curCtrl=="Products"?"active":"")"
+               href="@Url.Action("Index","Products")">
+                <i class="bi bi-shop"></i><span>المنتجات</span>
+            </a>
+            <a class="sidebar-link @(curCtrl=="Cart"?"active":"")"
+               href="@Url.Action("Index","Cart")">
+                <i class="bi bi-cart3"></i><span>السلة</span>
+                @if (cartCount > 0) { <span class="badge bg-success ms-auto">@cartCount</span> }
+            </a>
+
+            @if (User.Identity?.IsAuthenticated == true)
+            {
+                <div class="sidebar-section-label">حسابي</div>
+                <a class="sidebar-link @(curCtrl=="Account"&&curAction=="Dashboard"?"active":"")"
+                   href="@Url.Action("Dashboard","Account")">
+                    <i class="bi bi-speedometer2"></i><span>لوحة التحكم</span>
+                </a>
+                <a class="sidebar-link @(curCtrl=="Account"&&curAction=="Orders"?"active":"")"
+                   href="@Url.Action("Orders","Account")">
+                    <i class="bi bi-receipt"></i><span>طلباتي</span>
+                </a>
+                <a class="sidebar-link @(curCtrl=="Account"&&curAction=="Addresses"?"active":"")"
+                   href="@Url.Action("Addresses","Account")">
+                    <i class="bi bi-geo-alt"></i><span>عناويني</span>
+                </a>
+                <a class="sidebar-link @(curCtrl=="Account"&&curAction=="Profile"?"active":"")"
+                   href="@Url.Action("Profile","Account")">
+                    <i class="bi bi-person-gear"></i><span>ملفي الشخصي</span>
+                </a>
+                @if (User.IsInRole("Admin"))
+                {
+                    <div class="sidebar-section-label">الإدارة</div>
+                    <a class="sidebar-link text-danger @(curCtrl=="Admin"?"active":"")"
+                       href="@Url.Action("Index","Admin")">
+                        <i class="bi bi-shield-lock"></i><span>لوحة الإدارة</span>
+                    </a>
+                }
+            }
+            else
+            {
+                <div class="sidebar-section-label">الحساب</div>
+                <a class="sidebar-link @(curCtrl=="Account"&&curAction=="Login"?"active":"")"
+                   href="@Url.Action("Login","Account")">
+                    <i class="bi bi-box-arrow-in-left"></i><span>دخول</span>
+                </a>
+                <a class="sidebar-link @(curCtrl=="Account"&&curAction=="Register"?"active":"")"
+                   href="@Url.Action("Register","Account")">
+                    <i class="bi bi-person-plus"></i><span>إنشاء حساب</span>
+                </a>
+            }
+        </nav>
+
+        @if (User.Identity?.IsAuthenticated == true)
+        {
+            <div class="border-top p-3">
+                <form method="post" asp-controller="Account" asp-action="Logout">
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="btn btn-outline-danger w-100">
+                        <i class="bi bi-box-arrow-left me-2"></i>تسجيل الخروج
+                    </button>
+                </form>
+            </div>
+        }
+    </div>
+</div>
+
+<!-- ══ FLASH MESSAGES ══ -->
+@if (!string.IsNullOrWhiteSpace(successMsg))
+{
+    <div class="alert alert-success alert-dismissible fade show mb-0 rounded-0" role="alert">
+        <div class="container-fluid container-lg">
+            <i class="bi bi-check-circle me-2"></i>@successMsg
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    </div>
+}
+@if (!string.IsNullOrWhiteSpace(errorMsg))
+{
+    <div class="alert alert-danger alert-dismissible fade show mb-0 rounded-0" role="alert">
+        <div class="container-fluid container-lg">
+            <i class="bi bi-exclamation-triangle me-2"></i>@errorMsg
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    </div>
+}
+
+<main>@RenderBody()</main>
+
+<!-- ══ FOOTER ══ -->
+<footer class="mt-5 py-5" style="background:linear-gradient(135deg,#f8f9fa,#e9ecef);border-top:3px solid transparent;border-image:linear-gradient(90deg,#1ab870,#0d8f5a) 1">
+    <div class="container">
+        <div class="row g-4 align-items-start">
+            <div class="col-12 col-md-4">
+                <h5 class="fw-bold mb-2" style="background:linear-gradient(45deg,#1ab870,#0d8f5a);-webkit-background-clip:text;-webkit-text-fill-color:transparent">@settings.SiteName</h5>
+                <p class="small" style="color:#6c757d;line-height:1.7">@settings.Slogan</p>
+            </div>
+            <div class="col-6 col-md-4">
+                <h6 class="fw-bold mb-3" style="color:#343a40">روابط سريعة</h6>
+                <ul class="list-unstyled">
+                    <li class="mb-1"><a class="text-decoration-none small footer-link" asp-controller="Home" asp-action="Index"><i class="bi bi-chevron-left me-1" style="font-size:10px"></i>الرئيسية</a></li>
+                    <li class="mb-1"><a class="text-decoration-none small footer-link" asp-controller="Products" asp-action="Index"><i class="bi bi-chevron-left me-1" style="font-size:10px"></i>المنتجات</a></li>
+                    <li class="mb-1"><a class="text-decoration-none small footer-link" asp-controller="Cart" asp-action="Index"><i class="bi bi-chevron-left me-1" style="font-size:10px"></i>السلة</a></li>
+                </ul>
+            </div>
+            <div class="col-6 col-md-4">
+                <h6 class="fw-bold mb-3" style="color:#343a40">تواصل معنا</h6>
+                <p class="small mb-2 d-flex align-items-center gap-2" style="color:#6c757d">
+                    <span style="width:28px;height:28px;border-radius:50%;background:linear-gradient(45deg,#1ab87022,#0d8f5a22);display:inline-flex;align-items:center;justify-content:center">
+                        <i class="bi bi-envelope" style="color:#1ab870"></i>
+                    </span>
+                    @settings.ContactEmail
+                </p>
+                <p class="small mb-0 d-flex align-items-center gap-2" style="color:#6c757d">
+                    <span style="width:28px;height:28px;border-radius:50%;background:linear-gradient(45deg,#1ab87022,#0d8f5a22);display:inline-flex;align-items:center;justify-content:center">
+                        <i class="bi bi-telephone" style="color:#0d8f5a"></i>
+                    </span>
+                    @settings.ContactPhone
+                </p>
+            </div>
+        </div>
+        <hr class="border-0 mt-4" style="height:1px;background:linear-gradient(90deg,transparent,#1ab87055,#0d8f5a55,transparent)" />
+        <div class="text-center mt-3" style="font-size:13px">
+            <p class="mb-1" style="color:#6c757d">
+                &copy; @DateTime.Now.Year
+                <span style="background:linear-gradient(45deg,#1ab870,#0d8f5a);-webkit-background-clip:text;-webkit-text-fill-color:transparent;font-weight:600">@settings.SiteName</span>.
+                جميع الحقوق محفوظة. &nbsp;
+                <button id="devTrigger" onclick="openDevCard()"
+                        style="background:none;border:none;cursor:pointer;font-family:inherit;font-size:12px;font-weight:700;color:#6c757d;display:inline-flex;align-items:center;gap:6px;padding:0;transition:color .3s;"
+                        onmouseover="this.style.color='#1ab870'" onmouseout="this.style.color='#6c757d'">
+                    <span style="width:7px;height:7px;border-radius:50%;background:#1ab870;display:inline-block;animation:pulseD 2s infinite;"></span>
+                    تطوير: م. محمد رضا
+                </button>
+            </p>
+        </div>
+    </div>
+</footer>
+
+<script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+<script src="~/js/site.js" asp-append-version="true"></script>
+@await RenderSectionAsync("Scripts", required: false)
+
+<script>
+// ══════════════════════════════════════════════
+//  SIDEBAR NAV FIX
+//  المشكلة: data-bs-dismiss كان بيقفل الـ offcanvas
+//  قبل ما المتصفح ينفذ الـ navigation.
+//  الحل: نقفل الـ offcanvas برمجياً، وبعد ما
+//  animation القفل تخلص (300ms) ننتقل للصفحة.
+// ══════════════════════════════════════════════
+(function () {
+    var nav = document.getElementById('sidebarNav');
+    if (!nav) return;
+
+    nav.addEventListener('click', function (e) {
+        // نلاقي أقرب <a> للـ click
+        var link = e.target.closest('a.sidebar-link');
+        if (!link) return;
+
+        var href = link.getAttribute('href');
+        // لو مفيش href أو هو # أو javascript: منسيبه
+        if (!href || href === '#' || href.startsWith('javascript')) return;
+
+        e.preventDefault(); // وقف السلوك الافتراضي مؤقتاً
+
+        // قفل الـ offcanvas
+        var offcanvasEl = document.getElementById('mobileMenu');
+        var bsOffcanvas = bootstrap.Offcanvas.getInstance(offcanvasEl);
+        if (bsOffcanvas) {
+            offcanvasEl.addEventListener('hidden.bs.offcanvas', function handler() {
+                offcanvasEl.removeEventListener('hidden.bs.offcanvas', handler);
+                window.location.href = href; // انتقل بعد ما الـ animation تخلص
+            }, { once: true });
+            bsOffcanvas.hide();
+        } else {
+            // لو مفيش instance (مش مفتوح)، انتقل مباشرة
+            window.location.href = href;
+        }
+    });
+})();
+</script>
+
+<!-- ══ DEVELOPER CARD OVERLAY ══ -->
+<div id="devOverlay" onclick="if(event.target===this)closeDevCard()">
+    <div class="dev-bg-grid"></div>
+    <div id="devParticles"></div>
+    <div id="devCard">
+        <div class="dev-scan"></div>
+        <div class="dev-hdr">
+            <div style="position:relative;display:inline-block;">
+                <div class="dev-ring-wrap">
+                    <div class="dev-ring-inner">
+                        <img src="/images/developer.jpg" alt="م. محمد رضا"
+                             onerror="this.style.display='none';this.nextElementSibling.style.display='flex'" />
+                        <div class="dev-av-fb">م</div>
+                    </div>
+                </div>
+                <div class="dev-online"></div>
+            </div>
+            <div class="dev-name">محمد رضا</div>
+            <div class="dev-role-badge">
+                <div class="dev-role-dot"></div>
+                <span class="dev-role-txt">مطوّر برمجيات</span>
+            </div>
+        </div>
+        <div class="dev-code-strip">
+            <div class="dev-ticker">
+                <span class="dev-t-item">مطوّر ويب وموبايل محترف ✦</span>
+                <span class="dev-t-item"><span class="kw">نبني</span> فكرتك → نصممها → <span class="str">نطلقها للعالم</span> ✦</span>
+                <span class="dev-t-item">هل لديك مشروع؟ <span class="str">تواصل الآن</span> ✦</span>
+                <span class="dev-t-item">خبرة في الويب والموبايل والأنظمة المتكاملة ✦</span>
+                <span class="dev-t-item">مطوّر ويب وموبايل محترف ✦</span>
+                <span class="dev-t-item"><span class="kw">نبني</span> فكرتك → نصممها → <span class="str">نطلقها للعالم</span> ✦</span>
+                <span class="dev-t-item">هل لديك مشروع؟ <span class="str">تواصل الآن</span> ✦</span>
+                <span class="dev-t-item">خبرة في الويب والموبايل والأنظمة المتكاملة ✦</span>
+            </div>
+        </div>
+        <div class="dev-body">
+            <div class="dev-sec-lbl">// الخدمات المقدمة</div>
+            <div class="dev-services">
+                <div class="dev-svc"><span class="dev-svc-icon">🌐</span><div class="dev-svc-title">تطوير الويب</div><div class="dev-svc-desc">مواقع وتطبيقات ويب احترافية وسريعة</div></div>
+                <div class="dev-svc"><span class="dev-svc-icon">📱</span><div class="dev-svc-title">تطبيقات موبايل</div><div class="dev-svc-desc">Android &amp; iOS عالي الأداء</div></div>
+                <div class="dev-svc"><span class="dev-svc-icon">🛒</span><div class="dev-svc-title">متاجر إلكترونية</div><div class="dev-svc-desc">أنظمة تجارة متكاملة ومتطورة</div></div>
+                <div class="dev-svc"><span class="dev-svc-icon">⚙️</span><div class="dev-svc-title">API &amp; Backend</div><div class="dev-svc-desc">واجهات برمجية آمنة وقابلة للتوسع</div></div>
+            </div>
+            <div class="dev-divider"></div>
+            <div class="dev-contacts">
+                <a class="dev-ci" href="mailto:mohamedreda.j.6@gmail.com">
+                    <div class="dev-ci-ico" style="background:rgba(251,146,60,.1);border:1px solid rgba(251,146,60,.2);">📧</div>
+                    <div style="flex:1;min-width:0;"><span class="dev-ci-lbl">EMAIL</span><div class="dev-ci-val">mohamedreda.j.6@gmail.com</div></div>
+                    <span style="color:rgba(26,184,112,.5);font-size:16px;flex-shrink:0;">→</span>
+                </a>
+                <a class="dev-ci" href="tel:+201273818283">
+                    <div class="dev-ci-ico" style="background:rgba(26,184,112,.1);border:1px solid rgba(26,184,112,.2);">📞</div>
+                    <div style="flex:1;min-width:0;"><span class="dev-ci-lbl">PHONE</span><div class="dev-ci-val">+20 127 381 8283</div></div>
+                    <span style="color:rgba(26,184,112,.5);font-size:16px;flex-shrink:0;">→</span>
+                </a>
+            </div>
+            <div class="dev-btns">
+                <button class="dev-btn-main" onclick="window.location.href='mailto:mohamedreda.j.6@gmail.com'">✉ تواصل معي الآن</button>
+                <button class="dev-btn-close" onclick="closeDevCard()">✕</button>
+            </div>
+        </div>
+        <div class="dev-foot">
+            <div class="dev-foot-sig">// crafted with <b>passion</b> by <b>Mohamed Reda</b></div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function openDevCard()  { document.getElementById('devOverlay').classList.add('open');    }
+    function closeDevCard() { document.getElementById('devOverlay').classList.remove('open'); }
+
+    (function () {
+        var c = document.getElementById('devParticles');
+        for (var i = 0; i < 28; i++) {
+            var d = document.createElement('div');
+            d.className = 'dev-pt';
+            d.style.cssText =
+                'left:'  + (Math.random() * 100) + '%;' +
+                'bottom:0;' +
+                'width:'  + (1 + Math.random() * 3) + 'px;' +
+                'height:' + (1 + Math.random() * 3) + 'px;' +
+                '--d:'    + (4 + Math.random() * 9) + 's;' +
+                '--dl:'   + (Math.random() * 9)      + 's;';
+            c.appendChild(d);
+        }
+    })();
+</script>
+
+</body>
+</html>

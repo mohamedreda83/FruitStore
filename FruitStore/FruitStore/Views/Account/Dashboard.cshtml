@@ -1,0 +1,41 @@
+@model IEnumerable<FruitStore.Models.Order>
+@{ ViewData["Title"]="لوحة التحكم"; var user=ViewBag.User as FruitStore.Models.ApplicationUser; }
+<div class="container py-4 py-lg-5"><div class="row g-4">
+    <div class="col-lg-3">
+        <div class="card border-0 shadow-sm mb-3">
+            <div class="card-body text-center py-4">
+                <div class="d-inline-flex align-items-center justify-content-center rounded-circle mb-3" style="width:72px;height:72px;background:linear-gradient(135deg,#d1e7dd,#a3cfbb)"><i class="bi bi-person-fill text-success fs-2"></i></div>
+                <h5 class="fw-bold mb-0">@user?.FirstName @user?.LastName</h5>
+                <p class="text-muted small mb-3">@user?.Email</p>
+                <a asp-action="Profile" class="btn btn-outline-success btn-sm"><i class="bi bi-pencil me-1"></i>تعديل الملف</a>
+            </div>
+        </div>
+        <div class="list-group shadow-sm border-0">
+            <a asp-action="Dashboard" class="list-group-item list-group-item-action active border-0 d-flex align-items-center gap-2"><i class="bi bi-speedometer2"></i>لوحة التحكم</a>
+            <a asp-action="Orders" class="list-group-item list-group-item-action border-0 d-flex align-items-center gap-2"><i class="bi bi-receipt"></i>طلباتي</a>
+            <a asp-action="Addresses" class="list-group-item list-group-item-action border-0 d-flex align-items-center gap-2"><i class="bi bi-geo-alt"></i>عناويني</a>
+            <a asp-action="Profile" class="list-group-item list-group-item-action border-0 d-flex align-items-center gap-2"><i class="bi bi-person-gear"></i>إعدادات الملف</a>
+        </div>
+    </div>
+    <div class="col-lg-9">
+        <div class="row g-3 mb-4">
+            <div class="col-4"><div class="card border-0 shadow-sm text-center py-3"><div class="text-success fw-black fs-2">@Model.Count()</div><div class="text-muted small">إجمالي الطلبات</div></div></div>
+            <div class="col-4"><div class="card border-0 shadow-sm text-center py-3"><div class="text-warning fw-black fs-2">@Model.Count(o=>o.Status==FruitStore.Models.OrderStatus.Pending||o.Status==FruitStore.Models.OrderStatus.Preparing)</div><div class="text-muted small">جارٍ التنفيذ</div></div></div>
+            <div class="col-4"><div class="card border-0 shadow-sm text-center py-3"><div class="text-primary fw-black fs-2">@Model.Count(o=>o.Status==FruitStore.Models.OrderStatus.Completed)</div><div class="text-muted small">مكتملة</div></div></div>
+        </div>
+        <div class="card border-0 shadow-sm">
+            <div class="card-body">
+                <h5 class="fw-bold mb-4">آخر الطلبات</h5>
+                @if (!Model.Any()) { <div class="text-center py-4"><i class="bi bi-receipt display-4 text-muted"></i><p class="text-muted mt-3">لا توجد طلبات بعد.</p><a asp-controller="Products" asp-action="Index" class="btn btn-success btn-sm">ابدأ التسوق!</a></div> }
+                else { @foreach (var order in Model.Take(5)) {
+                    var (bg2,lbl2) = order.Status switch { FruitStore.Models.OrderStatus.Completed=>("bg-success","مكتمل"),FruitStore.Models.OrderStatus.Cancelled=>("bg-danger","ملغي"),FruitStore.Models.OrderStatus.Pending=>("bg-warning text-dark","معلق"),FruitStore.Models.OrderStatus.Preparing=>("bg-primary","جاري التحضير"),FruitStore.Models.OrderStatus.OutForDelivery=>("bg-info text-dark","في الطريق"),FruitStore.Models.OrderStatus.ReadyForPickup=>("bg-teal text-dark","جاهز للاستلام"),_=>("bg-secondary","غير معروف") };
+                    <div class="d-flex justify-content-between align-items-center py-3 border-bottom flex-wrap gap-2">
+                        <div><span class="fw-semibold">طلب #@order.Id</span><small class="text-muted me-2">@order.CreatedAt.ToLocalTime().ToString("dd/MM/yyyy")</small></div>
+                        <div class="d-flex align-items-center gap-3"><span class="badge @bg2">@lbl2</span><span class="fw-bold">@order.Total.ToString("N0") ج</span><a asp-action="OrderDetails" asp-route-id="@order.Id" class="btn btn-sm btn-outline-secondary">تفاصيل</a></div>
+                    </div>
+                }
+                <a asp-action="Orders" class="btn btn-outline-success btn-sm mt-3">عرض كل الطلبات</a> }
+            </div>
+        </div>
+    </div>
+</div></div>

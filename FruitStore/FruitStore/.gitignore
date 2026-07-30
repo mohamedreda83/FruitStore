@@ -1,0 +1,35 @@
+## ── Secrets — NEVER commit these ────────────────────────────────────────────
+appsettings.Production.json
+appsettings.Staging.json
+*.pfx
+*.p12
+secrets.json
+
+## ── Build outputs ────────────────────────────────────────────────────────────
+[Bb]in/
+[Oo]bj/
+out/
+publish/
+
+## ── User-specific files ──────────────────────────────────────────────────────
+*.user
+*.suo
+.vs/
+.vscode/
+*.userprefs
+
+## ── Rider / JetBrains ────────────────────────────────────────────────────────
+.idea/
+*.sln.iml
+
+## ── NuGet ────────────────────────────────────────────────────────────────────
+*.nupkg
+.nuget/
+
+## ── OS ───────────────────────────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+
+## ── Uploaded images (runtime data, not source) ───────────────────────────────
+wwwroot/images/products/
+wwwroot/images/logos/

@@ -1,0 +1,22 @@
+@{
+    var code = ViewBag.StatusCode as int? ?? 500;
+    var (icon,clr) = code switch { 404=>("bi-search","text-warning"), 403=>("bi-shield-x","text-danger"), 401=>("bi-lock","text-primary"), 500=>("bi-exclamation-octagon","text-danger"), _=>("bi-exclamation-triangle","text-warning") };
+    var title = code switch { 404=>"الصفحة غير موجودة", 403=>"غير مصرح بالدخول", 401=>"يجب تسجيل الدخول", 500=>"خطأ في الخادم", _=>"حدث خطأ" };
+    var desc  = code switch { 404=>"الصفحة التي تبحث عنها غير موجودة أو تم نقلها.", 403=>"ليس لديك صلاحية الوصول إلى هذه الصفحة.", 401=>"يجب تسجيل الدخول أولاً للوصول.", 500=>"حدث خطأ داخلي في الخادم.", _=>"حدث خطأ غير متوقع." };
+    ViewData["Title"] = $"خطأ {code}";
+}
+<div class="d-flex align-items-center justify-content-center" style="min-height:80vh;background:linear-gradient(135deg,#f8fff9,#fff)">
+    <div class="text-center px-4" style="max-width:540px">
+        <i class="bi @icon @clr" style="font-size:4.5rem;opacity:.85"></i>
+        <p class="fw-black text-muted mb-0" style="font-size:6rem;line-height:1;opacity:.1">@code</p>
+        <h1 class="fw-bold mb-3 mt-1" style="font-size:1.7rem">@title</h1>
+        <p class="text-muted mb-5">@desc</p>
+        <div class="d-flex flex-wrap gap-3 justify-content-center">
+            <a href="/" class="btn btn-success btn-lg px-5"><i class="bi bi-house me-2"></i>الرئيسية</a>
+            @if (code == 404)
+            { <a asp-controller="Products" asp-action="Index" class="btn btn-outline-success btn-lg px-4"><i class="bi bi-shop me-2"></i>المنتجات</a> }
+            else
+            { <button onclick="history.back()" class="btn btn-outline-secondary btn-lg px-4"><i class="bi bi-arrow-right me-2"></i>رجوع</button> }
+        </div>
+    </div>
+</div>

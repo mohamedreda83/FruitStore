@@ -1,0 +1,83 @@
+@model FruitStore.Models.Cart
+@{ ViewData["Title"]="سلة التسوق"; }
+@inject FruitStore.Interfaces.ISiteSettingsRepository SettingsRepo
+@{ var settings = await SettingsRepo.GetAsync(); }
+<div class="container py-4 py-lg-5">
+    <h2 class="fw-bold mb-4"><i class="bi bi-cart3 me-2 text-success"></i>سلة التسوق</h2>
+    @if (!Model.Items.Any()) {
+        <div class="text-center py-5">
+            <div class="d-inline-flex align-items-center justify-content-center rounded-circle bg-light mb-4" style="width:110px;height:110px"><i class="bi bi-cart-x text-muted" style="font-size:3.5rem"></i></div>
+            <h4 class="fw-bold text-muted">سلتك فارغة!</h4>
+            <p class="text-muted">اكتشف منتجاتنا الطازجة واضف ما يعجبك</p>
+            <a asp-controller="Products" asp-action="Index" class="btn btn-success btn-lg px-5 mt-2"><i class="bi bi-shop me-2"></i>تصفح المنتجات</a>
+        </div>
+    } else {
+        @if (User.Identity?.IsAuthenticated != true) {
+            <div class="alert border-0 mb-4 d-flex align-items-center gap-3" style="background:linear-gradient(135deg,#fff8e1,#fffde7);border-right:4px solid #ffc107!important;border-radius:12px">
+                <div class="rounded-circle bg-warning bg-opacity-20 d-flex align-items-center justify-content-center flex-shrink-0" style="width:46px;height:46px"><i class="bi bi-ticket-perforated text-warning fs-5"></i></div>
+                <div><div class="fw-bold text-dark">وفّر أكثر مع كوبونات الخصم!</div>
+                    <div class="small text-muted"><a asp-controller="Account" asp-action="Login" class="text-warning fw-semibold text-decoration-none">سجّل دخولك</a> لتتمكن من استخدام كوبونات الخصم وخصم الترحيب</div>
+                </div>
+            </div>
+        }
+        <div class="row g-4">
+            <div class="col-lg-8">
+                <div class="card border-0 shadow-sm">
+                    <div class="card-body p-0">
+                        @foreach (var item in Model.Items) {
+                            <div class="row align-items-center g-0 p-3 border-bottom">
+                                <div class="col-2 col-md-1">
+                                    @if (item.ImagePath!=null) { <img src="@item.ImagePath" class="rounded" alt="@item.ProductName" style="width:52px;height:52px;object-fit:cover" /> }
+                                    else { <div class="rounded bg-light d-flex align-items-center justify-content-center" style="width:52px;height:52px">🍎</div> }
+                                </div>
+                                <div class="col-4 col-md-4 px-3">
+                                    <h6 class="mb-0 fw-bold">@item.ProductName</h6>
+                                    @if (item.OriginalPrice.HasValue) { <small class="text-muted text-decoration-line-through">@item.OriginalPrice.Value.ToString("N0") ج</small><small class="text-danger fw-semibold me-1"> @item.UnitPrice.ToString("N0") ج/@item.Unit</small> }
+                                    else { <small class="text-muted">@item.UnitPrice.ToString("N0") ج/@item.Unit</small> }
+                                </div>
+                                <div class="col-3 col-md-4">
+                                    <form method="post" asp-controller="Cart" asp-action="UpdateQuantity">@Html.AntiForgeryToken()
+                                        <input type="hidden" name="productId" value="@item.ProductId" />
+                                        <div class="input-group input-group-sm" style="max-width:130px">
+                                            <button type="submit" name="quantity" value="@(item.Quantity-1)" class="btn btn-outline-secondary">−</button>
+                                            <span class="input-group-text fw-bold bg-white">@item.Quantity</span>
+                                            <button type="submit" name="quantity" value="@(item.Quantity+1)" class="btn btn-outline-secondary">+</button>
+                                        </div>
+                                    </form>
+                                </div>
+                                <div class="col-2 text-center fw-bold text-success">@item.LineTotal.ToString("N0") ج</div>
+                                <div class="col-1 text-end">
+                                    <form method="post" asp-controller="Cart" asp-action="Remove">@Html.AntiForgeryToken()
+                                        <input type="hidden" name="productId" value="@item.ProductId" />
+                                        <button type="submit" class="btn btn-sm text-muted border-0 p-1"><i class="bi bi-x-lg"></i></button>
+                                    </form>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+                <div class="d-flex flex-wrap gap-2 mt-3">
+                    <form method="post" asp-controller="Cart" asp-action="Clear">@Html.AntiForgeryToken()
+                        <button type="submit" class="btn btn-outline-danger btn-sm" onclick="return confirm('تفريغ السلة؟')"><i class="bi bi-trash me-1"></i>تفريغ السلة</button>
+                    </form>
+                    <a asp-controller="Products" asp-action="Index" class="btn btn-outline-success btn-sm"><i class="bi bi-arrow-right me-1"></i>متابعة التسوق</a>
+                </div>
+            </div>
+            <div class="col-lg-4">
+                <div class="card border-0 shadow-sm">
+                    <div class="card-body">
+                        <h5 class="fw-bold mb-4">ملخص الطلب</h5>
+                        @foreach (var item in Model.Items) { <div class="d-flex justify-content-between mb-2 small"><span class="text-muted">@item.ProductName × @item.Quantity</span><span>@item.LineTotal.ToString("N0") ج</span></div> }
+                        <hr />
+                        <div class="d-flex justify-content-between mb-2"><span class="text-muted">المجموع الفرعي</span><span class="fw-semibold">@Model.Subtotal.ToString("N0") ج</span></div>
+                        <div class="bg-light rounded p-2 mt-2 mb-3 small text-muted"><i class="bi bi-info-circle me-1 text-success"></i>التوصيل: @settings.ShippingFee.ToString("N0") ج — أو استلام مجاناً من المحل</div>
+                        <hr />
+                        <div class="d-flex justify-content-between fw-bold fs-5 mb-4"><span>الإجمالي</span><span class="text-success">@Model.Subtotal.ToString("N0") ج+</span></div>
+                        <a asp-controller="Checkout" asp-action="Index" class="btn btn-success w-100 btn-lg py-3 fw-bold"><i class="bi bi-arrow-left me-2"></i>إتمام الطلب</a>
+                        <div class="d-flex align-items-center justify-content-center gap-2 mt-3 text-muted small"><i class="bi bi-shield-lock-fill text-success"></i>دفع آمن ومشفّر</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</div>

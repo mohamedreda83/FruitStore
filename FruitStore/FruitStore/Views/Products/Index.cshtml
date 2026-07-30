@@ -1,0 +1,133 @@
+@model FruitStore.ViewModels.ProductListViewModel
+@{ ViewData["Title"] = "المنتجات"; }
+
+<div class="container py-4">
+    <div class="row g-4">
+        <!-- Sidebar -->
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm" style="position:sticky;top:80px">
+                <div class="card-body">
+                    <h6 class="fw-bold mb-3"><i class="bi bi-funnel me-2 text-success"></i>تصفية المنتجات</h6>
+                    <form method="get" asp-action="Index">
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold">بحث</label>
+                            <div class="input-group input-group-sm">
+                                <input type="text" name="search" class="form-control" value="@Model.Search" placeholder="ابحث عن فاكهة..." />
+                                <button type="submit" class="btn btn-success"><i class="bi bi-search"></i></button>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold">التصنيف</label>
+                            <select name="category" class="form-select form-select-sm">
+                                <option value="">— كل التصنيفات —</option>
+                                @foreach (var cat in Model.Categories)
+                                { <option value="@cat" selected="@(Model.SelectedCategory == cat)">@cat</option> }
+                            </select>
+                        </div>
+                        <button type="submit" class="btn btn-success btn-sm w-100">
+                            <i class="bi bi-filter me-1"></i>تطبيق
+                        </button>
+                        @if (!string.IsNullOrEmpty(Model.Search) || !string.IsNullOrEmpty(Model.SelectedCategory))
+                        { <a asp-action="Index" class="btn btn-outline-secondary btn-sm w-100 mt-2">مسح الفلاتر</a> }
+                    </form>
+                </div>
+            </div>
+
+            @if (User.Identity?.IsAuthenticated != true)
+            {
+                <div class="card border-0 mt-3 text-center" style="background:linear-gradient(135deg,#fff8e1,#fffde7);border-radius:12px">
+                    <div class="card-body py-3">
+                        <i class="bi bi-ticket-perforated text-warning fs-3 mb-2 d-block"></i>
+                        <div class="fw-bold small mb-1">كوبونات الخصم</div>
+                        <p class="text-muted" style="font-size:.78rem;line-height:1.4">سجّل دخولك للاستفادة من كوبونات الخصم وعروض حصرية</p>
+                        <a asp-controller="Account" asp-action="Login" class="btn btn-warning btn-sm w-100 fw-bold">دخول</a>
+                    </div>
+                </div>
+            }
+        </div>
+
+        <!-- Product Grid -->
+        <div class="col-md-9">
+            <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+                <h5 class="mb-0 fw-bold">
+                    @(string.IsNullOrEmpty(Model.SelectedCategory) ? "جميع المنتجات" : Model.SelectedCategory)
+                    <small class="text-muted fw-normal me-2">(@Model.TotalCount منتج)</small>
+                </h5>
+            </div>
+
+            @if (!Model.Products.Any())
+            {
+                <div class="text-center py-5">
+                    <i class="bi bi-search display-4 text-muted"></i>
+                    <h5 class="text-muted mt-3">لا توجد منتجات تطابق بحثك</h5>
+                    <a asp-action="Index" class="btn btn-outline-success mt-2">عرض كل المنتجات</a>
+                </div>
+            }
+            else
+            {
+                <div class="row g-3">
+                    @foreach (var product in Model.Products)
+                    {
+                        <div class="col-6 col-lg-4">
+                            <div class="card h-100 border-0 shadow-sm product-card">
+                                <div class="position-relative overflow-hidden" style="border-radius:12px 12px 0 0">
+                                    @if (product.PrimaryImage != null)
+                                    { <img src="@product.PrimaryImage" class="card-img-top product-img" alt="@product.Name" /> }
+                                    else
+                                    { <div class="product-img-placeholder d-flex align-items-center justify-content-center bg-light"><span style="font-size:3rem">🍎</span></div> }
+                                    @if (product.HasActiveOffer)
+                                    {
+                                        var pct = (int)((product.Price - product.OfferPrice!.Value) / product.Price * 100);
+                                        <span class="badge bg-danger position-absolute top-0 start-0 m-2">خصم @pct%</span>
+                                    }
+                                    @if (product.StockQuantity == 0)
+                                    { <div class="position-absolute top-0 start-0 w-100 h-100 d-flex align-items-center justify-content-center" style="background:rgba(0,0,0,.4)"><span class="badge bg-secondary fs-6">نفد المخزون</span></div> }
+                                </div>
+                                <div class="card-body d-flex flex-column p-3">
+                                    <small class="text-muted">@product.Category</small>
+                                    <h6 class="card-title fw-bold mt-1 mb-1">@product.Name</h6>
+                                    @if (!string.IsNullOrEmpty(product.Description))
+                                    { <p class="text-muted mb-2" style="font-size:.8rem;line-height:1.4">@(product.Description.Length > 60 ? product.Description[..60] + "..." : product.Description)</p> }
+                                    <div class="mt-auto">
+                                        @if (product.HasActiveOffer)
+                                        { <div><del class="text-muted small">@product.Price.ToString("N0") ج</del><span class="text-danger fw-bold me-1"> @product.OfferPrice!.Value.ToString("N0") ج</span></div> }
+                                        else { <span class="text-success fw-bold">@product.Price.ToString("N0") ج</span> }
+                                        <span class="text-muted small">/@product.Unit</span>
+                                        <div class="d-flex gap-1 mt-2">
+                                            <a asp-controller="Products" asp-action="Details" asp-route-id="@product.Id" class="btn btn-outline-success btn-sm flex-grow-1">تفاصيل</a>
+                                            @if (product.StockQuantity > 0)
+                                            {
+                                                <form method="post" asp-controller="Products" asp-action="AddToCart">
+                                                    @Html.AntiForgeryToken()
+                                                    <input type="hidden" name="productId" value="@product.Id" />
+                                                    <input type="hidden" name="quantity" value="1" />
+                                                    <button type="submit" class="btn btn-success btn-sm" title="أضف للسلة"><i class="bi bi-cart-plus"></i></button>
+                                                </form>
+                                            }
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+
+                @if (Model.TotalPages > 1)
+                {
+                    <nav class="mt-4">
+                        <ul class="pagination justify-content-center">
+                            @for (int i = 1; i <= Model.TotalPages; i++)
+                            {
+                                <li class="page-item @(i == Model.CurrentPage ? "active" : "")">
+                                    <a class="page-link" asp-action="Index" asp-route-page="@i"
+                                       asp-route-category="@Model.SelectedCategory"
+                                       asp-route-search="@Model.Search">@i</a>
+                                </li>
+                            }
+                        </ul>
+                    </nav>
+                }
+            }
+        </div>
+    </div>
+</div>

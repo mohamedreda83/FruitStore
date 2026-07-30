@@ -1,0 +1,137 @@
+@model FruitStore.Models.Product
+@{ ViewData["Title"] = Model.Name; }
+
+<div class="container py-4 py-lg-5">
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index" class="text-success text-decoration-none">الرئيسية</a></li>
+            <li class="breadcrumb-item"><a asp-controller="Products" asp-action="Index" class="text-success text-decoration-none">المنتجات</a></li>
+            <li class="breadcrumb-item active">@Model.Name</li>
+        </ol>
+    </nav>
+
+    <div class="row g-5">
+        <!-- Images -->
+        <div class="col-md-5">
+            @if (Model.Images.Any())
+            {
+                var primary = Model.Images.FirstOrDefault(i => i.IsPrimary) ?? Model.Images.First();
+                <img src="@primary.ImagePath" class="img-fluid rounded-3 shadow w-100" alt="@Model.Name"
+                     id="mainImage" style="max-height:420px;object-fit:cover" />
+                @if (Model.Images.Count > 1)
+                {
+                    <div class="d-flex gap-2 mt-3 flex-wrap">
+                        @foreach (var img in Model.Images)
+                        {
+                            <img src="@img.ImagePath"
+                                 class="rounded-2 border border-2 @(img.IsPrimary ? "border-success" : "border-light")"
+                                 style="width:68px;height:68px;object-fit:cover;cursor:pointer"
+                                 onclick="switchImg('@img.ImagePath',this)" alt="@Model.Name" />
+                        }
+                    </div>
+                }
+            }
+            else
+            {
+                <div class="ratio ratio-1x1 bg-light rounded-3 d-flex align-items-center justify-content-center">
+                    <span style="font-size:5rem">🍎</span>
+                </div>
+            }
+        </div>
+
+        <!-- Details -->
+        <div class="col-md-7">
+            <span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25 mb-2 px-3 py-2">@Model.Category</span>
+            <h1 class="fw-bold mb-3">@Model.Name</h1>
+
+            <!-- Price -->
+            <div class="mb-4 p-3 bg-light rounded-3">
+                @if (Model.HasActiveOffer)
+                {
+                    <div class="d-flex align-items-center gap-3 flex-wrap">
+                        <span class="text-muted fs-5 text-decoration-line-through">@Model.Price.ToString("N0") ج</span>
+                        <span class="text-danger fw-black fs-2">@Model.OfferPrice!.Value.ToString("N0") ج</span>
+                        <span class="text-muted">/@Model.Unit</span>
+                    </div>
+                    <div class="mt-1 d-flex align-items-center gap-2 flex-wrap">
+                        <span class="badge bg-danger px-3 py-2">🔥 وفّر @((((Model.Price - Model.OfferPrice.Value) / Model.Price) * 100).ToString("F0"))%</span>
+                        @if (Model.OfferEndDate.HasValue)
+                        { <small class="text-muted"><i class="bi bi-clock me-1"></i>ينتهي @Model.OfferEndDate.Value.ToLocalTime().ToString("dd/MM/yyyy")</small> }
+                    </div>
+                }
+                else
+                {
+                    <div class="d-flex align-items-end gap-2">
+                        <span class="text-success fw-black" style="font-size:2.2rem">@Model.Price.ToString("N0") ج</span>
+                        <span class="text-muted mb-1">/@Model.Unit</span>
+                    </div>
+                }
+            </div>
+
+            <!-- Stock -->
+            <div class="mb-3">
+                @if (Model.StockQuantity > 20)
+                { <span class="text-success fw-semibold"><i class="bi bi-check-circle-fill me-1"></i>متوفر في المخزون <small class="text-muted fw-normal">(@Model.StockQuantity @Model.Unit)</small></span> }
+                else if (Model.StockQuantity > 0)
+                { <span class="text-warning fw-semibold"><i class="bi bi-exclamation-circle-fill me-1"></i>مخزون محدود! <small class="fw-normal">(@Model.StockQuantity @Model.Unit فقط)</small></span> }
+                else
+                { <span class="text-danger fw-semibold"><i class="bi bi-x-circle-fill me-1"></i>نفد المخزون</span> }
+            </div>
+
+            @if (!string.IsNullOrEmpty(Model.Description))
+            { <p class="text-muted mb-4" style="line-height:1.7">@Model.Description</p> }
+
+            <!-- Add to cart -->
+            @if (Model.StockQuantity > 0)
+            {
+                <form method="post" asp-controller="Products" asp-action="AddToCart" class="mb-4">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="productId" value="@Model.Id" />
+                    <div class="d-flex align-items-center gap-3 mb-4 flex-wrap">
+                        <div class="d-flex align-items-center gap-2">
+                            <span class="fw-semibold">الكمية:</span>
+                            <div class="input-group" style="width:130px">
+                                <button type="button" class="btn btn-outline-secondary" onclick="adjQty(-1)">−</button>
+                                <input type="number" name="quantity" id="qty" value="1" min="1" max="@Model.StockQuantity" class="form-control text-center fw-bold" />
+                                <button type="button" class="btn btn-outline-secondary" onclick="adjQty(1)">+</button>
+                            </div>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-success btn-lg px-5">
+                        <i class="bi bi-cart-plus me-2"></i>أضف للسلة
+                    </button>
+                </form>
+            }
+
+            <!-- Coupon hint for guests -->
+            @if (User.Identity?.IsAuthenticated != true)
+            {
+                <div class="alert border-0 d-flex align-items-center gap-3 mb-4"
+                     style="background:linear-gradient(135deg,#fff8e1,#fffde7);border-radius:10px">
+                    <i class="bi bi-ticket-perforated text-warning fs-4 flex-shrink-0"></i>
+                    <div class="small">
+                        <strong>هل تعرف؟</strong>
+                        <a asp-controller="Account" asp-action="Login" class="text-warning fw-bold text-decoration-none">تسجيل الدخول</a>
+                        يتيح لك استخدام كوبونات الخصم والحصول على خصم ترحيبي!
+                    </div>
+                </div>
+            }
+
+            <!-- Info box -->
+            <div class="p-3 bg-light rounded-3">
+                <h6 class="fw-bold mb-3">معلومات المنتج</h6>
+                <div class="row g-2">
+                    <div class="col-6"><small class="text-muted d-block">التصنيف</small><span class="fw-semibold">@Model.Category</span></div>
+                    <div class="col-6"><small class="text-muted d-block">وحدة القياس</small><span class="fw-semibold">@Model.Unit</span></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+function adjQty(d){const i=document.getElementById('qty');i.value=Math.min(@Model.StockQuantity,Math.max(1,parseInt(i.value)+d));}
+function switchImg(src,el){document.getElementById('mainImage').src=src;document.querySelectorAll('img[onclick]').forEach(i=>{i.classList.remove('border-success');i.classList.add('border-light');});el.classList.remove('border-light');el.classList.add('border-success');}
+</script>
+}

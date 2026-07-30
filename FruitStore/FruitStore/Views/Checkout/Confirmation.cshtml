@@ -1,0 +1,98 @@
+@model FruitStore.Models.Order
+@{
+    ViewData["Title"] = "تم تأكيد الطلب";
+    bool isPickup = Model.DeliveryType == FruitStore.Models.DeliveryType.Pickup;
+}
+<div class="container py-5">
+    <div class="text-center mb-5">
+        <div class="d-inline-flex align-items-center justify-content-center rounded-circle mb-3"
+             style="width:90px;height:90px;background:linear-gradient(135deg,#d1e7dd,#a3cfbb)">
+            <i class="bi bi-check-lg text-success" style="font-size:3rem"></i>
+        </div>
+        <h1 class="fw-bold mb-2">تم تأكيد طلبك! 🎉</h1>
+        <p class="lead text-muted mb-3">
+            @if (isPickup) { <text>طلبك قيد التحضير — سنُخبرك عندما يكون جاهزاً للاستلام</text> }
+            else { <text>شكراً لك! طلبك قيد التحضير للتوصيل</text> }
+        </p>
+        <span class="badge bg-success fs-6 px-4 py-2">طلب رقم #@Model.Id</span>
+    </div>
+
+    <div class="row justify-content-center">
+        <div class="col-md-9 col-lg-8">
+            <!-- Items -->
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-header bg-transparent border-0 pt-4 pb-0">
+                    <h5 class="fw-bold">المنتجات المطلوبة</h5>
+                </div>
+                <div class="card-body">
+                    @foreach (var item in Model.Items)
+                    {
+                        <div class="d-flex justify-content-between align-items-center py-2 border-bottom">
+                            <div>
+                                <span class="fw-semibold">@item.ProductName</span>
+                                <span class="text-muted me-2 small">×@item.Quantity</span>
+                                @if (item.OriginalPrice.HasValue) { <small class="badge bg-danger">عرض</small> }
+                            </div>
+                            <span class="fw-bold">@item.LineTotal.ToString("N0") ج</span>
+                        </div>
+                    }
+                    <div class="pt-3">
+                        <div class="d-flex justify-content-between mb-1 text-muted small"><span>المجموع الفرعي</span><span>@Model.Subtotal.ToString("N0") ج</span></div>
+                        <div class="d-flex justify-content-between mb-1 text-muted small">
+                            <span>@(isPickup ? "التوصيل (استلام من المحل)" : "رسوم التوصيل")</span>
+                            <span>@(Model.ShippingFee == 0 ? "مجاناً" : Model.ShippingFee.ToString("N0") + " ج")</span>
+                        </div>
+                        @if (Model.DiscountAmount > 0)
+                        { <div class="d-flex justify-content-between mb-1 text-success small"><span>كوبون (@Model.CouponCode)</span><span>-@Model.DiscountAmount.ToString("N0") ج</span></div> }
+                        @if (Model.WelcomeDiscountAmount > 0)
+                        { <div class="d-flex justify-content-between mb-1 text-success small"><span>خصم الترحيب 🎁</span><span>-@Model.WelcomeDiscountAmount.ToString("N0") ج</span></div> }
+                        <hr />
+                        <div class="d-flex justify-content-between fw-bold fs-5">
+                            <span>المبلغ الإجمالي</span>
+                            <span class="text-success">@Model.Total.ToString("N0") ج</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Delivery Info -->
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-body d-flex gap-3 align-items-start">
+                    <div class="rounded-circle d-flex align-items-center justify-content-center flex-shrink-0"
+                         style="width:48px;height:48px;background:@(isPickup?"#e3f9f5":"#d1e7dd")">
+                        <i class="bi @(isPickup?"bi-shop text-info":"bi-truck text-success") fs-5"></i>
+                    </div>
+                    <div>
+                        <div class="fw-bold mb-1">@(isPickup ? "الاستلام من المحل" : "التوصيل للمنزل")</div>
+                        @if (isPickup)
+                        {
+                            <p class="text-muted small mb-0">سيتم تجهيز طلبك وإرسال إشعار إليك. اسم العميل: <strong>@Model.ShippingFullName</strong> — <strong>@Model.ShippingPhone</strong></p>
+                        }
+                        else
+                        {
+                            <p class="text-muted small mb-0">
+                                <strong>@Model.ShippingFullName</strong><br />
+                                @Model.ShippingStreet، @Model.ShippingCity
+                                @if (!string.IsNullOrEmpty(Model.ShippingState)) { <text>، @Model.ShippingState</text> }<br />
+                                @Model.ShippingCountry — <i class="bi bi-telephone ms-1"></i> @Model.ShippingPhone
+                            </p>
+                        }
+                    </div>
+                </div>
+            </div>
+
+            <!-- CTA -->
+            <div class="d-flex flex-wrap gap-3 justify-content-center">
+                <a asp-controller="Products" asp-action="Index" class="btn btn-success btn-lg px-5">
+                    <i class="bi bi-shop me-2"></i>متابعة التسوق
+                </a>
+                @if (User.Identity?.IsAuthenticated == true)
+                {
+                    <a asp-controller="Account" asp-action="Orders" class="btn btn-outline-success btn-lg">
+                        <i class="bi bi-receipt me-2"></i>طلباتي
+                    </a>
+                }
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,1467 @@
+﻿/* ═══════════════════════════════════════════════
+   SITE.CSS — Full Responsive Edition
+   Breakpoints:
+   xs  : < 360px       (tiny phones)
+   sm  : 360–575px     (small phones)
+   md  : 576–767px     (large phones / phablets)
+   lg  : 768–991px     (tablets)
+   xl  : 992–1199px    (laptops)
+   xxl : 1200–1535px   (desktops)
+   3xl : ≥ 1536px      (large & ultra-wide monitors)
+   ═══════════════════════════════════════════════ */
+
+/* ─── Google Fonts ─── */
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&display=swap');
+
+/* ─── Design Tokens ─── */
+:root {
+    --green: #198754;
+    --green-hover: #157347;
+    --font-ar: 'Segoe UI','Cairo',Tahoma,Arial,sans-serif;
+    /* fluid base size — clamp(min, preferred, max) */
+    --fs-base: clamp(13px, 1.5vw, 16px);
+    --fs-sm: clamp(11px, 1.2vw, 14px);
+    --fs-xs: clamp(9px, 1vw, 12px);
+    --fs-lg: clamp(15px, 1.8vw, 18px);
+    --fs-xl: clamp(18px, 2.2vw, 24px);
+    --fs-2xl: clamp(22px, 3vw, 32px);
+    /* spacing scale */
+    --sp-1: clamp(4px, .5vw, 8px);
+    --sp-2: clamp(8px, 1vw, 16px);
+    --sp-3: clamp(12px, 1.5vw, 24px);
+    --sp-4: clamp(16px, 2vw, 32px);
+    --sp-5: clamp(24px, 3vw, 48px);
+    /* dev card */
+    --dc-card-w: 430px;
+    --dc-name-size: 30px;
+    --dc-avatar-size: 96px;
+    --dc-pad-h: 26px;
+    --dc-pad-top: 36px;
+    --dc-svc-cols: 2;
+    --dc-svc-icon: 22px;
+    --dc-svc-title: 12px;
+    --dc-svc-desc: 10px;
+    --dc-ci-ico-size: 38px;
+    --dc-ci-lbl: 10px;
+    --dc-ci-val: 12.5px;
+    --dc-btn-pad: 14px;
+    --dc-btn-fs: 14px;
+    --dc-ticker-fs: 11px;
+    --dc-role-fs: 13px;
+}
+
+/* ═══════════════════════════════════════════════
+   BASE / RESET
+   ═══════════════════════════════════════════════ */
+*, *::before, *::after {
+    box-sizing: border-box
+}
+
+body {
+    font-family: var(--font-ar);
+    font-size: var(--fs-base);
+    overflow-x: hidden;
+}
+
+/* ═══════════════════════════════════════════════
+   NAVBAR  (desktop)
+   ═══════════════════════════════════════════════ */
+.navbar {
+    height: 64px;
+    border-bottom: 1px solid rgba(0,0,0,.06);
+}
+
+.navbar-brand {
+    font-size: 1.3rem
+}
+
+.navbar .nav-link {
+    font-size: .91rem;
+    border-radius: 6px;
+    transition: background .15s, color .15s;
+}
+
+    .navbar .nav-link:hover {
+        background: #f0faf5;
+        color: var(--green) !important;
+    }
+
+/* ═══════════════════════════════════════════════
+   MOBILE TOP-BAR & SIDEBAR
+   ═══════════════════════════════════════════════ */
+.mobile-topbar {
+    height: 56px;
+    z-index: 1030;
+    border-bottom: 1px solid rgba(0,0,0,.06);
+}
+
+.mobile-sidebar {
+    box-shadow: 4px 0 24px rgba(0,0,0,.12)
+}
+
+    .mobile-sidebar .offcanvas-header {
+        background: #f8fff9
+    }
+
+.sidebar-link {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    padding: 12px 18px;
+    color: #333;
+    text-decoration: none;
+    font-size: .92rem;
+    font-weight: 500;
+    transition: background .15s, color .15s;
+    position: relative;
+}
+
+    .sidebar-link i {
+        font-size: 1.1rem;
+        width: 22px;
+        text-align: center;
+        color: #6c757d;
+        flex-shrink: 0;
+    }
+
+    .sidebar-link:hover {
+        background: #f0faf5;
+        color: var(--green)
+    }
+
+        .sidebar-link:hover i {
+            color: var(--green)
+        }
+
+    .sidebar-link.active {
+        background: #e8f7f0;
+        color: var(--green);
+        font-weight: 600
+    }
+
+        .sidebar-link.active i {
+            color: var(--green)
+        }
+
+        .sidebar-link.active::before {
+            content: '';
+            position: absolute;
+            right: 0;
+            top: 0;
+            bottom: 0;
+            width: 4px;
+            background: var(--green);
+            border-radius: 4px 0 0 4px;
+        }
+
+.sidebar-section-label {
+    font-size: .68rem;
+    font-weight: 700;
+    letter-spacing: 1px;
+    color: #adb5bd;
+    padding: 14px 18px 4px;
+    text-transform: uppercase;
+}
+
+/* ═══════════════════════════════════════════════
+   PRODUCT CARDS
+   ═══════════════════════════════════════════════ */
+.product-card {
+    transition: transform .2s, box-shadow .2s;
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+    .product-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 8px 25px rgba(0,0,0,.11) !important;
+    }
+
+.product-img {
+    height: 180px;
+    object-fit: cover;
+    width: 100%
+}
+
+.product-img-placeholder {
+    height: 180px;
+    width: 100%
+}
+
+/* ═══════════════════════════════════════════════
+   MISC COMPONENTS
+   ═══════════════════════════════════════════════ */
+.card {
+    border-radius: 12px
+}
+
+.btn {
+    min-height: 38px
+}
+
+.btn-success {
+    background-color: var(--green);
+    border-color: var(--green)
+}
+
+    .btn-success:hover {
+        background-color: var(--green-hover);
+        border-color: var(--green-hover)
+    }
+
+.form-control:focus,
+.form-select:focus {
+    border-color: var(--green);
+    box-shadow: 0 0 0 .2rem rgba(25,135,84,.15);
+}
+
+.alert:empty {
+    display: none !important
+}
+
+/* ═══════════════════════════════════════════════
+   CHECKOUT STICKY
+   ═══════════════════════════════════════════════ */
+@media (min-width: 992px) {
+    .checkout-sticky {
+        position: sticky;
+        top: 80px
+    }
+}
+
+/* ═══════════════════════════════════════════════
+   ██████  DEVELOPER CARD — محمد رضا  ██████
+   ═══════════════════════════════════════════════ */
+
+/* ── Trigger Button ── */
+#devTrigger {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    cursor: pointer;
+    background: none;
+    border: none;
+    padding: 0;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    color: #6c757d;
+    transition: color .3s;
+    vertical-align: middle;
+}
+
+    #devTrigger:hover {
+        color: #1ab870
+    }
+
+    #devTrigger .dev-pulse {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: #1ab870;
+        display: inline-block;
+        animation: devPulse 2s infinite;
+        flex-shrink: 0;
+    }
+
+@keyframes devPulse {
+    0%,100% {
+        box-shadow: 0 0 0 0 rgba(26,184,112,.6)
+    }
+
+    50% {
+        box-shadow: 0 0 0 6px rgba(26,184,112,0)
+    }
+}
+
+/* ── Overlay ── */
+#devOverlay {
+    position: fixed;
+    inset: 0;
+    z-index: 99999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(0,0,0,0);
+    backdrop-filter: blur(0px);
+    -webkit-backdrop-filter: blur(0px);
+    pointer-events: none;
+    transition: background .4s, backdrop-filter .4s, -webkit-backdrop-filter .4s;
+}
+
+    #devOverlay.open {
+        background: rgba(0,0,0,.85);
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+        pointer-events: all;
+    }
+
+    /* ── Animated BG Grid ── */
+    #devOverlay .dev-bg-grid {
+        position: absolute;
+        inset: 0;
+        background-image: linear-gradient(rgba(26,184,112,.06) 1px, transparent 1px), linear-gradient(90deg, rgba(26,184,112,.06) 1px, transparent 1px);
+        background-size: 44px 44px;
+        animation: devGridDrift 22s linear infinite;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity .4s;
+    }
+
+    #devOverlay.open .dev-bg-grid {
+        opacity: 1
+    }
+
+@keyframes devGridDrift {
+    from {
+        background-position: 0 0
+    }
+
+    to {
+        background-position: 44px 44px
+    }
+}
+
+/* ── Particles ── */
+#devParticles {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+}
+
+.dev-pt {
+    position: absolute;
+    border-radius: 50%;
+    background: #1ab870;
+    opacity: 0;
+    animation: devFloatUp var(--d,6s) var(--dl,0s) infinite ease-in;
+}
+
+@keyframes devFloatUp {
+    0% {
+        opacity: 0;
+        transform: translateY(0) scale(0)
+    }
+
+    10% {
+        opacity: .7
+    }
+
+    90% {
+        opacity: .2
+    }
+
+    100% {
+        opacity: 0;
+        transform: translateY(-600px) scale(2)
+    }
+}
+
+/* ── Card Shell ── */
+#devCard {
+    position: relative;
+    width: var(--dc-card-w);
+    max-width: 95vw;
+    max-height: 90vh;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    background: linear-gradient(160deg, #131f35, #0c1628);
+    border-radius: 28px;
+    border: 1px solid rgba(26,184,112,.22);
+    box-shadow: 0 0 0 1px rgba(26,184,112,.08), 0 50px 100px rgba(0,0,0,.7), 0 0 80px rgba(26,184,112,.06);
+    transform: translateY(60px) scale(.88);
+    opacity: 0;
+    transition: transform .55s cubic-bezier(.34,1.56,.64,1), opacity .4s;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(26,184,112,.4) transparent;
+}
+
+    #devCard::-webkit-scrollbar {
+        width: 4px
+    }
+
+    #devCard::-webkit-scrollbar-track {
+        background: transparent
+    }
+
+    #devCard::-webkit-scrollbar-thumb {
+        background: rgba(26,184,112,.4);
+        border-radius: 99px
+    }
+
+#devOverlay.open #devCard {
+    transform: translateY(0) scale(1);
+    opacity: 1
+}
+
+/* ── Scan Line ── */
+.dev-scan {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, #1ab870, #00ff88, #1ab870, transparent);
+    animation: devScan 3.5s ease-in-out infinite;
+    z-index: 10;
+    pointer-events: none;
+}
+
+@keyframes devScan {
+    0% {
+        top: 0;
+        opacity: 1
+    }
+
+    50% {
+        opacity: .3
+    }
+
+    100% {
+        top: 100%;
+        opacity: 1
+    }
+}
+
+/* ── Header ── */
+.dev-hdr {
+    padding: var(--dc-pad-top) var(--dc-pad-h) 0;
+    text-align: center;
+}
+
+.dev-ring-wrap {
+    display: inline-block;
+    padding: 3px;
+    border-radius: 50%;
+    background: conic-gradient(#1ab870 0%, #00ff88 25%, #0d8f5a 50%, #1ab870 75%, #00c896 100%);
+    animation: devSpinRing 5s linear infinite;
+    margin-bottom: 18px;
+}
+
+@keyframes devSpinRing {
+    from {
+        transform: rotate(0deg)
+    }
+
+    to {
+        transform: rotate(360deg)
+    }
+}
+
+.dev-ring-inner {
+    width: var(--dc-avatar-size);
+    height: var(--dc-avatar-size);
+    border-radius: 50%;
+    background: #08101f;
+    border: 3px solid #08101f;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    position: relative;
+}
+
+    .dev-ring-inner img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        border-radius: 50%;
+    }
+
+.dev-av-fb {
+    width: 100%;
+    height: 100%;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, #0d8f5a, #1ab870);
+    font-size: 34px;
+    font-weight: 900;
+    color: #fff;
+}
+
+.dev-online {
+    position: absolute;
+    bottom: 3px;
+    right: 3px;
+    width: 15px;
+    height: 15px;
+    border-radius: 50%;
+    background: #1ab870;
+    border: 2.5px solid #08101f;
+    animation: devPulseG 2s infinite;
+}
+
+@keyframes devPulseG {
+    0%,100% {
+        box-shadow: 0 0 0 0 rgba(26,184,112,.6)
+    }
+
+    50% {
+        box-shadow: 0 0 0 8px rgba(26,184,112,0)
+    }
+}
+
+/* ── Name ── */
+.dev-name {
+    font-size: var(--dc-name-size);
+    font-weight: 900;
+    color: #fff;
+    letter-spacing: 1px;
+    margin-bottom: 8px;
+    font-family: 'Cairo', sans-serif;
+    animation: devNameGlow 3s ease-in-out infinite alternate;
+}
+
+@keyframes devNameGlow {
+    from {
+        text-shadow: 0 0 20px rgba(26,184,112,.3), 0 2px 0 rgba(0,255,136,.1)
+    }
+
+    to {
+        text-shadow: 0 0 55px rgba(26,184,112,.65), 0 0 110px rgba(0,255,136,.2)
+    }
+}
+
+/* ── Role Badge ── */
+.dev-role-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(26,184,112,.1);
+    border: 1px solid rgba(26,184,112,.3);
+    border-radius: 20px;
+    padding: 6px 18px;
+    margin-bottom: 24px;
+}
+
+.dev-role-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #1ab870;
+    animation: devPulseG 2s infinite;
+    flex-shrink: 0;
+}
+
+.dev-role-txt {
+    font-size: var(--dc-role-fs);
+    font-weight: 700;
+    color: #1ab870;
+    letter-spacing: .5px;
+}
+
+/* ── Code Ticker Strip ── */
+.dev-code-strip {
+    background: #050d1a;
+    border-top: 1px solid rgba(26,184,112,.12);
+    border-bottom: 1px solid rgba(26,184,112,.12);
+    padding: 11px 0;
+    overflow: hidden;
+}
+
+.dev-ticker {
+    display: flex;
+    gap: 32px;
+    white-space: nowrap;
+    animation: devTick 20s linear infinite;
+    width: max-content;
+}
+
+@keyframes devTick {
+    from {
+        transform: translateX(0)
+    }
+
+    to {
+        transform: translateX(-50%)
+    }
+}
+
+.dev-t-item {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: var(--dc-ticker-fs);
+    color: #4ade80;
+    opacity: .7;
+}
+
+    .dev-t-item .kw {
+        color: #7dd3fc
+    }
+
+    .dev-t-item .str {
+        color: #fbbf24;
+        font-style: normal
+    }
+
+/* ── Card Body ── */
+.dev-body {
+    padding: 22px var(--dc-pad-h) 26px
+}
+
+.dev-sec-lbl {
+    font-size: 11px;
+    font-weight: 700;
+    color: rgba(26,184,112,.55);
+    letter-spacing: 2px;
+    margin-bottom: 14px;
+    font-family: 'JetBrains Mono', monospace;
+}
+
+/* ── Services Grid ── */
+.dev-services {
+    display: grid;
+    grid-template-columns: repeat(var(--dc-svc-cols), 1fr);
+    gap: 10px;
+    margin-bottom: 22px;
+}
+
+.dev-svc {
+    background: rgba(255,255,255,.03);
+    border: 1px solid rgba(255,255,255,.07);
+    border-radius: 16px;
+    padding: 16px 14px;
+    text-align: right;
+    transition: all .3s;
+    cursor: default;
+    position: relative;
+    overflow: hidden;
+}
+
+    .dev-svc::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(135deg, rgba(26,184,112,.08), transparent);
+        opacity: 0;
+        transition: opacity .3s;
+    }
+
+    .dev-svc:hover::before {
+        opacity: 1
+    }
+
+    .dev-svc:hover {
+        border-color: rgba(26,184,112,.35);
+        transform: translateY(-3px);
+        box-shadow: 0 12px 30px rgba(0,0,0,.3), 0 0 20px rgba(26,184,112,.08);
+    }
+
+.dev-svc-icon {
+    font-size: var(--dc-svc-icon);
+    display: block;
+    margin-bottom: 8px
+}
+
+.dev-svc-title {
+    font-size: var(--dc-svc-title);
+    font-weight: 800;
+    color: #e2e8f0;
+    margin-bottom: 4px
+}
+
+.dev-svc-desc {
+    font-size: var(--dc-svc-desc);
+    color: rgba(255,255,255,.38);
+    line-height: 1.5
+}
+
+/* ── Divider ── */
+.dev-divider {
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(26,184,112,.25), transparent);
+    margin: 4px 0 18px;
+}
+
+/* ── Contact Items ── */
+.dev-contacts {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 20px
+}
+
+.dev-ci {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: rgba(255,255,255,.03);
+    border: 1px solid rgba(255,255,255,.07);
+    border-radius: 14px;
+    padding: 11px 14px;
+    text-decoration: none;
+    transition: all .28s;
+    position: relative;
+    overflow: hidden;
+    direction: ltr;
+}
+
+    .dev-ci::after {
+        content: '';
+        position: absolute;
+        left: -100%;
+        top: 0;
+        bottom: 0;
+        width: 100%;
+        background: linear-gradient(90deg, transparent, rgba(26,184,112,.07), transparent);
+        transition: left .45s;
+    }
+
+    .dev-ci:hover::after {
+        left: 100%
+    }
+
+    .dev-ci:hover {
+        border-color: rgba(26,184,112,.35);
+        background: rgba(26,184,112,.07);
+        transform: translateX(5px);
+    }
+
+.dev-ci-ico {
+    width: var(--dc-ci-ico-size);
+    height: var(--dc-ci-ico-size);
+    border-radius: 11px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 17px;
+    flex-shrink: 0;
+}
+
+.dev-ci-lbl {
+    font-size: var(--dc-ci-lbl);
+    color: rgba(255,255,255,.3);
+    display: block;
+    margin-bottom: 2px;
+    font-family: 'JetBrains Mono', monospace;
+    text-align: left
+}
+
+.dev-ci-val {
+    font-size: var(--dc-ci-val);
+    font-weight: 700;
+    color: #e2e8f0;
+    text-align: left
+}
+
+/* ── Buttons ── */
+.dev-btns {
+    display: flex;
+    gap: 10px
+}
+
+.dev-btn-main {
+    flex: 1;
+    padding: var(--dc-btn-pad);
+    border-radius: 14px;
+    background: linear-gradient(135deg, #1ab870, #0d8f5a);
+    color: #fff;
+    font-family: 'Cairo', sans-serif;
+    font-size: var(--dc-btn-fs);
+    font-weight: 800;
+    border: none;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+    transition: all .3s;
+    box-shadow: 0 8px 28px rgba(26,184,112,.3);
+}
+
+    .dev-btn-main::before {
+        content: '';
+        position: absolute;
+        top: -50%;
+        left: -60%;
+        width: 40%;
+        height: 200%;
+        background: rgba(255,255,255,.15);
+        transform: skewX(-20deg);
+        transition: left .5s;
+    }
+
+    .dev-btn-main:hover::before {
+        left: 130%
+    }
+
+    .dev-btn-main:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 14px 36px rgba(26,184,112,.45)
+    }
+
+    .dev-btn-main:active {
+        transform: scale(.98)
+    }
+
+.dev-btn-close {
+    padding: var(--dc-btn-pad) 18px;
+    border-radius: 14px;
+    background: rgba(255,255,255,.05);
+    border: 1px solid rgba(255,255,255,.1);
+    color: rgba(255,255,255,.55);
+    font-family: 'Cairo', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all .25s;
+}
+
+    .dev-btn-close:hover {
+        background: rgba(255,255,255,.1);
+        color: #fff
+    }
+
+/* ── Footer ── */
+.dev-foot {
+    text-align: center;
+    padding: 14px 28px 20px;
+    border-top: 1px solid rgba(255,255,255,.04)
+}
+
+.dev-foot-sig {
+    font-size: 11px;
+    color: rgba(255,255,255,.18);
+    font-family: 'JetBrains Mono', monospace
+}
+
+    .dev-foot-sig b {
+        color: rgba(26,184,112,.6)
+    }
+
+
+/* ╔══════════════════════════════════════════════════════════════╗
+   ║                  RESPONSIVE MEDIA QUERIES                    ║
+   ╚══════════════════════════════════════════════════════════════╝ */
+
+/* ─────────────────────────────────────────────
+   3XL  ≥ 1536px  —  Large / Ultra-wide monitors
+   ───────────────────────────────────────────── */
+@media (min-width: 1536px) {
+    /* Navbar */
+    .navbar {
+        height: 72px
+    }
+
+    .navbar-brand {
+        font-size: 1.55rem
+    }
+
+    .navbar .nav-link {
+        font-size: 1rem;
+        padding: .55rem 1rem
+    }
+
+    /* Products */
+    .product-img,
+    .product-img-placeholder {
+        height: 240px
+    }
+
+    /* Dev Card */
+    :root {
+        --dc-card-w: 520px;
+        --dc-name-size: 36px;
+        --dc-avatar-size: 116px;
+        --dc-pad-h: 36px;
+        --dc-pad-top: 44px;
+        --dc-svc-icon: 26px;
+        --dc-svc-title: 14px;
+        --dc-svc-desc: 11.5px;
+        --dc-ci-ico-size: 46px;
+        --dc-ci-lbl: 11.5px;
+        --dc-ci-val: 14.5px;
+        --dc-btn-pad: 17px;
+        --dc-btn-fs: 15.5px;
+        --dc-ticker-fs: 12.5px;
+        --dc-role-fs: 15px;
+    }
+
+    .dev-body {
+        padding: 28px var(--dc-pad-h) 32px
+    }
+
+    .dev-foot {
+        padding: 18px 36px 26px
+    }
+
+    .dev-services {
+        gap: 14px;
+        margin-bottom: 28px
+    }
+
+    .dev-contacts {
+        gap: 13px;
+        margin-bottom: 24px
+    }
+
+    .dev-online {
+        width: 18px;
+        height: 18px
+    }
+
+    .dev-sec-lbl {
+        font-size: 12.5px;
+        letter-spacing: 2.5px;
+        margin-bottom: 16px
+    }
+
+    .dev-foot-sig {
+        font-size: 12.5px
+    }
+
+    .dev-btn-close {
+        padding: var(--dc-btn-pad) 24px;
+        font-size: 14px
+    }
+
+    .dev-svc {
+        padding: 20px 18px
+    }
+
+    .dev-role-badge {
+        padding: 7px 22px;
+        margin-bottom: 28px
+    }
+}
+
+/* ─────────────────────────────────────────────
+   XXL  1200–1535px  —  Standard desktops
+   ───────────────────────────────────────────── */
+@media (min-width: 1200px) and (max-width: 1535px) {
+    .product-img,
+    .product-img-placeholder {
+        height: 210px
+    }
+
+    :root {
+        --dc-card-w: 460px;
+        --dc-name-size: 32px;
+        --dc-avatar-size: 104px;
+        --dc-pad-h: 30px;
+        --dc-svc-icon: 23px;
+        --dc-svc-title: 13px;
+        --dc-ci-ico-size: 42px;
+        --dc-ci-val: 13.5px;
+        --dc-btn-fs: 15px;
+        --dc-role-fs: 14px;
+    }
+}
+
+/* ─────────────────────────────────────────────
+   XL   992–1199px  —  Laptops
+   ───────────────────────────────────────────── */
+@media (min-width: 992px) and (max-width: 1199px) {
+    .navbar-brand {
+        font-size: 1.15rem
+    }
+
+    .navbar .nav-link {
+        font-size: .85rem
+    }
+
+    .product-img,
+    .product-img-placeholder {
+        height: 190px
+    }
+
+    :root {
+        --dc-card-w: 430px;
+        --dc-name-size: 28px;
+        --dc-avatar-size: 92px;
+    }
+}
+
+/* ─────────────────────────────────────────────
+   LG   768–991px  —  Tablets
+   ───────────────────────────────────────────── */
+@media (min-width: 768px) and (max-width: 991.98px) {
+    .navbar {
+        height: 60px
+    }
+
+    .product-img,
+    .product-img-placeholder {
+        height: 160px
+    }
+
+    .card-body {
+        padding: .875rem
+    }
+
+    :root {
+        --dc-card-w: 400px;
+        --dc-name-size: 26px;
+        --dc-avatar-size: 84px;
+        --dc-pad-h: 22px;
+        --dc-pad-top: 28px;
+        --dc-svc-icon: 20px;
+        --dc-svc-title: 11.5px;
+        --dc-svc-desc: 9.5px;
+        --dc-ci-ico-size: 35px;
+        --dc-ci-lbl: 9.5px;
+        --dc-ci-val: 12px;
+        --dc-btn-pad: 12px;
+        --dc-btn-fs: 13px;
+        --dc-ticker-fs: 10.5px;
+        --dc-role-fs: 12.5px;
+    }
+
+    .dev-svc {
+        padding: 13px 11px;
+        border-radius: 13px
+    }
+
+    .dev-ci {
+        padding: 9px 12px;
+        border-radius: 12px
+    }
+
+    .dev-ring-wrap {
+        margin-bottom: 14px
+    }
+
+    .dev-name {
+        margin-bottom: 6px
+    }
+
+    .dev-role-badge {
+        padding: 5px 14px;
+        margin-bottom: 18px;
+        border-radius: 16px
+    }
+
+    .dev-services {
+        gap: 9px;
+        margin-bottom: 18px
+    }
+
+    .dev-contacts {
+        gap: 8px;
+        margin-bottom: 16px
+    }
+
+    .dev-body {
+        padding: 18px var(--dc-pad-h) 22px
+    }
+
+    .dev-foot {
+        padding: 12px 22px 18px
+    }
+
+    #devCard {
+        border-radius: 22px
+    }
+
+    .dev-btn-close {
+        padding: var(--dc-btn-pad) 15px
+    }
+}
+
+/* ─────────────────────────────────────────────
+   MD   576–767px  —  Large phones / phablets
+   ───────────────────────────────────────────── */
+@media (min-width: 576px) and (max-width: 767.98px) {
+    .product-img,
+    .product-img-placeholder {
+        height: 150px
+    }
+
+    .card-body {
+        padding: .875rem
+    }
+
+    /* sidebar labels - hide on mid range to save space */
+    .sidebar-section-label {
+        font-size: .62rem;
+        padding: 10px 14px 3px
+    }
+
+    .sidebar-link {
+        font-size: .86rem;
+        gap: 10px;
+        padding: 10px 14px
+    }
+
+    :root {
+        --dc-card-w: 92vw;
+        --dc-name-size: 24px;
+        --dc-avatar-size: 78px;
+        --dc-pad-h: 20px;
+        --dc-pad-top: 26px;
+        --dc-svc-icon: 19px;
+        --dc-svc-title: 11px;
+        --dc-svc-desc: 9px;
+        --dc-ci-ico-size: 33px;
+        --dc-ci-lbl: 9px;
+        --dc-ci-val: 11.5px;
+        --dc-btn-pad: 11px;
+        --dc-btn-fs: 13px;
+        --dc-ticker-fs: 10px;
+        --dc-role-fs: 12px;
+    }
+
+    .dev-svc {
+        padding: 12px 10px;
+        border-radius: 12px
+    }
+
+    .dev-ci {
+        padding: 9px 11px;
+        border-radius: 11px;
+        gap: 10px
+    }
+
+    .dev-body {
+        padding: 16px var(--dc-pad-h) 20px
+    }
+
+    .dev-foot {
+        padding: 10px 20px 16px
+    }
+
+    .dev-services {
+        gap: 8px;
+        margin-bottom: 16px
+    }
+
+    .dev-contacts {
+        gap: 7px;
+        margin-bottom: 14px
+    }
+
+    .dev-role-badge {
+        padding: 5px 12px;
+        margin-bottom: 16px
+    }
+
+    .dev-ring-wrap {
+        margin-bottom: 12px
+    }
+
+    #devCard {
+        border-radius: 20px;
+        max-height: 92vh
+    }
+
+    .dev-divider {
+        margin: 2px 0 14px
+    }
+
+    .dev-sec-lbl {
+        font-size: 10px;
+        margin-bottom: 10px
+    }
+
+    .dev-btn-close {
+        padding: var(--dc-btn-pad) 13px;
+        font-size: 12px
+    }
+
+    .dev-foot-sig {
+        font-size: 10px
+    }
+}
+
+/* ─────────────────────────────────────────────
+   SM   360–575px  —  Standard phones
+   ───────────────────────────────────────────── */
+@media (min-width: 360px) and (max-width: 575.98px) {
+    .product-img,
+    .product-img-placeholder {
+        height: 130px
+    }
+
+    .card-body {
+        padding: .75rem
+    }
+
+    :root {
+        --dc-card-w: 95vw;
+        --dc-name-size: 22px;
+        --dc-avatar-size: 72px;
+        --dc-pad-h: 16px;
+        --dc-pad-top: 22px;
+        --dc-svc-icon: 17px;
+        --dc-svc-title: 10.5px;
+        --dc-svc-desc: 8.5px;
+        --dc-ci-ico-size: 30px;
+        --dc-ci-lbl: 8.5px;
+        --dc-ci-val: 11px;
+        --dc-btn-pad: 10px;
+        --dc-btn-fs: 12.5px;
+        --dc-ticker-fs: 9.5px;
+        --dc-role-fs: 11.5px;
+    }
+
+    .dev-svc {
+        padding: 10px 9px;
+        border-radius: 11px
+    }
+
+    .dev-ci {
+        padding: 8px 10px;
+        border-radius: 10px;
+        gap: 9px
+    }
+
+    .dev-body {
+        padding: 14px var(--dc-pad-h) 18px
+    }
+
+    .dev-foot {
+        padding: 10px 16px 14px
+    }
+
+    .dev-services {
+        gap: 7px;
+        margin-bottom: 14px
+    }
+
+    .dev-contacts {
+        gap: 7px;
+        margin-bottom: 12px
+    }
+
+    .dev-btns {
+        gap: 8px
+    }
+
+    .dev-role-badge {
+        padding: 4px 11px;
+        margin-bottom: 14px;
+        gap: 6px
+    }
+
+    .dev-role-dot {
+        width: 6px;
+        height: 6px
+    }
+
+    .dev-ring-wrap {
+        margin-bottom: 10px
+    }
+
+    .dev-name {
+        letter-spacing: .5px;
+        margin-bottom: 5px
+    }
+
+    .dev-online {
+        width: 12px;
+        height: 12px
+    }
+
+    #devCard {
+        border-radius: 18px;
+        max-height: 92vh
+    }
+
+    .dev-divider {
+        margin: 2px 0 12px
+    }
+
+    .dev-sec-lbl {
+        font-size: 9.5px;
+        letter-spacing: 1.5px;
+        margin-bottom: 9px
+    }
+
+    .dev-btn-close {
+        padding: var(--dc-btn-pad) 12px;
+        font-size: 11.5px
+    }
+
+    .dev-foot-sig {
+        font-size: 9.5px
+    }
+
+    .dev-ticker {
+        gap: 22px
+    }
+
+    /* Hide decorative scan line on small phones — performance */
+    .dev-scan {
+        display: none
+    }
+
+    /* sidebar */
+    .sidebar-section-label {
+        display: none
+    }
+    /* Save vertical space */
+    .sidebar-link {
+        font-size: .84rem;
+        padding: 9px 12px;
+        gap: 9px
+    }
+
+        .sidebar-link i {
+            font-size: 1rem;
+            width: 20px
+        }
+}
+
+/* ─────────────────────────────────────────────
+   XS   < 360px  —  Tiny phones (Galaxy Fold, etc.)
+   ───────────────────────────────────────────── */
+@media (max-width: 359.98px) {
+    .product-img,
+    .product-img-placeholder {
+        height: 110px
+    }
+
+    .card-body {
+        padding: .625rem
+    }
+
+    /* Sidebar — ultra compact */
+    .sidebar-section-label {
+        display: none
+    }
+
+    .sidebar-link {
+        font-size: .8rem;
+        padding: 8px 10px;
+        gap: 8px
+    }
+
+        .sidebar-link i {
+            width: 18px;
+            font-size: .95rem
+        }
+
+    /* Navbar brand shorter */
+    .navbar-brand {
+        font-size: 1rem
+    }
+
+    :root {
+        --dc-card-w: 98vw;
+        --dc-name-size: 19px;
+        --dc-avatar-size: 62px;
+        --dc-pad-h: 12px;
+        --dc-pad-top: 18px;
+        --dc-svc-cols: 1; /* stack services vertically */
+        --dc-svc-icon: 15px;
+        --dc-svc-title: 10px;
+        --dc-svc-desc: 8px;
+        --dc-ci-ico-size: 28px;
+        --dc-ci-lbl: 8px;
+        --dc-ci-val: 10.5px;
+        --dc-btn-pad: 9px;
+        --dc-btn-fs: 11.5px;
+        --dc-ticker-fs: 8.5px;
+        --dc-role-fs: 10.5px;
+    }
+
+    /* Single-column services on tiny screens */
+    .dev-services {
+        gap: 6px;
+        margin-bottom: 12px
+    }
+
+    .dev-svc {
+        padding: 9px 10px;
+        border-radius: 10px;
+        text-align: right;
+        display: flex;
+        align-items: center;
+        gap: 10px
+    }
+
+    .dev-svc-icon {
+        margin-bottom: 0;
+        flex-shrink: 0
+    }
+
+    .dev-ci {
+        padding: 7px 9px;
+        border-radius: 10px;
+        gap: 8px
+    }
+
+    .dev-body {
+        padding: 12px var(--dc-pad-h) 14px
+    }
+
+    .dev-foot {
+        padding: 8px 12px 12px
+    }
+
+    .dev-contacts {
+        gap: 6px;
+        margin-bottom: 10px
+    }
+
+    .dev-btns {
+        gap: 6px;
+        flex-direction: column
+    }
+    /* stack buttons */
+    .dev-btn-close {
+        width: 100%;
+        text-align: center
+    }
+
+    .dev-role-badge {
+        padding: 4px 10px;
+        margin-bottom: 12px;
+        gap: 5px
+    }
+
+    .dev-role-dot {
+        width: 5px;
+        height: 5px
+    }
+
+    .dev-ring-wrap {
+        margin-bottom: 8px
+    }
+
+    .dev-name {
+        letter-spacing: 0;
+        margin-bottom: 4px
+    }
+
+    .dev-online {
+        width: 11px;
+        height: 11px
+    }
+
+    #devCard {
+        border-radius: 16px;
+        max-height: 94vh
+    }
+
+    .dev-divider {
+        margin: 2px 0 10px
+    }
+
+    .dev-sec-lbl {
+        font-size: 8.5px;
+        letter-spacing: 1px;
+        margin-bottom: 8px
+    }
+
+    .dev-btn-close {
+        font-size: 11px
+    }
+
+    .dev-foot-sig {
+        font-size: 8.5px
+    }
+
+    .dev-ticker {
+        gap: 18px;
+        animation-duration: 14s
+    }
+
+    /* Hide heavy decorative effects on tiny screens */
+    .dev-scan {
+        display: none
+    }
+
+    #devParticles {
+        display: none
+    }
+}
