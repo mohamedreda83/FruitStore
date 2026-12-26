@@ -49,6 +49,8 @@ public class AdminSettingsController : AdminApiControllerBase
         settings.ContactEmail = request.ContactEmail?.Trim() ?? string.Empty;
         settings.ContactPhone = request.ContactPhone ?? string.Empty;
         settings.Address = request.Address;
+        // An empty form field arrives as null, so ask the form itself whether it was sent.
+        if (Request.Form.ContainsKey("googleVerification")) settings.GoogleVerification = FruitStore.Controllers.SettingsController.VerificationCode(request.GoogleVerification);
 
         if (request.FreeDeliveryEnabled is { } freeDelivery)
         {

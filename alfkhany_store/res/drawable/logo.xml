@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The shop's mark, sized for the safe area of a launcher icon -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <group android:scaleX="0.92" android:scaleY="0.92" android:translateX="24.6" android:translateY="23.4">
+        <path android:fillColor="#4A7C59" android:pathData="M33,12 C34,4 42,1 50,3 c-1,8 -8,11 -17,9z" />
+        <path android:fillColor="#C8511B" android:pathData="M32,37 m-25,0 a25,25 0 1,0 50,0 a25,25 0 1,0 -50,0" />
+        <group android:rotation="0" android:pivotX="32" android:pivotY="37">
+            <path android:fillColor="#FFFFFF" android:strokeColor="#FFFFFF" android:strokeWidth="2.4" android:strokeLineJoin="round" android:pathData="M32,33 L26.6,20.6 Q32,16.6 37.4,20.6z" />
+        </group>
+        <group android:rotation="60" android:pivotX="32" android:pivotY="37">
+            <path android:fillColor="#FFFFFF" android:strokeColor="#FFFFFF" android:strokeWidth="2.4" android:strokeLineJoin="round" android:pathData="M32,33 L26.6,20.6 Q32,16.6 37.4,20.6z" />
+        </group>
+        <group android:rotation="120" android:pivotX="32" android:pivotY="37">
+            <path android:fillColor="#FFFFFF" android:strokeColor="#FFFFFF" android:strokeWidth="2.4" android:strokeLineJoin="round" android:pathData="M32,33 L26.6,20.6 Q32,16.6 37.4,20.6z" />
+        </group>
+        <group android:rotation="180" android:pivotX="32" android:pivotY="37">
+            <path android:fillColor="#FFFFFF" android:strokeColor="#FFFFFF" android:strokeWidth="2.4" android:strokeLineJoin="round" android:pathData="M32,33 L26.6,20.6 Q32,16.6 37.4,20.6z" />
+        </group>
+        <group android:rotation="240" android:pivotX="32" android:pivotY="37">
+            <path android:fillColor="#FFFFFF" android:strokeColor="#FFFFFF" android:strokeWidth="2.4" android:strokeLineJoin="round" android:pathData="M32,33 L26.6,20.6 Q32,16.6 37.4,20.6z" />
+        </group>
+        <group android:rotation="300" android:pivotX="32" android:pivotY="37">
+            <path android:fillColor="#FFFFFF" android:strokeColor="#FFFFFF" android:strokeWidth="2.4" android:strokeLineJoin="round" android:pathData="M32,33 L26.6,20.6 Q32,16.6 37.4,20.6z" />
+        </group>
+    </group>
+</vector>

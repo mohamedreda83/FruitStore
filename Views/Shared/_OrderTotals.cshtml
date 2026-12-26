@@ -7,7 +7,7 @@
     <div><dt>المنتجات</dt><dd>@Model.Subtotal.Money() ج</dd></div>
     @if (Model.DeliveryType == DeliveryType.Pickup) { <div><dt>استلام من المحل</dt><dd>مجاناً</dd></div> }
     else if (Model.DiscountAmount > 0)
-    { <div class="good"><dt>التوصيل @(Model.FreeDeliverySource == "Coupon" ? $"(كوبون {Model.CouponCode})" : "(عرض)")</dt><dd><s class="text-muted fw-normal me-1">@Model.ShippingFee.Money() ج</s>مجاناً</dd></div> }
+    { <div class="good"><dt>التوصيل @(Model.FreeDeliverySource == "Coupon" ? $"(كوبون {Model.CouponCode})" : Model.FreeDeliverySource == "Game" ? "(جايزة اللعبة)" : "(عرض)")</dt><dd><s class="text-muted fw-normal me-1">@Model.ShippingFee.Money() ج</s>مجاناً</dd></div> }
     else { <div><dt>التوصيل</dt><dd>@(Model.ShippingFee == 0 ? "مجاناً" : Model.ShippingFee.Money() + " ج")</dd></div> }
     @if (Model.WelcomeDiscountAmount > 0) { <div class="good"><dt>خصم أول طلب</dt><dd>-@Model.WelcomeDiscountAmount.Money() ج</dd></div> }
     <div class="total"><dt>الإجمالي</dt><dd>@Model.Total.Money() ج</dd></div>

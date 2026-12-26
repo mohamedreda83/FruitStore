@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">فكهاني العبد</string>
+    <string name="offline_title">مفيش نت دلوقتي</string>
+    <string name="offline_text">المحل محتاج نت علشان يفتح. لحد ما يرجع، العب دور.</string>
+    <string name="offline_play">العب الفكهاني الشاطر</string>
+    <string name="offline_retry">جرّب تاني</string>
+    <string name="no_app">مفيش تطبيق على الموبايل يفتح ده.</string>
+</resources>

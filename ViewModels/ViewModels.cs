@@ -101,6 +101,8 @@ public class CheckoutViewModel
     /// currently active, so the checkout page can show delivery as free (with the
     /// original fee crossed out) before the person applies any coupon at all.</summary>
     public bool IsFreeDeliveryPromoActive { get; set; }
+    /// <summary>A free delivery won in the game, used up by this order.</summary>
+    [Microsoft.AspNetCore.Mvc.ModelBinding.BindNever] public GameWinner? GamePrize { get; set; }
 
     /// <summary>First-order discount this customer will get (0 when it doesn't apply).</summary>
     public decimal WelcomeDiscount { get; set; }
@@ -367,6 +369,9 @@ public class SiteSettingsViewModel
 
     [MaxLength(500)][Display(Name="عنوان المحل")]
     public string? Address { get; set; }
+
+    [MaxLength(400)][Display(Name="كود التحقق من Google Search Console")]
+    public string? GoogleVerification { get; set; }
 }
 
 public class UnlockSettingsViewModel

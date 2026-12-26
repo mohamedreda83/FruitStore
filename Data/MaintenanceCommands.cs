@@ -70,6 +70,8 @@ public static class MaintenanceCommands
             Console.WriteLine($"images {await db.ProductImages.ExecuteDeleteAsync()}, products {await db.Products.ExecuteDeleteAsync()}, " +
                 $"addresses {await db.Addresses.ExecuteDeleteAsync()}, notifications {await db.AdminNotifications.ExecuteDeleteAsync()}, " +
                 $"phones {await db.AdminDevices.ExecuteDeleteAsync()}, messages {await db.SupportMessages.ExecuteDeleteAsync()}");
+            Console.WriteLine($"game rounds {await db.GameRuns.ExecuteDeleteAsync()}, challenges {await db.GameChallenges.ExecuteDeleteAsync()}, " +
+                $"winners {await db.GameWinners.ExecuteDeleteAsync()}, game access {await db.GameAccess.ExecuteDeleteAsync()}");
             await db.UserTokens.ExecuteDeleteAsync();
             await db.UserLogins.ExecuteDeleteAsync();
             await db.UserClaims.ExecuteDeleteAsync();

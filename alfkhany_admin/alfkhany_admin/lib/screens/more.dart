@@ -6,6 +6,7 @@ import '../ui.dart';
 import 'login.dart';
 import 'users.dart';
 import 'coupons.dart';
+import 'game.dart';
 import 'notifications.dart';
 import 'settings_lock.dart';
 import 'support.dart';
@@ -45,6 +46,7 @@ class MorePage extends StatelessWidget {
       item(Icons.chat_bubble_outline, 'الشكاوى والأسئلة', () => const SupportPage()),
       item(Icons.people_outline, 'العملاء والمديرين', () => const UsersPage()),
       item(Icons.confirmation_number_outlined, 'كوبونات التوصيل المجاني', () => const CouponsPage()),
+      item(Icons.sports_esports_outlined, 'لعبة الفكهاني الشاطر', () => const GamePage()),
       item(Icons.settings_outlined, 'الإعدادات', () => const SettingsHomePage()),
       item(Icons.lock_outline, 'تغيير كلمة المرور', () => const PasswordPage()),
       row(Icons.open_in_new, 'فتح الموقع', () => openLink(context, Uri.parse(Api.baseUrl))),

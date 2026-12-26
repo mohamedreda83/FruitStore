@@ -157,6 +157,54 @@ namespace FruitStore.Migrations
                     b.ToTable("AdminNotifications");
                 });
 
+            modelBuilder.Entity("FruitStore.Models.AppRelease", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Certificate")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<int>("Downloads")
+                        .HasColumnType("int");
+
+                    b.Property<string>("FileName")
+                        .IsRequired()
+                        .HasMaxLength(60)
+                        .HasColumnType("nvarchar(60)");
+
+                    b.Property<bool>("Published")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Sha256")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<long>("Size")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime>("UploadedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<long>("VersionCode")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("VersionName")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("nvarchar(40)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("AppReleases");
+                });
+
             modelBuilder.Entity("FruitStore.Models.ApplicationUser", b =>
                 {
                     b.Property<string>("Id")
@@ -319,6 +367,202 @@ namespace FruitStore.Migrations
                     b.ToTable("CouponUsages");
                 });
 
+            modelBuilder.Entity("FruitStore.Models.GameAccess", b =>
+                {
+                    b.Property<string>("UserId")
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<bool>("Allowed")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("UserId");
+
+                    b.ToTable("GameAccess");
+                });
+
+            modelBuilder.Entity("FruitStore.Models.GameChallenge", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(12)
+                        .HasColumnType("nvarchar(12)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<long>("Seed")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Code")
+                        .IsUnique();
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("GameChallenges");
+                });
+
+            modelBuilder.Entity("FruitStore.Models.GameRun", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int?>("ChallengeId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("Excluded")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Hash")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<int>("Score")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Served")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Taps")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Ticks")
+                        .HasColumnType("int");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<DateTime>("Week")
+                        .HasColumnType("date");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Hash", "ChallengeId")
+                        .IsUnique();
+
+                    b.HasIndex("UserId", "ChallengeId");
+
+                    b.HasIndex("ChallengeId", "Week", "Score");
+
+                    b.ToTable("GameRuns");
+                });
+
+            modelBuilder.Entity("FruitStore.Models.GameSettings", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("ClosedMessage")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<bool>("FriendsPlay")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("Open")
+                        .HasColumnType("bit");
+
+                    b.Property<int>("Prize1")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Prize2")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Prize3")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("PublicPlay")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime?>("RemindedWeek")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("RewardDays")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("Rewards")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("ShowBoard")
+                        .HasColumnType("bit");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("GameSettings");
+                });
+
+            modelBuilder.Entity("FruitStore.Models.GameWinner", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("Orders")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Rank")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Score")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Used")
+                        .HasColumnType("int");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<DateTime>("ValidFrom")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("ValidUntil")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("Week")
+                        .HasColumnType("date");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId");
+
+                    b.HasIndex("Week", "Rank")
+                        .IsUnique();
+
+                    b.ToTable("GameWinners");
+                });
+
             modelBuilder.Entity("FruitStore.Models.IntegrationSettings", b =>
                 {
                     b.Property<int>("Id")
@@ -428,6 +672,9 @@ namespace FruitStore.Migrations
                     b.Property<string>("FreeDeliverySource")
                         .HasMaxLength(20)
                         .HasColumnType("nvarchar(20)");
+
+                    b.Property<int?>("GameWinnerId")
+                        .HasColumnType("int");
 
                     b.Property<string>("GuestEmail")
                         .HasColumnType("nvarchar(max)");
@@ -701,6 +948,10 @@ namespace FruitStore.Migrations
                     b.Property<DateTime?>("FreeDeliveryStartUtc")
                         .HasColumnType("datetime2");
 
+                    b.Property<string>("GoogleVerification")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
                     b.Property<string>("LogoPath")
                         .HasMaxLength(500)
                         .HasColumnType("nvarchar(500)");
@@ -953,6 +1204,57 @@ namespace FruitStore.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("FruitStore.Models.GameAccess", b =>
+                {
+                    b.HasOne("FruitStore.Models.ApplicationUser", "User")
+                        .WithOne()
+                        .HasForeignKey("FruitStore.Models.GameAccess", "UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("FruitStore.Models.GameChallenge", b =>
+                {
+                    b.HasOne("FruitStore.Models.ApplicationUser", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("FruitStore.Models.GameRun", b =>
+                {
+                    b.HasOne("FruitStore.Models.GameChallenge", "Challenge")
+                        .WithMany("Runs")
+                        .HasForeignKey("ChallengeId")
+                        .OnDelete(DeleteBehavior.NoAction);
+
+                    b.HasOne("FruitStore.Models.ApplicationUser", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Challenge");
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("FruitStore.Models.GameWinner", b =>
+                {
+                    b.HasOne("FruitStore.Models.ApplicationUser", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("FruitStore.Models.Order", b =>
                 {
                     b.HasOne("FruitStore.Models.Coupon", "Coupon")
@@ -1063,6 +1365,11 @@ namespace FruitStore.Migrations
             modelBuilder.Entity("FruitStore.Models.Coupon", b =>
                 {
                     b.Navigation("Usages");
+                });
+
+            modelBuilder.Entity("FruitStore.Models.GameChallenge", b =>
+                {
+                    b.Navigation("Runs");
                 });
 
             modelBuilder.Entity("FruitStore.Models.Order", b =>

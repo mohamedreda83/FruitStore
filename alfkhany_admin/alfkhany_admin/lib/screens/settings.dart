@@ -30,6 +30,7 @@ class _FormState extends State<_Form> {
   late final email = TextEditingController(text: '${s['contactEmail'] ?? ''}');
   late final phone = TextEditingController(text: '${s['contactPhone'] ?? ''}');
   late final address = TextEditingController(text: '${s['address'] ?? ''}');
+  late final google = TextEditingController(text: '${s['googleVerification'] ?? ''}');
   late bool welcome = s['welcomeDiscountEnabled'] == true;
   late bool free = s['freeDeliveryEnabled'] == true;
   late DateTime? freeStart = parseDate(s['freeDeliveryStart']);
@@ -41,7 +42,7 @@ class _FormState extends State<_Form> {
 
   @override
   void dispose() {
-    for (final c in [site, slogan, fee, welcomePct, email, phone, address]) {
+    for (final c in [site, slogan, fee, welcomePct, email, phone, address, google]) {
       c.dispose();
     }
     super.dispose();
@@ -77,6 +78,7 @@ class _FormState extends State<_Form> {
         'ContactEmail': email.text.trim(),
         'ContactPhone': phone.text.trim(),
         'Address': address.text.trim(),
+        'GoogleVerification': google.text.trim(),
         'FreeDeliveryEnabled': '$free',
         if (freeStart != null) 'FreeDeliveryStart': freeStart!.toUtc().toIso8601String(),
         if (freeEnd != null) 'FreeDeliveryEnd': freeEnd!.toUtc().toIso8601String(),
@@ -164,6 +166,12 @@ class _FormState extends State<_Form> {
           decoration: const InputDecoration(labelText: 'البريد')),
       gap,
       TextField(controller: address, maxLines: 2, decoration: const InputDecoration(labelText: 'العنوان')),
+      const SectionTitle('الظهور في جوجل'),
+      TextField(
+          controller: google,
+          textDirection: TextDirection.ltr,
+          autocorrect: false,
+          decoration: const InputDecoration(labelText: 'كود التحقق من Search Console', helperText: 'الصق سطر HTML tag زي ما هو')),
       const SizedBox(height: 20),
       SaveButton(busy: busy, onPressed: save),
     ]);

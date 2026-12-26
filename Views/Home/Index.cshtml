@@ -1,7 +1,13 @@
 @model IEnumerable<FruitStore.Models.Product>
 @inject ISiteSettingsRepository SettingsRepo
+@inject FruitStore.Services.SiteExtras Extras
+@inject FruitStore.Services.GameService Game
 @{
-    ViewData["Title"] = "";
+    ViewData["Title"] = ""; ViewData["Canonical"] = "/";
+    var offerApp   = await Extras.OfferAppAsync();
+    var gameOpen   = await Extras.GameOpenAsync() || User.IsInRole("Admin");
+    var prize      = await Game.ActivePrizeAsync(User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value);
+    var gifts      = gameOpen ? await Game.SettingsAsync() : null;
     var settings   = await SettingsRepo.GetAsync();
     var categories = (List<(string Name, string? Image)>)ViewBag.Categories;
     var guest      = User.Identity?.IsAuthenticated != true;
@@ -14,7 +20,7 @@
     <section class="fs-hero">
         <div>
             <h1>فاكهة طازة لحد باب بيتك</h1>
-            <p>اختار بالكيلو أو بالمبلغ اللي يناسبك، وإحنا نجهّزها ونوصّلهالك.</p>
+            <p>@settings.SiteName بيختارلك الفاكهة بإيده. اطلب بالكيلو أو بالمبلغ اللي يناسبك، ونوصّلهالك.</p>
             <div class="fs-hero-cta">
                 <a asp-controller="Products" asp-action="Index" class="btn btn-success btn-lg">اطلب دلوقتي</a>
                 <button type="button" class="btn btn-light btn-lg" data-ai-open>ساعدني أختار</button>
@@ -58,6 +64,31 @@
         }
     </div>
 </section>
+
+@if (prize != null)
+{
+    <div class="container mb-4"><div class="fs-note"><i class="bi bi-trophy-fill"></i><span>مبروك مركز @prize.Rank في اللعبة! @FruitStore.Services.GameService.PrizeLeft(prize)، وبيتحسب لوحده في الطلب.</span></div></div>
+}
+@if (gameOpen || offerApp)
+{
+    <div class="container mb-4">
+        <div class="fs-promo">
+            <a href="@(gameOpen ? "/game" : "/App")" class="pic" tabindex="-1" aria-hidden="true"><img src="~/game/cover.jpg" alt="" width="1200" height="630" loading="lazy" /></a>
+            <div>
+                @if (gameOpen)
+                {
+                    <h2>الفكهاني الشاطر</h2>
+                    <p>جهّز طلبات الزباين قبل ما يزهقوا. @(gifts!.Rewards && gifts.PublicPlay ? "أول 3 كل أسبوع بيكسبوا توصيل مجاني." : "ورّينا شطارتك.")</p>
+                }
+                else { <h2>المحل على موبايلك</h2><p>اطلب أسرع وتابع طلبك من التطبيق.</p> }
+                <div class="d-flex flex-wrap gap-2">
+                    @if (gameOpen) { <a href="/game" class="btn btn-success btn-lg"><i class="bi bi-controller"></i>العب دلوقتي</a> }
+                    @if (offerApp) { <a asp-controller="App" asp-action="Index" class="btn @(gameOpen ? "btn-light" : "btn-success") btn-lg"><i class="bi bi-android2"></i>نزّل التطبيق</a> }
+                </div>
+            </div>
+        </div>
+    </div>
+}
 
 @if (guest)
 {

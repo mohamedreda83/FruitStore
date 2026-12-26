@@ -1,0 +1,48 @@
+@model FruitStore.Models.AppRelease?
+@inject FruitStore.Services.SiteExtras Extras
+@inject ISiteSettingsRepository SettingsRepo
+@{
+    var name = (await SettingsRepo.GetAsync()).SiteName;
+    ViewData["Title"] = "تطبيق الموبايل"; ViewData["Canonical"] = "/App";
+    ViewData["Description"] = $"نزّل تطبيق {name} للأندرويد: اطلب فاكهتك أسرع، والعب الفكهاني الشاطر حتى من غير نت.";
+    var update = await Extras.UpdateReadyAsync();
+}
+<div class="container section-tight">
+    <div class="fs-app">
+        <div>
+            <img src="~/icons/icon-192x192.png" alt="" width="96" height="96" class="fs-app-icon" />
+            <h1>تطبيق @name</h1>
+            <p>نفس المحل على موبايلك: اطلب أسرع، تابع طلبك، والعب «الفكهاني الشاطر» حتى والنت فاصل.</p>
+            @if (Model == null)
+            {
+                <div class="fs-note"><i class="bi bi-hourglass-split"></i>التطبيق لسه بيتجهّز، وهيظهر هنا أول ما ينزل.</div>
+            }
+            else if (Extras.AppVersion != null && !update)
+            {
+                <div class="fs-note"><i class="bi bi-check-circle-fill"></i>إنت على آخر نسخة.</div>
+            }
+            else
+            {
+                <a class="btn btn-success btn-lg" asp-action="Download" rel="nofollow"><i class="bi bi-android2"></i>@(update ? "حدّث التطبيق" : "نزّل التطبيق")</a>
+                <p class="small text-muted mt-2">للأندرويد 7 والأحدث، نسخة <bdi>@Model.VersionName</bdi>، حجم <bdi class="text-nowrap">@((Model.Size / 1048576m).ToString("0.0")) MB</bdi></p>
+            }
+        </div>
+        <img class="fs-app-shot" src="~/game/cover.jpg" alt="لعبة الفكهاني الشاطر جوه التطبيق" width="1200" height="630" />
+    </div>
+    @if (Model != null && (Extras.AppVersion == null || update))
+    {
+        <div class="row g-4 mt-2">
+            <div class="col-lg-7"><h2 class="h4 mb-3">إزاي تثبّته؟</h2>
+                <ol class="fs-steps fs-steps-col">
+                    <li><h3>دوس «نزّل التطبيق»</h3><p>لو المتصفح سألك تحتفظ بالملف، وافق.</p></li>
+                    <li><h3>افتح الملف من الإشعارات</h3><p>أول مرة بس، أندرويد هيطلب تسمح للمتصفح يثبّت تطبيقات. ده سؤال عادي لأي تطبيق من برّه جوجل بلاي.</p></li>
+                    <li><h3>دوس «تثبيت»</h3><p>هتلاقي أيقونة المحل وسط تطبيقاتك.</p></li>
+                </ol></div>
+            <div class="col-lg-5"><div class="card"><div class="card-body">
+                <h2>تتأكد إزاي إنه تطبيقنا؟</h2>
+                <p>نزّله من الصفحة دي بس. التطبيق مش بيقرا رسايلك ولا صورك ولا أرقامك، وبيطلب مكانك بس لو دوست «مكاني الحالي» وانت بتكتب العنوان.</p>
+                <details class="fs-faq"><summary>بصمة الملف للمتخصصين (SHA-256)</summary><p dir="ltr" class="small text-break">@Model.Sha256.ToLowerInvariant()</p></details>
+            </div></div></div>
+        </div>
+    }
+</div>

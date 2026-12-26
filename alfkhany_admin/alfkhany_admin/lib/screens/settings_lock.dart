@@ -73,6 +73,19 @@ class _SettingsHomePageState extends State<SettingsHomePage> {
                 item(Icons.account_balance_wallet_outlined, 'الدفع بالمحفظة', 'الرقم اللي العملاء بيحوّلوا عليه', const WalletSettingsPage()),
                 item(Icons.mail_outline, 'الإيميل', 'الحساب اللي بيبعت للعملاء', const EmailSettingsPage()),
                 item(Icons.auto_awesome_outlined, 'المساعد الذكي', 'مفتاح OpenRouter والموديل', const AiSettingsPage()),
+                Box(
+                  onTap: () => openLink(context, Uri.parse('${Api.baseUrl}/Admin/Settings/App')),
+                  child: const Row(children: [
+                    Icon(Icons.android, color: kBrand),
+                    SizedBox(width: 14),
+                    Expanded(
+                        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Text('تطبيق العملاء', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 16)),
+                      Text('رفع نسخة جديدة، بيفتح لوحة الموقع', style: TextStyle(color: kMuted, fontSize: 13)),
+                    ])),
+                    Icon(Icons.open_in_new, color: kMuted),
+                  ]),
+                ),
                 item(Icons.key_outlined, 'باسورد الإعدادات', 'غيّر الباسورد اللي بيفتح الصفحة دي', const SettingsPasswordPage()),
               ]
             : [

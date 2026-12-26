@@ -35,3 +35,11 @@ key.properties
 *.keystore
 *.rar
 *.zip
+
+# Customer app: built files and the copy of the game stay local
+*.apk
+*.p12
+alfkhany_store/build/
+alfkhany_store/release/
+alfkhany_store/assets/
+alfkhany_store/build-log.txt

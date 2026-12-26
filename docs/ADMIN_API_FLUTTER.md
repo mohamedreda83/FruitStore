@@ -95,6 +95,14 @@ Base URL: `https://<site>/api/admin` (Swagger: `https://<site>/swagger`).
 | POST | `/support/{id}/reply` | `{reply}`، بيبعت إيميل للعميل لو متاح |
 | POST | `/support/{id}/close` | |
 
+### Game
+| GET | `/game` | `settings, waiting[] (أسابيع مستنية الإعلان), current {week, name, top[]}, players, rounds, winners[], rules[]` |
+| PUT | `/game/settings` | `open, publicPlay, friendsPlay, showBoard, rewards, closedMessage, prize1..3 (0 = مفيش، -1 = كل الأوردرات), rewardDays` |
+| POST | `/game/announce` | `{week}`، 409 لو الأسبوع ما خلصش أو اتعلن قبل كده |
+| POST | `/game/exclude` | `{week, userId}` يشيل لاعب من ترتيب الأسبوع |
+| GET | `/game/players?search=` | |
+| PUT | `/game/access` | `{userId, allowed: true/false/null}` |
+
 ### Settings
 كل اللي تحت `/settings` محتاج باسورد الإعدادات: `POST /settings/unlock {password}` بيرجّع `token`، ابعته في الهيدر `X-Settings-Token`. صالح 15 دقيقة، وكل رد فيه توكن متجدد في نفس الهيدر. من غيره الرد 403 ومعاه `code: settings_locked`.
 
@@ -105,7 +113,7 @@ Base URL: `https://<site>/api/admin` (Swagger: `https://<site>/swagger`).
 | GET / PUT | `/settings/ai` | `modelName, apiKey?`. المفتاح مش بيرجع أبداً |
 | POST | `/settings/ai/test` | |
 | GET | `/settings` | |
-| PUT | `/settings` | **multipart**: `SiteName*, Slogan, ShippingFee, WelcomeDiscountEnabled, WelcomeDiscountPercent(1-100), ContactEmail, ContactPhone, Address, LogoFile` |
+| PUT | `/settings` | **multipart**: `SiteName*, Slogan, ShippingFee, WelcomeDiscountEnabled, WelcomeDiscountPercent(1-100), ContactEmail, ContactPhone, Address, GoogleVerification, LogoFile` |
 
 ### إضافات الإصدار 2
 

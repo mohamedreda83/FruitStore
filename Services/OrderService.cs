@@ -18,12 +18,13 @@ public class OrderService : IOrderService
     private readonly ILogger<OrderService>        _logger;
     private readonly StoreMailer                  _mailer;
     private readonly IntegrationSettingsService   _integration;
+    private readonly GameService                  _game;
 
     public OrderService(
         AppDbContext context, ICartService cartService,
         ICouponRepository couponRepo, ISiteSettingsRepository settingsRepo,
         UserManager<ApplicationUser> userManager, IAdminNotificationService notifier,
-        ILogger<OrderService> logger, StoreMailer mailer, IntegrationSettingsService integration)
+        ILogger<OrderService> logger, StoreMailer mailer, IntegrationSettingsService integration, GameService game)
     {
         _context      = context;
         _cartService  = cartService;
@@ -34,6 +35,7 @@ public class OrderService : IOrderService
         _logger       = logger;
         _mailer       = mailer;
         _integration  = integration;
+        _game         = game;
     }
 
     public async Task<(bool Success, string Message, Order? Order)> PlaceOrderAsync(
@@ -189,6 +191,7 @@ public class OrderService : IOrderService
                 decimal shippingFee;
                 decimal shippingDiscount = 0;
                 string? freeDeliverySource = null;
+                int?    gameWinnerId = null;
 
                 if (isPickup)
                 {
@@ -205,6 +208,13 @@ public class OrderService : IOrderService
                     shippingFee        = 0m;
                     shippingDiscount   = originalShippingFee;
                     freeDeliverySource = "Promo";
+                }
+                else if (originalShippingFee > 0 && await _game.TryUsePrizeAsync(userId) is { } prize)
+                {
+                    shippingFee        = 0m;
+                    shippingDiscount   = originalShippingFee;
+                    freeDeliverySource = "Game";
+                    gameWinnerId       = prize;
                 }
                 else
                 {
@@ -240,6 +250,7 @@ public class OrderService : IOrderService
                     CouponId              = couponId,
                     CouponCode            = couponCode,
                     FreeDeliverySource    = freeDeliverySource,
+                    GameWinnerId          = gameWinnerId,
                     Notes                 = model.Notes,
                     Status                = OrderStatus.Pending,
                     PaymentMethod         = byWallet ? PaymentMethod.Wallet : PaymentMethod.Cash,

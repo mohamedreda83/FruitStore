@@ -1,6 +1,6 @@
 @model SupportFormViewModel
 @{
-    ViewData["Title"] = "المساعدة والشكاوى";
+    ViewData["Canonical"] = "/Support"; ViewData["Title"] = "المساعدة والشكاوى";
     var s = (SiteSettings)ViewBag.Settings;
     var mine = (List<SupportMessage>)ViewBag.Mine;
     var tel = new string((s.ContactPhone ?? "").Where(c => char.IsDigit(c) || c == '+').ToArray());

@@ -1,0 +1,81 @@
+@model FruitStore.Controllers.AdminGameViewModel
+@using FruitStore.Services
+@{
+    ViewData["Title"] = "اللعبة"; Layout = "_AdminLayout";
+    var s = Model.Settings;
+    var prizes = new[] { (GameSettings.NoPrize, "من غير جايزة"), (1, "أوردر واحد"), (2, "أوردرين"), (3, "3 أوردرات"), (5, "5 أوردرات"), (GameSettings.EveryOrder, "كل الأوردرات") };
+}
+@foreach (var (week, top) in Model.Waiting)
+{
+    <div class="card mb-3 ad-week"><div class="card-body">
+        <h2>أسبوع خلص ومستني الفايزين: @GameService.WeekName(week)</h2>
+        <partial name="_Entries" model="(week, top, s)" />
+        <div class="d-flex flex-wrap align-items-center gap-3 mt-3">
+            <form method="post" asp-action="Announce" data-confirm="هتعلن أول 3 وتفعّل جوايزهم دلوقتي؟ مش هتقدر ترجع فيها."><input type="hidden" name="week" value="@week.ToString("yyyy-MM-dd")" /><button class="btn btn-success" type="submit"><i class="bi bi-trophy"></i>أعلن الفايزين</button></form>
+            <span class="text-muted">لو حد شكله بيغش، شيله الأول واللي بعده هياخد مكانه.</span>
+        </div>
+    </div></div>
+}
+
+<form method="post" asp-action="Settings" class="card mb-3" data-busy><div class="card-body">
+    <div class="d-flex justify-content-between align-items-start gap-3 flex-wrap"><h2>التحكم في اللعبة</h2><a class="btn btn-outline-secondary btn-sm" href="/game" target="_blank" rel="noopener"><i class="bi bi-controller"></i>افتح اللعبة</a></div>
+    <div class="ad-switches">
+        <label class="form-check form-switch"><input class="form-check-input" type="checkbox" role="switch" name="open" value="true" checked="@s.Open" /><span><b>اللعبة مفتوحة للكل</b><small>لو قفلتها، محدش يلعب غير اللي تسمحله تحت.</small></span></label>
+        <label class="form-check form-switch"><input class="form-check-input" type="checkbox" role="switch" name="publicPlay" value="true" checked="@s.PublicPlay" /><span><b>اللعب العام</b><small>اللعب على ترتيب الأسبوع والجوايز.</small></span></label>
+        <label class="form-check form-switch"><input class="form-check-input" type="checkbox" role="switch" name="friendsPlay" value="true" checked="@s.FriendsPlay" /><span><b>اللعب مع الصحاب</b><small>روابط التحدّي على واتساب.</small></span></label>
+        <label class="form-check form-switch"><input class="form-check-input" type="checkbox" role="switch" name="showBoard" value="true" checked="@s.ShowBoard" /><span><b>اعرض الترتيب للناس</b><small>لو قفلته، انت بس اللي هتشوفه من هنا.</small></span></label>
+        <label class="form-check form-switch"><input class="form-check-input" type="checkbox" role="switch" name="rewards" value="true" checked="@s.Rewards" data-toggles="#prizes" /><span><b>جوايز توصيل مجاني</b><small>بتتفعّل لما تعلن الفايزين.</small></span></label>
+    </div>
+    <div class="row g-3 mt-1" id="prizes" hidden="@(!s.Rewards)">
+        @foreach (var (n, label, value) in new[] { ("prize1", "المركز الأول", s.Prize1), ("prize2", "المركز التاني", s.Prize2), ("prize3", "المركز التالت", s.Prize3) })
+        {
+            <div class="col-md-3 col-6"><label class="form-label" for="@n">@label</label><select class="form-select" name="@n" id="@n">
+                @foreach (var (v, t) in prizes) { <option value="@v" selected="@(v == value)">@t</option> }
+                @if (prizes.All(p => p.Item1 != value)) { <option value="@value" selected>@value أوردر</option> }
+            </select></div>
+        }
+        <div class="col-md-3 col-6"><label class="form-label" for="rewardDays">الجايزة صالحة كام يوم؟</label><input class="form-control" type="number" min="1" max="60" name="rewardDays" id="rewardDays" value="@s.RewardDays" required /></div>
+    </div>
+    <div class="mt-3"><label class="form-label" for="closedMessage">الرسالة اللي تظهر لما اللعبة تكون مقفولة</label><input class="form-control" name="closedMessage" id="closedMessage" maxlength="200" value="@s.ClosedMessage" placeholder="هنفتحها تاني قريب." /></div>
+    <button type="submit" class="btn btn-success mt-3">حفظ</button>
+</div></form>
+
+<div class="card mb-3"><div class="card-body">
+    <h2>ترتيب الأسبوع ده <small class="text-muted fw-normal">(@GameService.WeekName(GameService.ThisWeek))</small></h2>
+    <p class="text-muted">@Model.Counts.Players لاعب، @Model.Counts.Rounds دور. الأسبوع بيبدأ السبت ويخلص آخر يوم الجمعة. حسابات الإدارة مش بتدخل الترتيب.</p>
+    <partial name="_Entries" model="(GameService.ThisWeek, Model.Current, s)" />
+</div></div>
+
+<div class="card mb-3" id="players"><div class="card-body">
+    <h2>لاعبين معيّنين</h2>
+    <p class="text-muted">اقفل اللعبة على حد معيّن، أو اسمح لحد يلعب واللعبة مقفولة على الباقي.</p>
+    <form method="get" asp-action="Index" class="d-flex gap-2 mb-3" style="max-width:520px"><input class="form-control" type="search" name="search" value="@Model.Search" placeholder="الاسم أو الإيميل أو التليفون" aria-label="ابحث عن لاعب" /><button class="btn btn-dark" type="submit">بحث</button></form>
+    @if (!string.IsNullOrWhiteSpace(Model.Search) && !Model.Found.Any()) { <p class="text-muted">مفيش حد بالاسم ده.</p> }
+    @foreach (var u in Model.Found.Where(u => Model.Rules.All(r => r.UserId != u.Id)))
+    {
+        <div class="ad-player"><span><b>@u.FirstName @u.LastName</b><small>@u.Email</small></span>
+            <form method="post" asp-action="Access"><input type="hidden" name="userId" value="@u.Id" /><button class="btn btn-sm btn-outline-secondary" name="allowed" value="true">اسمحله دايماً</button><button class="btn btn-sm btn-outline-danger" name="allowed" value="false">اقفلها عليه</button></form></div>
+    }
+    @foreach (var r in Model.Rules)
+    {
+        <div class="ad-player"><span><b>@r.User.FirstName @r.User.LastName</b><small>@r.User.Email</small></span>
+            @if (r.Allowed) { <span class="fs-status is-done">مسموحله دايماً</span> } else { <span class="fs-status is-cancelled">مقفولة عليه</span> }
+            <form method="post" asp-action="Access"><input type="hidden" name="userId" value="@r.UserId" /><button class="btn btn-sm btn-outline-secondary">رجّعه زي الباقي</button></form></div>
+    }
+</div></div>
+
+@if (Model.Winners.Any())
+{
+    <div class="card"><div class="card-body">
+        <h2>الفايزين اللي اتعلنوا</h2>
+        @foreach (var g in Model.Winners.GroupBy(w => w.Week))
+        {
+            <h3 class="h6 mt-3">@GameService.WeekName(g.Key)</h3>
+            @foreach (var w in g)
+            {
+                <div class="ad-player"><span class="ad-rank r@(w.Rank)">@w.Rank</span><span><b>@w.User.FirstName @w.User.LastName</b><small>@w.Score.ToString("#,##0") نقطة</small></span>
+                    <span class="text-muted">@(GameService.PrizeText(w.Orders, GameService.Days(w)) ?? "من غير جايزة")@(w.Orders == 0 ? "" : $"، استخدم {w.Used}، لحد {w.ValidUntil.ToCairo():d/M}")</span></div>
+            }
+        }
+    </div></div>
+}

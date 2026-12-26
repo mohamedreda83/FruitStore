@@ -21,6 +21,12 @@ public class AppDbContext : IdentityDbContext<ApplicationUser>
     public DbSet<AdminDevice> AdminDevices => Set<AdminDevice>();
     public DbSet<IntegrationSettings> IntegrationSettings => Set<IntegrationSettings>();
     public DbSet<SupportMessage> SupportMessages => Set<SupportMessage>();
+    public DbSet<GameSettings> GameSettings => Set<GameSettings>();
+    public DbSet<GameAccess> GameAccess => Set<GameAccess>();
+    public DbSet<GameRun> GameRuns => Set<GameRun>();
+    public DbSet<GameChallenge> GameChallenges => Set<GameChallenge>();
+    public DbSet<GameWinner> GameWinners => Set<GameWinner>();
+    public DbSet<AppRelease> AppReleases => Set<AppRelease>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
@@ -101,6 +107,31 @@ public class AppDbContext : IdentityDbContext<ApplicationUser>
         {
             e.HasIndex(m => m.UserId);
             e.HasIndex(m => new { m.Status, m.CreatedAt });
+        });
+
+        builder.Entity<GameAccess>().HasOne(a => a.User).WithOne().HasForeignKey<GameAccess>(a => a.UserId).OnDelete(DeleteBehavior.Cascade);
+
+        builder.Entity<GameRun>(e =>
+        {
+            e.Property(r => r.Week).HasColumnType("date");
+            e.HasIndex(r => new { r.ChallengeId, r.Week, r.Score });
+            e.HasIndex(r => new { r.UserId, r.ChallengeId });
+            e.HasIndex(r => new { r.Hash, r.ChallengeId }).IsUnique().HasFilter(null);
+            e.HasOne(r => r.User).WithMany().HasForeignKey(r => r.UserId).OnDelete(DeleteBehavior.Cascade);
+            e.HasOne(r => r.Challenge).WithMany(c => c.Runs).HasForeignKey(r => r.ChallengeId).OnDelete(DeleteBehavior.NoAction);
+        });
+
+        builder.Entity<GameChallenge>(e =>
+        {
+            e.HasIndex(c => c.Code).IsUnique();
+            e.HasOne(c => c.User).WithMany().HasForeignKey(c => c.UserId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        builder.Entity<GameWinner>(e =>
+        {
+            e.Property(w => w.Week).HasColumnType("date");
+            e.HasIndex(w => new { w.Week, w.Rank }).IsUnique();
+            e.HasOne(w => w.User).WithMany().HasForeignKey(w => w.UserId).OnDelete(DeleteBehavior.Cascade);
         });
 
         builder.Entity<AdminNotification>(e =>

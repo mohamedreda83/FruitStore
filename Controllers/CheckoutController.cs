@@ -24,18 +24,19 @@ public class CheckoutController : Controller
     private readonly IntegrationSettingsService   _integration;
     private readonly PaymentService               _payments;
     private readonly OrderAccess                  _access;
+    private readonly GameService                  _game;
 
     public CheckoutController(
         IOrderService orderService, ICartService cartService,
         ISiteSettingsRepository settingsRepo, ICouponRepository couponRepo,
         UserManager<ApplicationUser> userManager, AppDbContext context,
-        IntegrationSettingsService integration, PaymentService payments, OrderAccess access)
+        IntegrationSettingsService integration, PaymentService payments, OrderAccess access, GameService game)
     {
         _orderService = orderService; _cartService = cartService;
         _settingsRepo = settingsRepo; _couponRepo  = couponRepo;
         _userManager  = userManager;  _context     = context;
         _integration  = integration;  _payments    = payments;
-        _access       = access;
+        _access       = access;       _game        = game;
     }
 
     public async Task<IActionResult> Index()
@@ -172,6 +173,7 @@ public class CheckoutController : Controller
     {
         vm.Wallet = await _integration.GetWalletAsync();
         if (User.Identity?.IsAuthenticated != true) return;
+        vm.GamePrize = await _game.ActivePrizeAsync(User.FindFirstValue(ClaimTypes.NameIdentifier));
 
         var uid = User.FindFirstValue(ClaimTypes.NameIdentifier)!;
         vm.SavedAddresses   = await _context.Addresses.Where(a => a.UserId == uid)

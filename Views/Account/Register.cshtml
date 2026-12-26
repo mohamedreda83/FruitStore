@@ -1,7 +1,7 @@
 @model FruitStore.ViewModels.RegisterViewModel
 @{
     ViewData["Title"] = "إنشاء حساب";
-    var hasGoogle = (ViewBag.ExternalLogins as IEnumerable<Microsoft.AspNetCore.Authentication.AuthenticationScheme>)?.Any(s => s.Name == "Google") == true;
+    var hasGoogle = (ViewBag.ExternalLogins as IEnumerable<Microsoft.AspNetCore.Authentication.AuthenticationScheme>)?.Any(s => s.Name == "Google") == true && !Context.Request.Headers.UserAgent.ToString().Contains("AlfkhanyApp/"); // Google refuses sign-in inside apps
 }
 <div class="container"><div class="fs-auth">
     <partial name="_AuthSide" model='"اعمل حسابك في دقيقة"' />
@@ -24,6 +24,6 @@
             </div>
             <button type="submit" class="btn btn-success btn-lg w-100 mt-4">إنشاء الحساب</button>
         </form>
-        <p class="text-center mt-4 mb-0">عندك حساب؟ <a class="fw-bold" asp-action="Login">سجّل دخولك</a></p>
+        <p class="text-center mt-4 mb-0">عندك حساب؟ <a class="fw-bold" asp-action="Login" asp-route-returnUrl="@Context.Request.Query["returnUrl"]">سجّل دخولك</a></p>
     </div>
 </div></div>

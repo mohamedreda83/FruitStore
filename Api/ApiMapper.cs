@@ -84,5 +84,5 @@ public static class ApiMapper
         new(s.Id, s.SiteName, s.Slogan, request.ToAbsoluteUrl(s.LogoPath), s.ShippingFee,
             s.WelcomeDiscountEnabled, s.WelcomeDiscountPercent,
             s.ContactEmail, s.ContactPhone, s.Address, s.UpdatedAt.AsUtc(),
-            s.FreeDeliveryEnabled, s.FreeDeliveryStartUtc.AsUtc(), s.FreeDeliveryEndUtc.AsUtc(), s.IsFreeDeliveryActiveNow);
+            s.FreeDeliveryEnabled, s.FreeDeliveryStartUtc.AsUtc(), s.FreeDeliveryEndUtc.AsUtc(), s.IsFreeDeliveryActiveNow, s.GoogleVerification);
 }

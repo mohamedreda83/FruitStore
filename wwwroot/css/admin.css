@@ -54,3 +54,12 @@ body.ad{background:var(--soft);padding-bottom:0!important;--header-h:72px}
 .ad-pay{display:flex;flex-wrap:wrap;gap:1.25rem}.ad-pay>div{flex:1 1 260px;min-width:0}
 .ad-pay img{width:150px;height:210px;object-fit:cover;object-position:top;border-radius:var(--r-sm);border:1px solid var(--line);background:var(--soft-2)}
 .ad-reject{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:1rem;padding-top:1rem;border-top:1px solid var(--line-soft)}.ad-reject input.form-control{flex:1 1 220px;width:auto}
+/* اللعبة والتطبيق */
+.ad-week{border:2px solid var(--brand-line)}
+.ad-switches{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:.9rem 1.5rem}
+.ad-switches label{display:block;cursor:pointer}.ad-switches b,.ad-switches small{display:block}.ad-switches small{color:var(--ink-3);font-size:.92rem;line-height:1.5}
+.ad-player{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem 1.1rem;padding:.75rem 0;border-top:1px solid var(--line-soft)}
+.ad-player>span:not(.ad-rank):not(.fs-status){flex:1 1 170px;min-width:0;overflow-wrap:anywhere}.ad-player small{display:block;color:var(--ink-3);line-height:1.5}
+.ad-player form{display:flex;gap:.5rem;margin-inline-start:auto}
+.ad-rank{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:800;background:var(--soft-2);flex:none}
+.ad-rank.r1{background:#f0c050}.ad-rank.r2{background:#d3d6d9}.ad-rank.r3{background:#dba878}

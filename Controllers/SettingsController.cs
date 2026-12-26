@@ -15,7 +15,7 @@ namespace FruitStore.Controllers;
 [Authorize(Roles = "Admin"), Route("Admin/Settings")]
 public class SettingsController(
     IntegrationSettingsService integration, ISiteSettingsRepository settingsRepo, ImageService images,
-    UserManager<ApplicationUser> users, StoreMailer mailer, IAiChatService ai) : Controller
+    UserManager<ApplicationUser> users, StoreMailer mailer, IAiChatService ai, AppReleaseService apps) : Controller
 {
     private string UserId => User.FindFirstValue(ClaimTypes.NameIdentifier)!;
 
@@ -90,7 +90,8 @@ public class SettingsController(
             FreeDeliveryEnd = settings.FreeDeliveryEndUtc?.ToCairo(),
             ContactEmail = settings.ContactEmail,
             ContactPhone = settings.ContactPhone,
-            Address = settings.Address
+            Address = settings.Address,
+            GoogleVerification = settings.GoogleVerification
         });
     }
 
@@ -111,6 +112,7 @@ public class SettingsController(
         settings.ContactEmail = model.ContactEmail ?? "";
         settings.ContactPhone = model.ContactPhone ?? "";
         settings.Address = model.Address;
+        settings.GoogleVerification = VerificationCode(model.GoogleVerification);
 
         if (model.LogoFile != null)
         {
@@ -133,6 +135,34 @@ public class SettingsController(
         await settingsRepo.UpdateAsync(settings);
         TempData["Success"] = "تم حفظ إعدادات الموقع.";
         return RedirectToAction(nameof(Index));
+    }
+
+    /// <summary>Google shows a whole meta tag to copy; people paste all of it, or only the code.</summary>
+    public static string? VerificationCode(string? pasted)
+    {
+        var m = System.Text.RegularExpressions.Regex.Match(pasted ?? "", "content=[\"']([^\"']+)[\"']");
+        var code = (m.Success ? m.Groups[1].Value : pasted ?? "").Trim();
+        return code.Length is > 0 and <= 100 && code.All(c => char.IsAsciiLetterOrDigit(c) || c is '-' or '_' or '=') ? code : null;
+    }
+
+    // ── The customer app ────────────────────────────
+    [HttpGet("App"), SettingsUnlocked]
+    public async Task<IActionResult> App() => View(await apps.AllAsync());
+
+    [HttpPost("App"), ValidateAntiForgeryToken, SettingsUnlocked]
+    public async Task<IActionResult> App(IFormFile? file, bool acceptNewKey)
+    {
+        if (await apps.PublishAsync(file, acceptNewKey) is { } error) TempData["Error"] = error;
+        else TempData["Success"] = "التطبيق اترفع، وزرار التنزيل ظهر في الموقع.";
+        return RedirectToAction(nameof(App));
+    }
+
+    [HttpPost("PublishApp"), ValidateAntiForgeryToken, SettingsUnlocked]
+    public async Task<IActionResult> PublishApp(int id, bool on)
+    {
+        await apps.SetPublishedAsync(id, on);
+        TempData["Success"] = on ? "النسخة دي بقت اللي بتنزل للعملاء." : "التطبيق اتخفى من الموقع.";
+        return RedirectToAction(nameof(App));
     }
 
     // ── Email ───────────────────────────────────────

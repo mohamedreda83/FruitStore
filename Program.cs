@@ -162,6 +162,9 @@ builder.Services.AddScoped<StoreMailer>();
 builder.Services.AddScoped<PaymentService>();
 builder.Services.AddSingleton<OrderAccess>();
 builder.Services.AddScoped<SupportService>();
+builder.Services.AddScoped<GameService>();
+builder.Services.AddScoped<AppReleaseService>();
+builder.Services.AddScoped<SiteExtras>();
 builder.Services.AddSingleton<EmailQueue>();
 builder.Services.AddHostedService<EmailWorker>();
 
@@ -233,6 +236,12 @@ builder.Services.AddRateLimiter(options =>
                 Window = TimeSpan.FromMinutes(10),
                 QueueLimit = 0
             }));
+
+    // Finished rounds of the game: each one is replayed here. Per address, as this runs before sign-in is read; phones often share one.
+    options.AddPolicy("game", httpContext =>
+        RateLimitPartition.GetFixedWindowLimiter(
+            partitionKey: httpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+            factory: _ => new FixedWindowRateLimiterOptions { PermitLimit = 120, Window = TimeSpan.FromMinutes(5), QueueLimit = 0 }));
 
     // Stricter: AI assistant — protects the model quota/cost and the server
     options.AddPolicy("ai", httpContext =>

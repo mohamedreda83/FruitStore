@@ -56,6 +56,14 @@ dotnet run -- set-settings-password secrets/settings-password.txt
 
 الكود في [alfkhany_admin/alfkhany_admin](alfkhany_admin/alfkhany_admin)، وخطوات البناء في الـ README بتاعه.
 
+## تطبيق العملاء (أندرويد)
+
+الكود في [alfkhany_store](alfkhany_store): تطبيق صغير بيعرض الموقع ومعاه اللعبة جوّاه علشان تشتغل من غير نت. `BUILD-APK.bat` بيبنيه، والأدمن بيرفعه من الإعدادات > التطبيق. مفتاح التوقيع بره المستودع.
+
+## لعبة الفكهاني الشاطر
+
+لعبة 3D في [wwwroot/game](wwwroot/game) (three.js، رخصة MIT). قواعدها في `sim.js`، ونسختها على السيرفر `Services/GameSim.cs` بتعيد كل دور من الأول قبل ما تحسب السكور، فأي تعديل في واحدة لازم يتعمل في التانية.
+
 ## النشر
 
 1. انسخ `appsettings.Production.example.json` باسم `appsettings.Production.json` واملأ القيم.

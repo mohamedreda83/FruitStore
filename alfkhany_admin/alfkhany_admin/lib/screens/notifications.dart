@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../api.dart';
 import '../nav.dart';
 import '../ui.dart';
+import 'game.dart';
 
 const _icons = {
   'NewOrder': Icons.receipt_long_outlined,
@@ -10,6 +11,7 @@ const _icons = {
   'OrderFailed': Icons.warning_amber_outlined,
   'Payment': Icons.account_balance_wallet_outlined,
   'SupportMessage': Icons.chat_bubble_outline,
+  'Game': Icons.emoji_events_outlined,
 };
 
 class NotificationsPage extends StatelessWidget {
@@ -56,6 +58,7 @@ class NotificationsPage extends StatelessWidget {
                       if (order is int) openOrder(order);
                       final message = x['supportId'];
                       if (message is int) openSupport(message);
+                      if (x['type'] == 'Game' && c.mounted) Navigator.push(c, MaterialPageRoute(builder: (_) => const GamePage()));
                     },
                     child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                       Icon(_icons[x['type']] ?? Icons.notifications_outlined, color: read ? kMuted : kBrand),
@@ -69,7 +72,7 @@ class NotificationsPage extends StatelessWidget {
                           Text(ago(x['createdAt']), style: const TextStyle(color: kMuted, fontSize: 12)),
                         ]),
                       ),
-                      if (x['orderId'] != null || x['supportId'] != null) const Icon(Icons.chevron_right, color: kMuted),
+                      if (x['orderId'] != null || x['supportId'] != null || x['type'] == 'Game') const Icon(Icons.chevron_right, color: kMuted),
                     ]),
                   );
                 },

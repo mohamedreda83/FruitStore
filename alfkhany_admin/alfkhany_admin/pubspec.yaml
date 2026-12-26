@@ -1,7 +1,7 @@
 name: alfkhany_admin
 description: تطبيق إدارة متجر فكهاني العبد
 publish_to: 'none'
-version: 2.1.0+3
+version: 2.2.0+4
 environment:
   sdk: '>=3.4.0 <4.0.0'
 dependencies:

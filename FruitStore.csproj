@@ -10,7 +10,7 @@
     <NuGetAuditMode>all</NuGetAuditMode>
     <WarningsAsErrors>$(WarningsAsErrors);NU1902;NU1903;NU1904</WarningsAsErrors>
     <!-- The Flutter admin app lives in this folder but is not part of the web project. -->
-    <DefaultItemExcludes>$(DefaultItemExcludes);alfkhany_admin/**;publish/**</DefaultItemExcludes>
+    <DefaultItemExcludes>$(DefaultItemExcludes);alfkhany_admin/**;alfkhany_store/**;publish/**</DefaultItemExcludes>
   </PropertyGroup>
 
   <ItemGroup>

@@ -82,6 +82,8 @@ public class Order
     /// "Coupon" (a coupon code waived the fee) or "Promo" (the site-wide free-delivery
     /// window was active). Null if delivery was charged normally.</summary>
     [MaxLength(20)] public string? FreeDeliverySource { get; set; }
+    /// <summary>The game prize (GameWinner) that paid for the delivery, when the source is "Game".</summary>
+    public int? GameWinnerId { get; set; }
 
     public OrderStatus Status { get; set; } = OrderStatus.Pending;
 

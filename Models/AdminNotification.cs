@@ -11,7 +11,8 @@ public enum AdminNotificationType
     UserSideError = 2,
     OrderFailed = 3,
     SupportMessage = 4,
-    Payment = 5
+    Payment = 5,
+    Game = 6
 }
 
 /// <summary>

@@ -1,7 +1,9 @@
 @inject FruitStore.Services.SupportService Support
+@inject FruitStore.Services.GameService Game
 @{
     var ctrl = ViewContext.RouteData.Values["controller"]?.ToString();
     var newMessages = await Support.NewCountAsync();
+    var weeksWaiting = (await Game.WaitingWeeksAsync()).Count;
     var act = ViewContext.RouteData.Values["action"]?.ToString() ?? "";
     var items = new (string Action, string Icon, string Text, string[] Also)[]
     {
@@ -16,6 +18,7 @@
     @foreach (var i in items)
     { <a class="@(ctrl == "Admin" && (i.Action == act || i.Also.Contains(act)) ? "active" : "")" asp-controller="Admin" asp-action="@i.Action"><i class="bi @i.Icon"></i>@i.Text</a> }
     <a class="@(ctrl == "AdminSupport" ? "active" : "")" asp-controller="AdminSupport" asp-action="Index"><i class="bi bi-chat-dots"></i><span>الشكاوى والأسئلة</span> @if (newMessages > 0) { <span class="ad-count">@newMessages</span> }</a>
+    <a class="@(ctrl == "AdminGame" ? "active" : "")" asp-controller="AdminGame" asp-action="Index"><i class="bi bi-controller"></i><span>اللعبة</span> @if (weeksWaiting > 0) { <span class="ad-count" title="أسابيع مستنية الفايزين">@weeksWaiting</span> }</a>
     <a class="@(ctrl == "Settings" ? "active" : "")" asp-controller="Settings" asp-action="Index"><i class="bi bi-gear"></i>الإعدادات</a>
 </nav>
 <div class="ad-nav mt-auto pt-3">

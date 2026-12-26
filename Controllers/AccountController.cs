@@ -51,7 +51,7 @@ public class AccountController : Controller
         ViewBag.ExternalLogins = await _signInManager.GetExternalAuthenticationSchemesAsync();
         if (!ModelState.IsValid) return View(model);
         var result = await _signInManager.PasswordSignInAsync(
-            model.Email.Trim(), model.Password, model.RememberMe, lockoutOnFailure: true);
+            model.Email.Trim(), model.Password, model.RememberMe || InApp, lockoutOnFailure: true);
         if (result.Succeeded)
         {
             if (!string.IsNullOrEmpty(model.ReturnUrl) && Url.IsLocalUrl(model.ReturnUrl))
@@ -75,7 +75,7 @@ public class AccountController : Controller
     }
 
     [HttpPost, ValidateAntiForgeryToken, EnableRateLimiting("auth")]
-    public async Task<IActionResult> Register(RegisterViewModel model)
+    public async Task<IActionResult> Register(RegisterViewModel model, string? returnUrl = null)
     {
         ViewBag.ExternalLogins = await _signInManager.GetExternalAuthenticationSchemesAsync();
         if (!ModelState.IsValid) return View(model);
@@ -91,7 +91,7 @@ public class AccountController : Controller
         if (result.Succeeded)
         {
             await _userManager.AddToRoleAsync(user, "Customer");
-            await _signInManager.SignInAsync(user, isPersistent: false);
+            await _signInManager.SignInAsync(user, isPersistent: InApp);
 
             await _notifier.NotifyAsync(
                 AdminNotificationType.NewUser,
@@ -100,7 +100,7 @@ public class AccountController : Controller
                 "/Admin/Users");
 
             TempData["Success"] = "أهلاً بك! تم إنشاء حسابك بنجاح.";
-            return RedirectToAction("Index","Home");
+            return LocalRedirectOrHome(returnUrl);
         }
         foreach (var e in result.Errors) ModelState.AddModelError("", e.Description);
         return View(model);
@@ -275,6 +275,9 @@ public class AccountController : Controller
         TempData["Success"] = "أهلاً بك! تم إنشاء حسابك بنجاح عبر Google.";
         return LocalRedirectOrHome(returnUrl);
     }
+
+    /// <summary>In our Android app people stay signed in, as in any app.</summary>
+    private bool InApp => Request.Headers.UserAgent.ToString().Contains("AlfkhanyApp/");
 
     private IActionResult LocalRedirectOrHome(string? returnUrl)
     {

@@ -1,5 +1,6 @@
 @inject ISiteSettingsRepository SettingsRepo
 @inject ICartService CartService
+@inject FruitStore.Services.SiteExtras Extras
 @{
     var settings   = await SettingsRepo.GetAsync();
     var cartCount  = CartService.GetCartCount();
@@ -11,6 +12,12 @@
     var isAdmin    = User.IsInRole("Admin");
     var logo       = string.IsNullOrEmpty(settings.LogoPath) ? "/img/logo.svg" : settings.LogoPath;
     var title      = ViewData["Title"]?.ToString();
+    var inApp      = Extras.AppVersion != null;
+    var offerApp   = await Extras.OfferAppAsync();
+    var gameOpen   = await Extras.GameOpenAsync() || isAdmin;
+    var pageTitle  = string.IsNullOrEmpty(title) ? $"{settings.SiteName} | {settings.Slogan}" : $"{title} | {settings.SiteName}";
+    var summary    = ViewData["Description"]?.ToString() ?? $"{settings.SiteName}: {settings.Slogan}. اطلب فاكهتك أونلاين بالكيلو أو بالمبلغ، وتوصلك لحد البيت أو استلمها من المحل.";
+    var canonical  = ViewData["Canonical"] as string;
     var phoneHref  = new string((settings.ContactPhone ?? "").Where(c => char.IsDigit(c) || c == '+').ToArray());
 }
 <!DOCTYPE html>
@@ -18,13 +25,19 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <title>@(string.IsNullOrEmpty(title) ? settings.SiteName : $"{title} | {settings.SiteName}")</title>
-    <meta name="description" content="@(ViewData["Description"] ?? $"{settings.SiteName} — {settings.Slogan}")" />
+    <title>@pageTitle</title>
+    <meta name="description" content="@summary" />
+    @if (canonical != null) { <link rel="canonical" href="@Extras.Absolute(canonical)" /><meta property="og:url" content="@Extras.Absolute(canonical)" /> }
+    else if (ctrl != "Home") { <meta name="robots" content="noindex" /> }
+    @if (!string.IsNullOrEmpty(settings.GoogleVerification)) { <meta name="google-site-verification" content="@settings.GoogleVerification" /> }
     <meta name="theme-color" content="#ffffff" />
-    <meta property="og:type" content="website" />
-    <meta property="og:title" content="@(title ?? settings.SiteName)" />
-    <meta property="og:description" content="@settings.Slogan" />
-    <meta property="og:image" content="@($"{Context.Request.Scheme}://{Context.Request.Host}/icons/icon-512x512.png")" />
+    <meta property="og:type" content="@(ctrl == "Products" && act == "Details" ? "product" : "website")" />
+    <meta property="og:site_name" content="@settings.SiteName" />
+    <meta property="og:locale" content="ar_EG" />
+    <meta name="twitter:card" content="summary" />
+    <meta property="og:title" content="@pageTitle" />
+    <meta property="og:description" content="@summary" />
+    <meta property="og:image" content="@Extras.Absolute(ViewData["Image"] as string)" />
     <link rel="icon" href="~/img/icon.svg" type="image/svg+xml" />
     <link rel="alternate icon" href="~/favicon.ico" />
     <link rel="apple-touch-icon" href="~/icons/icon-192x192.png" />
@@ -34,8 +47,9 @@
     <link rel="stylesheet" href="~/lib/bootstrap-icons/bootstrap-icons.min.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     @await RenderSectionAsync("Styles", required: false)
+    @if (ctrl == "Home") { <script type="application/ld+json">@Html.Raw(Extras.ShopJsonLd(settings))</script> }
 </head>
-<body>
+<body class="@(inApp ? "in-app" : null)">
 <a class="skip-link" href="#main">انتقل إلى المحتوى</a>
 
 <div class="fs-topline d-none d-lg-block">
@@ -49,6 +63,11 @@
     </div>
 </div>
 
+@if (await Extras.UpdateReadyAsync())
+{
+    <a class="fs-update" asp-controller="App" asp-action="Index"><i class="bi bi-arrow-down-circle-fill"></i>فيه نسخة أحدث من التطبيق<b>حدّث</b></a>
+}
+
 <header class="fs-header" id="siteHeader">
     <div class="container">
         <button class="fs-icon-btn d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#mobileMenu" aria-controls="mobileMenu" aria-label="القائمة"><i class="bi bi-list"></i></button>
@@ -58,6 +77,7 @@
             <a class="@(ctrl=="Products"?"active":"")" asp-controller="Products" asp-action="Index">المنتجات</a>
             @if (signedIn) { <a class="@(act=="Orders"&&ctrl=="Account"?"active":"")" asp-controller="Account" asp-action="Orders">طلباتي</a> }
             <a class="@(ctrl=="Support"?"active":"")" asp-controller="Support" asp-action="Index">تواصل معنا</a>
+            @if (gameOpen) { <a href="/game">العب واكسب</a> }
         </nav>
         <form class="fs-search d-none d-lg-block" role="search" method="get" asp-controller="Products" asp-action="Index">
             <input type="search" name="search" placeholder="ابحث عن فاكهة" aria-label="بحث في المنتجات" maxlength="80" />
@@ -103,6 +123,8 @@
         <a class="fs-drawer-link @(ctrl=="Products"?"active":"")" asp-controller="Products" asp-action="Index"><i class="bi bi-shop"></i>المنتجات</a>
         <a class="fs-drawer-link @(ctrl=="Cart"?"active":"")" asp-controller="Cart" asp-action="Index"><i class="bi bi-basket2"></i>سلة التسوق</a>
         <a class="fs-drawer-link @(ctrl=="Support"?"active":"")" asp-controller="Support" asp-action="Index"><i class="bi bi-chat-dots"></i>المساعدة والشكاوى</a>
+        @if (gameOpen) { <a class="fs-drawer-link" href="/game"><i class="bi bi-controller"></i>العب واكسب توصيل مجاني</a> }
+        @if (offerApp) { <a class="fs-drawer-link" asp-controller="App" asp-action="Index"><i class="bi bi-android2"></i>نزّل التطبيق</a> }
         <div class="fs-drawer-label">الحساب</div>
         @if (signedIn)
         {
@@ -144,6 +166,8 @@
                     <li><a asp-controller="Home" asp-action="Index">الرئيسية</a></li>
                     <li><a asp-controller="Products" asp-action="Index">كل المنتجات</a></li>
                     <li><a asp-controller="Cart" asp-action="Index">سلة التسوق</a></li>
+                    @if (gameOpen) { <li><a href="/game">لعبة الفكهاني الشاطر</a></li> }
+                    @if (offerApp) { <li><a asp-controller="App" asp-action="Index">تطبيق الأندرويد</a></li> }
                 </ul>
             </div>
             <div>

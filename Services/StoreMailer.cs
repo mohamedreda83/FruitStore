@@ -68,6 +68,10 @@ public class StoreMailer(
             await SendAsync(to, $"الدفع لطلبك رقم {order.Id}", $"أهلاً {order.ShippingFullName}، {text}", "", ("تفاصيل الطلب", CustomerPath(order)));
     });
 
+    public Task GameWonAsync(string email, string name, int rank, string? prize) => Safely(async _ =>
+        await SendAsync(email, $"مبروك! إنت رقم {rank} في الفكهاني الشاطر",
+            $"أهلاً {name}، كسبت المركز {rank} الأسبوع ده." + (prize == null ? "" : $" جايزتك: {prize}. هتتحسب لوحدها وانت بتأكد الطلب بحسابك."), "", ("اطلب دلوقتي", "/Products")));
+
     public Task SupportReceivedAsync(SupportMessage m) => Safely(async account =>
     {
         // The sender's own words are left out: anyone can type someone else's address in the form.

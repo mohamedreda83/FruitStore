@@ -5,20 +5,21 @@
     var inv      = CultureInfo.InvariantCulture;
     var cart     = Model.Cart!;
     var signedIn = User.Identity?.IsAuthenticated == true;
+    var prize    = Model.IsFreeDeliveryPromoActive ? null : Model.GamePrize;
     if (string.IsNullOrWhiteSpace(Model.Country)) { Model.Country = "مصر"; }
 }
 <div class="container section-tight">
     <div class="page-head"><a asp-controller="Cart" asp-action="Index" class="fs-icon-btn" aria-label="رجوع للسلة"><i class="bi bi-arrow-right"></i></a><h1>إتمام الطلب</h1></div>
     <form method="post" asp-action="PlaceOrder" id="checkoutForm" class="fs-two"
           data-subtotal="@cart.Subtotal.ToString("F2", inv)" data-shipping="@Model.ShippingFee.ToString("F2", inv)"
-          data-welcome="@Model.WelcomeDiscount.ToString("F2", inv)" data-promo="@(Model.IsFreeDeliveryPromoActive ? "1" : "0")">
+          data-welcome="@Model.WelcomeDiscount.ToString("F2", inv)" data-promo="@(Model.IsFreeDeliveryPromoActive || prize != null ? "1" : "0")">
         <div class="d-grid gap-3">
             <div asp-validation-summary="ModelOnly" class="alert alert-danger mb-0"></div>
 
             <div class="card"><div class="card-body">
                 <h2>طريقة الاستلام</h2>
                 <div class="fs-choice">
-                    <label><input type="radio" asp-for="DeliveryType" value="Delivery" /><i class="bi bi-truck"></i><span><b>توصيل للبيت</b><span>@(Model.IsFreeDeliveryPromoActive ? "مجاني لفترة محدودة" : $"{Model.ShippingFee.Money()} جنيه")</span></span></label>
+                    <label><input type="radio" asp-for="DeliveryType" value="Delivery" /><i class="bi bi-truck"></i><span><b>توصيل للبيت</b><span>@(prize != null ? "مجاني، جايزتك من اللعبة" : Model.IsFreeDeliveryPromoActive ? "مجاني لفترة محدودة" : $"{Model.ShippingFee.Money()} جنيه")</span></span></label>
                     <label><input type="radio" asp-for="DeliveryType" value="Pickup" /><i class="bi bi-shop"></i><span><b>استلام من المحل</b><span>من غير رسوم</span></span></label>
                 </div>
             </div></div>

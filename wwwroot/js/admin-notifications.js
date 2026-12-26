@@ -11,6 +11,7 @@
         UserSideError: { icon: "bi-exclamation-triangle-fill", color: "text-danger" },
         SupportMessage: { icon: "bi-chat-dots-fill", color: "text-primary" },
         Payment: { icon: "bi-phone-fill", color: "text-success" },
+        Game: { icon: "bi-trophy-fill", color: "text-warning" },
         OrderFailed: { icon: "bi-x-circle-fill", color: "text-danger" }
     };
 

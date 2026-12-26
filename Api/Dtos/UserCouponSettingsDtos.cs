@@ -57,7 +57,7 @@ public record SiteSettingsDto(
     int Id, string SiteName, string Slogan, string? LogoUrl, decimal ShippingFee,
     bool WelcomeDiscountEnabled, decimal WelcomeDiscountPercent,
     string ContactEmail, string ContactPhone, string? Address, DateTime UpdatedAt,
-    bool FreeDeliveryEnabled, DateTime? FreeDeliveryStart, DateTime? FreeDeliveryEnd, bool FreeDeliveryActiveNow);
+    bool FreeDeliveryEnabled, DateTime? FreeDeliveryStart, DateTime? FreeDeliveryEnd, bool FreeDeliveryActiveNow, string? GoogleVerification);
 
 /// <summary>multipart/form-data (because of the optional logo file).</summary>
 public class SiteSettingsRequest
@@ -89,6 +89,10 @@ public class SiteSettingsRequest
     public bool? FreeDeliveryEnabled { get; set; }
     public DateTime? FreeDeliveryStart { get; set; }
     public DateTime? FreeDeliveryEnd { get; set; }
+
+    /// <summary>Google Search Console's code or whole meta tag. Leave out to keep it as it is; empty removes it.</summary>
+    [MaxLength(400)]
+    public string? GoogleVerification { get; set; }
 
     /// <summary>true = go back to the shop's built-in logo.</summary>
     public bool RemoveLogo { get; set; }

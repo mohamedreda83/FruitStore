@@ -1,6 +1,7 @@
 @model FruitStore.ViewModels.ProductListViewModel
 @{
-    ViewData["Title"] = string.IsNullOrEmpty(Model.SelectedCategory) ? "المنتجات" : Model.SelectedCategory;
+    ViewData["Title"] = string.IsNullOrEmpty(Model.SelectedCategory) ? "كل الفاكهة والأسعار" : Model.SelectedCategory;
+    if (string.IsNullOrEmpty(Model.Search)) { ViewData["Canonical"] = "/Products" + QueryString.Create(new Dictionary<string, string?> { ["category"] = string.IsNullOrEmpty(Model.SelectedCategory) ? null : Model.SelectedCategory, ["page"] = Model.CurrentPage > 1 ? Model.CurrentPage.ToString() : null }.Where(q => q.Value != null)); }
     var filtered = !string.IsNullOrEmpty(Model.Search) || !string.IsNullOrEmpty(Model.SelectedCategory);
 }
 <div class="fs-pagehead">

@@ -1,0 +1,12 @@
+@model (DateTime Week, List<FruitStore.Services.GameEntry> Top, GameSettings Settings)
+@if (!Model.Top.Any()) { <p class="text-muted mb-0">لسه محدش لعب.</p> }
+@foreach (var e in Model.Top)
+{
+    <div class="ad-player">
+        <span class="ad-rank r@(e.Rank)">@e.Rank</span>
+        <span><b>@e.Name</b><small>@e.Email</small></span>
+        <span><b class="num">@e.Score.ToString("#,##0")</b><small>@e.Served زبون في أحسن دور، ولعب @e.Rounds @(e.Rounds is > 2 and < 11 ? "أدوار" : "دور")</small></span>
+        @if (e.Suspicious) { <span class="fs-status is-cancelled" title="@e.TapsPerSecond دوسة في الثانية">سرعة مش طبيعية</span> }
+        <form method="post" asp-action="Exclude" data-confirm="تشيل @e.Name من ترتيب الأسبوع؟ مش هترجع تاني."><input type="hidden" name="userId" value="@e.UserId" /><input type="hidden" name="week" value="@Model.Week.ToString("yyyy-MM-dd")" /><button class="btn btn-sm btn-outline-danger" type="submit">شيله</button></form>
+    </div>
+}

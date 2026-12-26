@@ -42,6 +42,10 @@ public class SiteSettings
     [MaxLength(500)]
     public string? Address { get; set; }
 
+    /// <summary>Google Search Console's proof that the site is ours.</summary>
+    [MaxLength(100)]
+    public string? GoogleVerification { get; set; }
+
     public DateTime UpdatedAt { get; set; } = DateTime.UtcNow;
 
     /// <summary>

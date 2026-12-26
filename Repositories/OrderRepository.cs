@@ -74,6 +74,11 @@ public class OrderRepository : IOrderRepository
                 var items = await _context.OrderItems.AsNoTracking()
                     .Where(i => i.OrderId == orderId)
                     .Select(i => new { i.ProductId, i.Quantity }).ToListAsync();
+                // A free delivery won in the game goes back to its winner.
+                var prize = await _context.Orders.Where(o => o.Id == orderId).Select(o => o.GameWinnerId).FirstAsync();
+                if (prize != null)
+                    await _context.GameWinners.Where(w => w.Id == prize && w.Used > 0)
+                        .ExecuteUpdateAsync(s => s.SetProperty(w => w.Used, w => w.Used - 1));
                 foreach (var item in items)
                     await _context.Products.Where(p => p.Id == item.ProductId)
                         .ExecuteUpdateAsync(s => s.SetProperty(p => p.StockQuantity, p => p.StockQuantity + item.Quantity));

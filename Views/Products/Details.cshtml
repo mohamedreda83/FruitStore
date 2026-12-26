@@ -1,8 +1,12 @@
 @model FruitStore.Models.Product
 @using System.Globalization
+@inject FruitStore.Services.SiteExtras Extras
+@inject ISiteSettingsRepository SettingsRepo
 @{
-    ViewData["Title"] = Model.Name;
+    ViewData["Title"] = Model.Name; ViewData["Canonical"] = $"/Products/Details/{Model.Id}"; ViewData["Image"] = Model.PrimaryImage;
+    var shop = await SettingsRepo.GetAsync();
     if (!string.IsNullOrWhiteSpace(Model.Description)) { ViewData["Description"] = Model.Description.Length > 155 ? Model.Description[..155] : Model.Description; }
+    else { ViewData["Description"] = $"{Model.Name} طازة من {shop.SiteName} بسعر {Model.EffectivePrice.Money()} جنيه / {Model.Unit}. اطلبها أونلاين وتوصلك لحد البيت."; }
     var inv     = CultureInfo.InvariantCulture;
     var primary = Model.Images.FirstOrDefault(i => i.IsPrimary) ?? Model.Images.FirstOrDefault();
     var start   = Math.Min(1m, Model.StockQuantity).ToString("0.###", inv);
@@ -80,4 +84,5 @@
         </div>
     </div>
 </div>
+@section Styles { <script type="application/ld+json">@Html.Raw(Extras.ProductJsonLd(Model, shop))</script> }
 @section Scripts { <script src="~/js/product.js" asp-append-version="true"></script> }
