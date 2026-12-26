@@ -265,8 +265,10 @@ public class AdminController : Controller
         const int pageSize = 20;
         page = Math.Max(page, 1);
         OrderStatus? filter = Enum.TryParse<OrderStatus>(status, out var parsed) && Enum.IsDefined(parsed) ? parsed : null;
-        var orders = await _orderRepo.GetAllAsync(page, pageSize, filter);
-        var total = await _orderRepo.GetTotalCountAsync(filter);
+        var transfers = status == "transfers";
+        var orders = await _orderRepo.GetAllAsync(page, pageSize, filter, transfers);
+        var total = await _orderRepo.GetTotalCountAsync(filter, transfers);
+        ViewBag.Transfers = await _orderRepo.GetTotalCountAsync(paymentReview: true);
 
         ViewBag.StatusFilter = status;
         ViewBag.CurrentPage = page;
@@ -281,12 +283,34 @@ public class AdminController : Controller
         return View(order);
     }
 
+    /// <summary>The transfer screenshot. It lives outside wwwroot, so this is the only way to see it on the site.</summary>
+    public async Task<IActionResult> PaymentProof(int id)
+    {
+        var name = await _context.Orders.Where(o => o.Id == id).Select(o => o.PaymentProofFile).FirstOrDefaultAsync();
+        return _imageService.FindPrivate(name) is { } f ? PhysicalFile(f.Path, f.ContentType) : NotFound();
+    }
+
+    [HttpPost, ValidateAntiForgeryToken]
+    public async Task<IActionResult> DecidePayment(int orderId, PaymentDecision? decision, string? reason, [FromServices] PaymentService payments)
+    {
+        var done = decision is { } d && await payments.DecideAsync(orderId, d, reason, User.Identity?.Name);
+        TempData[done ? "Success" : "Error"] = !done ? "حالة الدفع اتغيّرت. راجع الطلب تاني." : decision switch
+        {
+            PaymentDecision.Confirm => "الدفع اتأكد. تقدر تبدأ التحضير.",
+            PaymentDecision.Reject => "التحويل اترفض، والعميل يقدر يبعت صورة تانية.",
+            PaymentDecision.Cash => "الطلب بقى الدفع عند الاستلام.",
+            _ => "اتسجّل إن المبلغ رجع للعميل."
+        };
+        return RedirectToAction("OrderDetails", new { id = orderId });
+    }
+
     [HttpPost, ValidateAntiForgeryToken]
     public async Task<IActionResult> UpdateOrderStatus(int orderId, OrderStatus status)
     {
         if (!Enum.IsDefined(status) || !await _orderRepo.TryUpdateStatusAsync(orderId, status))
         {
-            TempData["Error"] = "تعذّر تحديث حالة الطلب.";
+            var paid = (await _orderRepo.GetByIdAsync(orderId, includeItems: false))?.IsPaymentClear ?? true;
+            TempData["Error"] = paid ? "تعذّر تحديث حالة الطلب." : "أكّد وصول التحويل الأول، أو خلّي الدفع عند الاستلام.";
             return RedirectToAction("OrderDetails", new { id = orderId });
         }
 

@@ -14,6 +14,7 @@
                 @for (var i = 0; i < steps.Length; i++) { <li class="@(i <= cur ? "done" : "") @(i == cur ? "now" : "")"><i class="bi @steps[i].Icon()"></i>@steps[i].Label()</li> }
             </ol></div></div>
         }
+        <partial name="_CustomerPayment" />
         <div class="fs-two" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))">
             <div class="card"><div class="card-body"><h2>المنتجات</h2><partial name="_OrderTotals" /></div></div>
             <div class="d-grid gap-3">

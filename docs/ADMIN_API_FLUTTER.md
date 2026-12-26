@@ -71,7 +71,12 @@ Base URL: `https://<site>/api/admin` (Swagger: `https://<site>/swagger`).
 | GET | `/orders?status=Pending&page=&pageSize=` | `status` اختياري |
 | GET | `/orders/statuses` | `["Pending","Preparing","OutForDelivery","ReadyForPickup","Completed","Cancelled"]` |
 | GET | `/orders/{id}` | تفاصيل الأوردر + العميل + العنوان (للـ Delivery فقط) + المنتجات |
-| PUT | `/orders/{id}/status` | `{"status":"Preparing"}` والرد تفاصيل الأوردر |
+| PUT | `/orders/{id}/status` | `{"status":"Preparing"}` والرد تفاصيل الأوردر. `409` لو الدفع بالتحويل ولسه ما اتأكدش |
+| GET | `/orders?paymentReview=true` | التحويلات اللي محتاجة مراجعة |
+| GET | `/orders/{id}/payment-proof` | صورة التحويل (محتاجة هيدر الـ Authorization) |
+| POST | `/orders/{id}/payment` | `{decision, reason?}`. القيم: `Confirm`, `Reject`, `Cash`, `Refunded`. `409` لو الحالة متسمحش |
+
+الطلب فيه `payment`: `method` (`Cash`/`Wallet`), `status` (`None`, `AwaitingTransfer`, `AwaitingReview`, `Confirmed`, `Rejected`, `Refunded`), `sender`, `hasProof`, `rejectReason`, `refundDue`. وفي القائمة: `paymentMethod` و `paymentStatus`.
 
 ### Users
 | GET | `/users?search=&page=&pageSize=` | `{id,fullName,email,phoneNumber,roles,isLocked,createdAt,...}` |
@@ -93,6 +98,7 @@ Base URL: `https://<site>/api/admin` (Swagger: `https://<site>/swagger`).
 ### Settings
 كل اللي تحت `/settings` محتاج باسورد الإعدادات: `POST /settings/unlock {password}` بيرجّع `token`، ابعته في الهيدر `X-Settings-Token`. صالح 15 دقيقة، وكل رد فيه توكن متجدد في نفس الهيدر. من غيره الرد 403 ومعاه `code: settings_locked`.
 
+| GET / PUT | `/settings/payment` | `enabled, number, holder, instaPay`. الرقم اللي العملاء بيحوّلوا عليه |
 | GET / PUT | `/settings/email` | `enabled, host, port(587/465/2525), user, password?, senderName, notifyEmail?`. الباسورد مش بيرجع أبداً |
 | POST | `/settings/email/test` | رسالة تجربة |
 | GET / PUT | `/settings/ai` | `modelName, apiKey?`. المفتاح مش بيرجع أبداً |

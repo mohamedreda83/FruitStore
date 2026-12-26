@@ -8,6 +8,7 @@ const _icons = {
   'NewUser': Icons.person_add_alt,
   'UserSideError': Icons.error_outline,
   'OrderFailed': Icons.warning_amber_outlined,
+  'Payment': Icons.account_balance_wallet_outlined,
   'SupportMessage': Icons.chat_bubble_outline,
 };
 

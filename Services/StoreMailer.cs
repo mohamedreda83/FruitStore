@@ -9,7 +9,7 @@ namespace FruitStore.Services;
 /// <summary>Writes the shop's emails and hands them to the queue. Never throws: an email must not break an order.</summary>
 public class StoreMailer(
     IntegrationSettingsService integration, ISiteSettingsRepository siteSettings, IOrderRepository orders,
-    EmailQueue queue, IConfiguration config, ILogger<StoreMailer> logger)
+    EmailQueue queue, IConfiguration config, OrderAccess access, ILogger<StoreMailer> logger)
 {
     private string SiteUrl => (config["Site:Url"] ?? "").TrimEnd('/');
 
@@ -17,10 +17,13 @@ public class StoreMailer(
     {
         if (await orders.GetByIdAsync(orderId) is not { } order) return;
         var details = Details(order);
+        var wallet = order.PaymentMethod == PaymentMethod.Wallet;
         if (CustomerEmail(order) is { } to)
-            await SendAsync(to, $"طلبك رقم {order.Id} وصلنا", $"أهلاً {order.ShippingFullName}، وصلنا طلبك وهنبدأ نجهّزه.", details,
-                order.UserId == null ? null : ("تابع طلبك", $"/Account/OrderDetails/{order.Id}"));
-        await SendAsync(account.NotifyEmail, $"طلب جديد رقم {order.Id}", $"طلب من {order.ShippingFullName}، تليفون {order.ShippingPhone}.", details,
+            await SendAsync(to, $"طلبك رقم {order.Id} وصلنا",
+                wallet ? $"أهلاً {order.ShippingFullName}، وصلنا طلبك. حوّل {order.Total.Money()} ج وابعت صورة التحويل علشان نبدأ نجهّزه."
+                       : $"أهلاً {order.ShippingFullName}، وصلنا طلبك وهنبدأ نجهّزه.",
+                details, wallet ? ("بيانات التحويل", CustomerPath(order)) : order.UserId == null ? null : ("تابع طلبك", CustomerPath(order)));
+        await SendAsync(account.NotifyEmail, $"طلب جديد رقم {order.Id}", $"طلب من {order.ShippingFullName}، تليفون {order.ShippingPhone}. {(wallet ? "الدفع بالتحويل، ولسه ما وصلش." : "الدفع عند الاستلام.")}", details,
             ("افتح الطلب", $"/Admin/OrderDetails/{order.Id}"));
     });
 
@@ -33,12 +36,36 @@ public class StoreMailer(
             OrderStatus.OutForDelivery => "طلبك خرج للتوصيل وفي الطريق ليك.",
             OrderStatus.ReadyForPickup => "طلبك جاهز، تقدر تيجي تستلمه من المحل.",
             OrderStatus.Completed => "طلبك اتسلّم. شكراً إنك اشتريت مننا، وبالهنا والشفا.",
-            OrderStatus.Cancelled => "طلبك اتلغى. لو ده حصل من غير ما تطلب، ابعتلنا من صفحة التواصل.",
+            OrderStatus.Cancelled => "طلبك اتلغى. لو ده حصل من غير ما تطلب، ابعتلنا من صفحة التواصل."
+                + (order.IsRefundDue ? " المبلغ اللي حوّلته هيرجعلك." : ""),
             _ => null
         };
         if (text != null)
             await SendAsync(to, $"تحديث طلبك رقم {order.Id}", $"أهلاً {order.ShippingFullName}، {text}", "",
                 order.UserId == null ? null : ("تفاصيل الطلب", $"/Account/OrderDetails/{order.Id}"));
+    });
+
+    public Task PaymentSubmittedAsync(int orderId) => Safely(async account =>
+    {
+        if (await orders.GetByIdAsync(orderId) is not { } order) return;
+        await SendAsync(account.NotifyEmail, $"تحويل محتاج مراجعة، طلب {order.Id}",
+            $"{order.ShippingFullName} بيقول إنه حوّل {order.Total.Money()} ج من {order.PaymentSender}. اتأكد إن المبلغ وصل المحفظة قبل ما تأكّد.", "",
+            ("راجع التحويل", $"/Admin/OrderDetails/{order.Id}"));
+    });
+
+    public Task PaymentDecidedAsync(int orderId) => Safely(async _ =>
+    {
+        if (await orders.GetByIdAsync(orderId) is not { } order || CustomerEmail(order) is not { } to) return;
+        var text = order.PaymentStatus switch
+        {
+            PaymentStatus.Confirmed when order.IsRefundDue => "وصلنا تحويلك، والطلب ملغي، فالمبلغ هيرجعلك.",
+            PaymentStatus.Confirmed => "وصلنا تحويلك، وهنبدأ نجهّز طلبك.",
+            PaymentStatus.Rejected => $"ما قدرناش نتأكد من التحويل.{(order.PaymentRejectReason == null ? "" : $" السبب: {order.PaymentRejectReason}.")} راجع البيانات وابعت الصورة تاني.",
+            PaymentStatus.Refunded => $"رجّعنالك {order.Total.Money()} ج.",
+            _ => null
+        };
+        if (text != null)
+            await SendAsync(to, $"الدفع لطلبك رقم {order.Id}", $"أهلاً {order.ShippingFullName}، {text}", "", ("تفاصيل الطلب", CustomerPath(order)));
     });
 
     public Task SupportReceivedAsync(SupportMessage m) => Safely(async account =>
@@ -75,6 +102,10 @@ public class StoreMailer(
             return error;
         }
     }
+
+    private string CustomerPath(Order o) => o.UserId != null
+        ? $"/Account/OrderDetails/{o.Id}"
+        : $"/Checkout/Confirmation?orderId={o.Id}&k={access.Key(o.Id)}";
 
     private static string? CustomerEmail(Order o)
     {

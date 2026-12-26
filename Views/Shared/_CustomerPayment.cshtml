@@ -1,0 +1,53 @@
+@model FruitStore.Models.Order
+@inject FruitStore.Services.IntegrationSettingsService Integration
+@{
+    if (Model.PaymentMethod != PaymentMethod.Wallet) { return; }
+    var key  = ViewData["OrderKey"] as string;
+    var to   = Model.CanSubmitPayment ? await Integration.GetWalletAsync(evenIfDisabled: true) : null;
+}
+<div class="card" id="payment"><div class="card-body">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3"><h2 class="mb-0">الدفع بالتحويل</h2><span class="fs-status @Model.PaymentStatus.Css()">@Model.PaymentStatus.Label()</span></div>
+    @if (Model.CanSubmitPayment)
+    {
+        if (Model.PaymentStatus == PaymentStatus.Rejected)
+        { <div class="alert alert-danger">ما قدرناش نتأكد من التحويل.@(Model.PaymentRejectReason == null ? "" : $" السبب: {Model.PaymentRejectReason}.") راجع البيانات وابعت الصورة تاني.</div> }
+        if (to == null) { <p>بيانات التحويل مش متاحة دلوقتي. اختار الدفع عند الاستلام أو ابعتلنا من صفحة التواصل.</p> }
+        else
+        {
+            <ol class="fs-pay">
+                <li>
+                    <b>حوّل المبلغ ده</b>
+                    <div class="fs-copy"><span class="num">@Model.Total.Money() ج</span><button type="button" data-copy="@Model.Total.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)">نسخ</button></div>
+                    @if (to.Number != null) { <small>على رقم المحفظة</small><div class="fs-copy"><bdi dir="ltr">@to.Number</bdi><button type="button" data-copy="@to.Number">نسخ</button></div> }
+                    @if (to.InstaPay != null) { <small>@(to.Number != null ? "أو على إنستاباي" : "على إنستاباي")</small><div class="fs-copy"><bdi dir="ltr">@to.InstaPay</bdi><button type="button" data-copy="@to.InstaPay">نسخ</button></div> }
+                    @if (to.Holder != null) { <small>الاسم اللي هيظهرلك: <b class="d-inline">@to.Holder</b></small> }
+                </li>
+                <li>
+                    <b>ابعت صورة التحويل</b>
+                    <form method="post" asp-controller="Checkout" asp-action="SubmitPayment" enctype="multipart/form-data" class="d-grid gap-3 mt-2" data-busy>
+                        <input type="hidden" name="orderId" value="@Model.Id" /><input type="hidden" name="k" value="@key" />
+                        <div><label class="form-label" for="paySender">حوّلت من رقم أو عنوان إيه؟</label><input class="form-control" id="paySender" name="sender" dir="ltr" style="text-align:right" value="@(Model.PaymentSender ?? Model.ShippingPhone)" minlength="3" maxlength="100" required /></div>
+                        <div><label class="form-label" for="payShot">صورة شاشة التحويل</label><input class="form-control" id="payShot" name="screenshot" type="file" accept="image/jpeg,image/png,image/webp" required /></div>
+                        <button type="submit" class="btn btn-success btn-lg">ابعت للمراجعة</button>
+                    </form>
+                </li>
+            </ol>
+        }
+        <form method="post" asp-controller="Checkout" asp-action="PayOnDelivery" class="fs-pay-alt" data-confirm="تدفع عند الاستلام بدل التحويل؟ لو حوّلت المبلغ فعلاً، ابعت الصورة بدل ما تغيّر.">
+            <input type="hidden" name="orderId" value="@Model.Id" /><input type="hidden" name="k" value="@key" />
+            <span>مش هتقدر تحوّل دلوقتي؟</span><button type="submit" class="btn btn-outline-secondary btn-sm">هدفع عند الاستلام</button>
+        </form>
+    }
+    else
+    {
+        <p class="mb-0">@(Model.PaymentStatus switch
+        {
+            PaymentStatus.AwaitingReview when Model.Status == OrderStatus.Cancelled => "الطلب ملغي. هنراجع تحويلك، ولو المبلغ وصل هنرجّعهولك.",
+            PaymentStatus.AwaitingReview => $"وصلتنا صورة التحويل من {Model.PaymentSender}. هنراجعها ونبدأ نجهّز طلبك.",
+            PaymentStatus.Confirmed when Model.IsRefundDue => $"الطلب ملغي، وهنرجّعلك {Model.Total.Money()} ج.",
+            PaymentStatus.Confirmed => $"وصلنا المبلغ، {Model.Total.Money()} ج. مش هتدفع حاجة عند الاستلام.",
+            PaymentStatus.Refunded => $"رجّعنالك {Model.Total.Money()} ج.",
+            _ => "الطلب ملغي، فمتحوّلش أي مبلغ."
+        })</p>
+    }
+</div></div>

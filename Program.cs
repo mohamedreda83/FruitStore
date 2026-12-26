@@ -159,6 +159,8 @@ builder.Services.AddScoped<ImageService>();
 builder.Services.AddScoped<IAdminNotificationService, AdminNotificationService>();
 builder.Services.AddScoped<IntegrationSettingsService>();
 builder.Services.AddScoped<StoreMailer>();
+builder.Services.AddScoped<PaymentService>();
+builder.Services.AddSingleton<OrderAccess>();
 builder.Services.AddScoped<SupportService>();
 builder.Services.AddSingleton<EmailQueue>();
 builder.Services.AddHostedService<EmailWorker>();

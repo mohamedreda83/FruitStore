@@ -71,6 +71,12 @@ public class CheckoutViewModel
     [Display(Name="طريقة الاستلام")]
     public DeliveryType DeliveryType { get; set; } = DeliveryType.Delivery;
 
+    public PaymentMethod PaymentMethod { get; set; }
+
+    /// <summary>Null when the shop does not take transfers right now.</summary>
+    [Microsoft.AspNetCore.Mvc.ModelBinding.BindNever]
+    public FruitStore.Services.WalletInfo? Wallet { get; set; }
+
     // Address fields — NOT [Required] here; controller validates them conditionally
     [MaxLength(200)][Display(Name="العنوان التفصيلي")]    public string? Street  { get; set; }
     [MaxLength(100)][Display(Name="المدينة")]              public string? City    { get; set; }
@@ -410,6 +416,29 @@ public class EmailSettingsViewModel
     public DateTime? LastSentAt { get; set; }
     public DateTime? LastErrorAt { get; set; }
     public string? LastError { get; set; }
+}
+
+public class WalletSettingsViewModel : IValidatableObject
+{
+    [Display(Name="شغّل الدفع بالتحويل")]
+    public bool Enabled { get; set; }
+
+    [RegularExpression(@"^01[0125][0-9]{8}$", ErrorMessage="رقم المحفظة 11 رقم ويبدأ بـ 010 أو 011 أو 012 أو 015")]
+    [Display(Name="رقم المحفظة")]
+    public string? Number { get; set; }
+
+    [MaxLength(100)][Display(Name="الاسم المسجّل على المحفظة")]
+    public string? Holder { get; set; }
+
+    [MaxLength(100), RegularExpression(@"^[A-Za-z0-9._-]+@instapay$", ErrorMessage="عنوان إنستاباي بيكون زي name@instapay")]
+    [Display(Name="عنوان إنستاباي (اختياري)")]
+    public string? InstaPay { get; set; }
+
+    public IEnumerable<ValidationResult> Validate(ValidationContext context)
+    {
+        if (Enabled && string.IsNullOrWhiteSpace(Number) && string.IsNullOrWhiteSpace(InstaPay))
+            yield return new ValidationResult("اكتب رقم المحفظة أو عنوان إنستاباي قبل ما تشغّل الدفع بالتحويل.", [nameof(Number)]);
+    }
 }
 
 public class AiSettingsViewModel

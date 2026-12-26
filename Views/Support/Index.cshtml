@@ -40,6 +40,7 @@
             <div class="card"><div class="card-body">
                 <h2>أسئلة بتتكرر</h2>
                 <details class="fs-faq"><summary>التوصيل بكام؟</summary><p>@(s.IsFreeDeliveryActiveNow ? "التوصيل مجاني دلوقتي لفترة محدودة." : $"التوصيل بـ {s.ShippingFee.Money()} جنيه.") لو هتستلم من المحل مفيش رسوم.</p></details>
+                <details class="fs-faq"><summary>أقدر أدفع إزاي؟</summary><p>@(ViewBag.TakesTransfers == true ? "كاش عند الاستلام، أو تحويل على محفظة المحل. لو اخترت التحويل هيظهرلك الرقم والمبلغ بعد تأكيد الطلب." : "كاش عند الاستلام.")</p></details>
                 <details class="fs-faq"><summary>أقدر أطلب بمبلغ معين بدل الوزن؟</summary><p>أيوه. في صفحة المنتج اختار الشراء بالمبلغ، والموقع هيحسبلك الوزن.</p></details>
                 <details class="fs-faq"><summary>إزاي ألغي طلبي؟</summary><p>من «طلباتي» افتح الطلب واضغط إلغاء. ده متاح لحد ما الطلب يخرج للتوصيل أو يبقى جاهز للاستلام.</p></details>
                 <details class="fs-faq"><summary>إزاي أتابع الطلب؟</summary><p>لو عندك حساب، هتلاقي حالة الطلب أول بأول في «طلباتي».</p></details>

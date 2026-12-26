@@ -11,6 +11,9 @@ namespace FruitStore.Services;
 
 public record SmtpAccount(string Host, int Port, string User, string Password, string SenderName, string NotifyEmail);
 
+/// <summary>Where a customer sends the money. At least one of the two addresses is set.</summary>
+public record WalletInfo(string? Number, string? Holder, string? InstaPay);
+
 /// <summary>Reads and writes the protected settings, and keeps the lock in front of the settings pages.</summary>
 public class IntegrationSettingsService
 {
@@ -67,6 +70,22 @@ public class IntegrationSettingsService
         var key = Decrypt(s?.AiApiKeyEncrypted) ?? _config["AiChat:OpenRouter:ApiKey"] ?? "";
         var model = !string.IsNullOrWhiteSpace(s?.AiModel) ? s.AiModel : _config["AiChat:OpenRouter:Model"];
         return (key.Trim(), string.IsNullOrWhiteSpace(model) ? DefaultAiModel : model.Trim());
+    }
+
+    /// <summary>Null while wallet payment is off. An order already waiting for a transfer still needs the address.</summary>
+    public async Task<WalletInfo?> GetWalletAsync(bool evenIfDisabled = false)
+    {
+        var s = await _db.IntegrationSettings.AsNoTracking().OrderBy(x => x.Id).FirstOrDefaultAsync();
+        if (s == null || (!s.WalletEnabled && !evenIfDisabled) || (s.WalletNumber == null && s.InstaPayAddress == null)) return null;
+        return new WalletInfo(s.WalletNumber, s.WalletHolder, s.InstaPayAddress);
+    }
+
+    public async Task SaveWalletAsync(WalletSettingsViewModel m)
+    {
+        static string? Clean(string? v) => string.IsNullOrWhiteSpace(v) ? null : v.Trim();
+        var s = await GetAsync();
+        (s.WalletEnabled, s.WalletNumber, s.WalletHolder, s.InstaPayAddress) = (m.Enabled, Clean(m.Number), Clean(m.Holder), Clean(m.InstaPay));
+        await SaveAsync();
     }
 
     /// <summary>Copies the form into the row. Returns what is wrong, or null. The caller saves.</summary>

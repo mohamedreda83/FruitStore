@@ -2,6 +2,7 @@ using System.Security.Claims;
 using FruitStore.Data;
 using FruitStore.Interfaces;
 using FruitStore.Models;
+using FruitStore.Services;
 using FruitStore.ViewModels;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
@@ -376,7 +377,7 @@ public class AccountController : Controller
 
     /// <summary>User cancels their own order (only if Pending or Preparing)</summary>
     [Authorize, HttpPost, ValidateAntiForgeryToken]
-    public async Task<IActionResult> CancelOrder(int id)
+    public async Task<IActionResult> CancelOrder(int id, [FromServices] PaymentService payments)
     {
         var userId = User.FindFirstValue(ClaimTypes.NameIdentifier)!;
         var order  = await _orderRepo.GetByIdAsync(id);
@@ -400,7 +401,8 @@ public class AccountController : Controller
             return RedirectToAction("OrderDetails", new { id });
         }
 
-        TempData["Success"] = $"تم إلغاء الطلب #{id} بنجاح.";
+        var refund = await payments.WarnIfRefundDueAsync((await _orderRepo.GetByIdAsync(id))!);
+        TempData["Success"] = $"تم إلغاء الطلب #{id} بنجاح." + (refund ? " هنراجع التحويل ونرجّعلك المبلغ." : "");
         return RedirectToAction("Orders");
     }
 

@@ -26,6 +26,12 @@ public class IntegrationSettings
     public DateTime? LastEmailErrorAt { get; set; }
     [MaxLength(500)] public string? LastEmailError { get; set; }
 
+    // Where customers transfer money. Behind the settings password because changing it redirects payments.
+    public bool WalletEnabled { get; set; }
+    [MaxLength(20)] public string? WalletNumber { get; set; }
+    [MaxLength(100)] public string? WalletHolder { get; set; }
+    [MaxLength(100)] public string? InstaPayAddress { get; set; }
+
     [MaxLength(1000)] public string? AiApiKeyEncrypted { get; set; }
     [MaxLength(100)] public string? AiModel { get; set; }
 }

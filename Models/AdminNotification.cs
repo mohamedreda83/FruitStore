@@ -10,7 +10,8 @@ public enum AdminNotificationType
     NewUser = 1,
     UserSideError = 2,
     OrderFailed = 3,
-    SupportMessage = 4
+    SupportMessage = 4,
+    Payment = 5
 }
 
 /// <summary>

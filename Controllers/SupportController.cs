@@ -11,7 +11,7 @@ namespace FruitStore.Controllers;
 
 /// <summary>The contact page: common questions, and the form for a question, complaint or suggestion.</summary>
 public class SupportController(
-    SupportService support, ISiteSettingsRepository settings, UserManager<ApplicationUser> users) : Controller
+    SupportService support, ISiteSettingsRepository settings, IntegrationSettingsService integration, UserManager<ApplicationUser> users) : Controller
 {
     [HttpGet]
     public async Task<IActionResult> Index(int? orderId)
@@ -39,6 +39,7 @@ public class SupportController(
     private async Task<IActionResult> PageAsync(SupportFormViewModel form)
     {
         ViewBag.Settings = await settings.GetAsync();
+        ViewBag.TakesTransfers = await integration.GetWalletAsync() != null;
         ViewBag.Mine = User.FindFirstValue(ClaimTypes.NameIdentifier) is { } id ? await support.ForUserAsync(id) : new List<SupportMessage>();
         return View(form);
     }

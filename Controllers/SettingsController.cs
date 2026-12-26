@@ -175,6 +175,23 @@ public class SettingsController(
         return m;
     }
 
+    // ── Wallet payments ─────────────────────────────
+    [HttpGet("Payment"), SettingsUnlocked]
+    public async Task<IActionResult> Payment()
+    {
+        var s = await integration.GetAsync();
+        return View(new WalletSettingsViewModel { Enabled = s.WalletEnabled, Number = s.WalletNumber, Holder = s.WalletHolder, InstaPay = s.InstaPayAddress });
+    }
+
+    [HttpPost("Payment"), ValidateAntiForgeryToken, SettingsUnlocked]
+    public async Task<IActionResult> Payment(WalletSettingsViewModel model)
+    {
+        if (!ModelState.IsValid) return View(model);
+        await integration.SaveWalletAsync(model);
+        TempData["Success"] = model.Enabled ? "اتحفظ. العملاء يقدروا يدفعوا بالتحويل دلوقتي." : "اتحفظ، والدفع بالتحويل مقفول.";
+        return RedirectToAction(nameof(Payment));
+    }
+
     // ── AI assistant ────────────────────────────────
     [HttpGet("Ai"), SettingsUnlocked]
     public async Task<IActionResult> Ai()

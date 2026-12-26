@@ -19,6 +19,24 @@ public enum DeliveryType
     Pickup   = 1
 }
 
+public enum PaymentMethod
+{
+    Cash = 0,
+    /// <summary>A transfer to the shop's own wallet or InstaPay address, checked by an admin.</summary>
+    Wallet = 1
+}
+
+public enum PaymentStatus
+{
+    /// <summary>Paid on delivery: nothing to follow up.</summary>
+    None = 0,
+    AwaitingTransfer = 1,
+    AwaitingReview = 2,
+    Confirmed = 3,
+    Rejected = 4,
+    Refunded = 5
+}
+
 public class Order
 {
     public int Id { get; set; }
@@ -69,6 +87,17 @@ public class Order
 
     [MaxLength(1000)] public string? Notes { get; set; }
 
+    public PaymentMethod PaymentMethod { get; set; }
+    public PaymentStatus PaymentStatus { get; set; }
+    /// <summary>The number or InstaPay address the customer says they paid from.</summary>
+    [MaxLength(100)] public string? PaymentSender { get; set; }
+    /// <summary>File name inside App_Data/payment-proofs; never public.</summary>
+    [MaxLength(60)] public string? PaymentProofFile { get; set; }
+    [MaxLength(200)] public string? PaymentRejectReason { get; set; }
+    [MaxLength(256)] public string? PaymentReviewedBy { get; set; }
+    public DateTime? PaymentSubmittedAt { get; set; }
+    public DateTime? PaymentReviewedAt { get; set; }
+
     public DateTime  CreatedAt { get; set; } = DateTime.UtcNow;
     public DateTime? UpdatedAt { get; set; }
 
@@ -80,6 +109,14 @@ public class Order
     /// <summary>User may cancel only while status is Pending or Preparing</summary>
     public bool CanBeCancelledByUser =>
         Status == OrderStatus.Pending || Status == OrderStatus.Preparing;
+
+    /// <summary>A wallet order is not prepared or delivered until its money has been seen.</summary>
+    public bool IsPaymentClear => PaymentMethod == PaymentMethod.Cash || PaymentStatus == PaymentStatus.Confirmed;
+
+    public bool CanSubmitPayment => PaymentMethod == PaymentMethod.Wallet && Status != OrderStatus.Cancelled &&
+        PaymentStatus is PaymentStatus.AwaitingTransfer or PaymentStatus.Rejected;
+
+    public bool IsRefundDue => Status == OrderStatus.Cancelled && PaymentStatus == PaymentStatus.Confirmed;
 }
 
 public class OrderItem

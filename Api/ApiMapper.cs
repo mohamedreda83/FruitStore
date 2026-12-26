@@ -33,12 +33,14 @@ public static class ApiMapper
             Phone = o.ShippingPhone,
             Total = o.Total,
             ItemsCount = o.Items.Count,
+            PaymentMethod = o.PaymentMethod,
+            PaymentStatus = o.PaymentStatus,
             CreatedAt = o.CreatedAt
         });
 
     public static OrderListItemDto ToDto(this OrderRow r) =>
         new(r.Id, r.Status.ToString(), r.DeliveryType.ToString(), r.CustomerName, r.Phone,
-            r.Total, r.ItemsCount, r.CreatedAt.AsUtc());
+            r.Total, r.ItemsCount, r.CreatedAt.AsUtc(), r.PaymentMethod.ToString(), r.PaymentStatus.ToString());
 
     public static OrderDetailDto ToDetailDto(this Order o, HttpRequest request, string? whatsAppUrl = null)
     {
@@ -60,7 +62,9 @@ public static class ApiMapper
             o.Subtotal, o.ShippingFee, o.DiscountAmount, o.WelcomeDiscountAmount, o.Total,
             o.CouponCode, o.CouponDiscountPercent, o.Notes,
             items, o.CreatedAt.AsUtc(), o.UpdatedAt.AsUtc(),
-            (double?)o.ShippingLatitude, (double?)o.ShippingLongitude, whatsAppUrl);
+            (double?)o.ShippingLatitude, (double?)o.ShippingLongitude, whatsAppUrl,
+            new OrderPaymentDto(o.PaymentMethod.ToString(), o.PaymentStatus.ToString(), o.PaymentSender, o.PaymentProofFile != null,
+                o.PaymentRejectReason, o.PaymentSubmittedAt.AsUtc(), o.PaymentReviewedAt.AsUtc(), o.PaymentReviewedBy, o.IsRefundDue));
     }
 
     public static UserDto ToDto(this ApplicationUser u, IEnumerable<string> roles) =>

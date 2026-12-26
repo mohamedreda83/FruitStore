@@ -25,6 +25,7 @@
     initFlash();
     initConfirm();
     initBusyForms();
+    initCopy();
     initPasswordToggles();
     initAddToCart();
     initCartPriceEdit();
@@ -52,6 +53,17 @@
       var text = e.target.getAttribute('data-confirm');
       if (text && !window.confirm(text)) { e.preventDefault(); e.stopImmediatePropagation(); }
     }, true);
+  }
+
+  // <button data-copy="...">: copies a number the customer needs in another app.
+  function initCopy() {
+    document.addEventListener('click', function (e) {
+      var btn = e.target.closest('[data-copy]');
+      if (!btn) return;
+      var done = function () { btn.textContent = 'اتنسخ'; setTimeout(function () { btn.textContent = 'نسخ'; }, 1800); };
+      var fail = function () { window.getSelection().selectAllChildren(btn.previousElementSibling); };
+      if (navigator.clipboard) navigator.clipboard.writeText(btn.dataset.copy).then(done, fail); else fail();
+    });
   }
 
   // <form data-busy>: block a double submit while the page is loading.

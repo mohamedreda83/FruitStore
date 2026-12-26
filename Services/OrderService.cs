@@ -17,12 +17,13 @@ public class OrderService : IOrderService
     private readonly IAdminNotificationService     _notifier;
     private readonly ILogger<OrderService>        _logger;
     private readonly StoreMailer                  _mailer;
+    private readonly IntegrationSettingsService   _integration;
 
     public OrderService(
         AppDbContext context, ICartService cartService,
         ICouponRepository couponRepo, ISiteSettingsRepository settingsRepo,
         UserManager<ApplicationUser> userManager, IAdminNotificationService notifier,
-        ILogger<OrderService> logger, StoreMailer mailer)
+        ILogger<OrderService> logger, StoreMailer mailer, IntegrationSettingsService integration)
     {
         _context      = context;
         _cartService  = cartService;
@@ -32,6 +33,7 @@ public class OrderService : IOrderService
         _notifier     = notifier;
         _logger       = logger;
         _mailer       = mailer;
+        _integration  = integration;
     }
 
     public async Task<(bool Success, string Message, Order? Order)> PlaceOrderAsync(
@@ -52,6 +54,9 @@ public class OrderService : IOrderService
             if (string.IsNullOrWhiteSpace(model.Country))
                 return (false, "الدولة مطلوبة للتوصيل.", null);
         }
+
+        if (model.PaymentMethod == PaymentMethod.Wallet && await _integration.GetWalletAsync() == null)
+            return (false, "الدفع بالتحويل مش متاح دلوقتي. اختار الدفع عند الاستلام.", null);
 
         var settings = await _settingsRepo.GetAsync();
 
@@ -209,6 +214,8 @@ public class OrderService : IOrderService
                 decimal total = subtotal + shippingFee - welcomeDiscount;
                 if (total < 0) total = 0;
 
+                bool byWallet = model.PaymentMethod == PaymentMethod.Wallet && total > 0;
+
                 // ── Build order ─────────────────────────────────────────────
                 var order = new Order
                 {
@@ -235,6 +242,8 @@ public class OrderService : IOrderService
                     FreeDeliverySource    = freeDeliverySource,
                     Notes                 = model.Notes,
                     Status                = OrderStatus.Pending,
+                    PaymentMethod         = byWallet ? PaymentMethod.Wallet : PaymentMethod.Cash,
+                    PaymentStatus         = byWallet ? PaymentStatus.AwaitingTransfer : PaymentStatus.None,
                     Items                 = orderItems
                 };
 
@@ -271,7 +280,7 @@ public class OrderService : IOrderService
                 await _notifier.NotifyAsync(
                     AdminNotificationType.NewOrder,
                     "طلب جديد",
-                    $"طلب جديد #{order.Id} من {customerLabel} بقيمة {order.Total:#,##0.##} ج.م",
+                    $"طلب جديد #{order.Id} من {customerLabel} بقيمة {order.Total:#,##0.##} ج.م" + (byWallet ? "، هيدفع بالتحويل" : ""),
                     $"/Admin/OrderDetails/{order.Id}");
                 await _mailer.OrderPlacedAsync(order.Id);
 

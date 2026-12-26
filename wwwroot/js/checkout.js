@@ -31,6 +31,13 @@
   }
   form.querySelectorAll('input[name=DeliveryType]').forEach(function (r) { r.addEventListener('change', refresh); });
 
+  var hint = document.getElementById('walletHint');
+  if (hint) {
+    var showHint = function () { hint.hidden = form.querySelector('input[name=PaymentMethod]:checked').value !== 'Wallet'; };
+    form.querySelectorAll('input[name=PaymentMethod]').forEach(function (r) { r.addEventListener('change', showHint); });
+    showHint();
+  }
+
   function post(url, data) {
     data.__RequestVerificationToken = token;
     return fetch(url, { method: 'POST', headers: { 'X-Requested-With': 'XMLHttpRequest' }, body: new URLSearchParams(data) })

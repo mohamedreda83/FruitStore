@@ -1,0 +1,43 @@
+@model FruitStore.Models.Order
+@if (Model.PaymentMethod != PaymentMethod.Wallet) { return; }
+@{ var waiting = Model.PaymentStatus is PaymentStatus.AwaitingTransfer or PaymentStatus.Rejected; }
+<div class="card"><div class="card-body">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3"><h2 class="mb-0">الدفع بالتحويل</h2><span class="fs-status @Model.PaymentStatus.Css()">@Model.PaymentStatus.Label()</span></div>
+    @if (Model.IsRefundDue) { <div class="alert alert-danger">الطلب ملغي والعميل دافع. رجّعله @Model.Total.Money() ج، وبعدها سجّل هنا إن المبلغ رجع.</div> }
+    <div class="ad-pay">
+        @if (Model.PaymentProofFile != null)
+        { <a asp-action="PaymentProof" asp-route-id="@Model.Id" target="_blank" rel="noopener"><img src="@Url.Action("PaymentProof", new { id = Model.Id, v = Model.PaymentProofFile[..8] })" alt="صورة التحويل، اضغط للتكبير" /></a> }
+        <div>
+            <dl class="fs-sum">
+                <div><dt>المبلغ المطلوب</dt><dd>@Model.Total.Money() ج</dd></div>
+                @if (Model.PaymentSender != null) { <div><dt>حوّل من</dt><dd><bdi dir="ltr">@Model.PaymentSender</bdi></dd></div> }
+                @if (Model.PaymentSubmittedAt is { } sent) { <div><dt>بعت الصورة</dt><dd class="num">@sent.ToCairo().ToString("dd/MM/yyyy  HH:mm")</dd></div> }
+                @if (Model.PaymentReviewedAt is { } done && !waiting) { <div><dt>آخر مراجعة</dt><dd>@Model.PaymentReviewedBy، <span class="num">@done.ToCairo().ToString("dd/MM  HH:mm")</span></dd></div> }
+                @if (Model.PaymentRejectReason != null) { <div><dt>سبب الرفض</dt><dd>@Model.PaymentRejectReason</dd></div> }
+            </dl>
+            @if (Model.PaymentStatus == PaymentStatus.AwaitingReview) { <div class="ad-hint mt-3">افتح محفظتك واتأكد إن المبلغ وصل من الرقم ده. الصورة لوحدها ممكن تتزوّر.</div> }
+            else if (Model.PaymentStatus == PaymentStatus.AwaitingTransfer) { <p class="text-muted mt-3 mb-0">العميل لسه ما بعتش صورة التحويل.</p> }
+        </div>
+    </div>
+    <div class="d-flex flex-wrap gap-2 mt-3">
+        @if (Model.PaymentStatus == PaymentStatus.AwaitingReview || (waiting && Model.Status != OrderStatus.Cancelled))
+        {
+            <form method="post" asp-action="DecidePayment" data-confirm="المبلغ @Model.Total.Money() ج وصل محفظتك فعلاً؟"><input type="hidden" name="orderId" value="@Model.Id" /><input type="hidden" name="decision" value="Confirm" /><button type="submit" class="btn btn-success"><i class="bi bi-check-lg"></i>المبلغ وصل</button></form>
+        }
+        @if (waiting && Model.Status != OrderStatus.Cancelled)
+        {
+            <form method="post" asp-action="DecidePayment" data-confirm="تخلّي الطلب ده الدفع عند الاستلام؟"><input type="hidden" name="orderId" value="@Model.Id" /><input type="hidden" name="decision" value="Cash" /><button type="submit" class="btn btn-outline-secondary">خلّيه عند الاستلام</button></form>
+        }
+        @if (Model.IsRefundDue)
+        {
+            <form method="post" asp-action="DecidePayment" data-confirm="رجّعت للعميل @Model.Total.Money() ج؟"><input type="hidden" name="orderId" value="@Model.Id" /><input type="hidden" name="decision" value="Refunded" /><button type="submit" class="btn btn-success">رجّعت المبلغ</button></form>
+        }
+    </div>
+    @if (Model.PaymentStatus == PaymentStatus.AwaitingReview)
+    {
+        <form method="post" asp-action="DecidePayment" class="ad-reject" data-busy>
+            <input type="hidden" name="orderId" value="@Model.Id" /><input type="hidden" name="decision" value="Reject" />
+            <input class="form-control" name="reason" maxlength="200" aria-label="سبب الرفض" placeholder="السبب، هيظهر للعميل (اختياري)" /><button type="submit" class="btn btn-outline-danger">المبلغ ما وصلش</button>
+        </form>
+    }
+</div></div>

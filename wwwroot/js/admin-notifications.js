@@ -10,6 +10,7 @@
         NewUser: { icon: "bi-person-plus-fill", color: "text-primary" },
         UserSideError: { icon: "bi-exclamation-triangle-fill", color: "text-danger" },
         SupportMessage: { icon: "bi-chat-dots-fill", color: "text-primary" },
+        Payment: { icon: "bi-phone-fill", color: "text-success" },
         OrderFailed: { icon: "bi-x-circle-fill", color: "text-danger" }
     };
 

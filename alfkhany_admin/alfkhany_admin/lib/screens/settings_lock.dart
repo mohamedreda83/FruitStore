@@ -70,6 +70,7 @@ class _SettingsHomePageState extends State<SettingsHomePage> {
         children: open_
             ? [
                 item(Icons.storefront_outlined, 'المتجر', 'الاسم واللوجو والتوصيل والتواصل', const SettingsPage()),
+                item(Icons.account_balance_wallet_outlined, 'الدفع بالمحفظة', 'الرقم اللي العملاء بيحوّلوا عليه', const WalletSettingsPage()),
                 item(Icons.mail_outline, 'الإيميل', 'الحساب اللي بيبعت للعملاء', const EmailSettingsPage()),
                 item(Icons.auto_awesome_outlined, 'المساعد الذكي', 'مفتاح OpenRouter والموديل', const AiSettingsPage()),
               ]
@@ -192,6 +193,71 @@ class _EmailFormState extends State<_EmailForm> {
       ],
     ]);
   }
+}
+
+class WalletSettingsPage extends StatelessWidget {
+  const WalletSettingsPage({super.key});
+  @override
+  Widget build(BuildContext context) => Scaffold(
+        appBar: AppBar(title: const Text('الدفع بالمحفظة')),
+        body: Loader(autoRefresh: false, load: () => Api.i.get('/settings/payment'), builder: (c, d, _) => _WalletForm(d as Map)),
+      );
+}
+
+class _WalletForm extends StatefulWidget {
+  final Map s;
+  const _WalletForm(this.s);
+  @override
+  State<_WalletForm> createState() => _WalletFormState();
+}
+
+class _WalletFormState extends State<_WalletForm> {
+  late final number = TextEditingController(text: '${widget.s['number'] ?? ''}');
+  late final holder = TextEditingController(text: '${widget.s['holder'] ?? ''}');
+  late final instaPay = TextEditingController(text: '${widget.s['instaPay'] ?? ''}');
+  late bool enabled = widget.s['enabled'] == true;
+  bool busy = false;
+
+  @override
+  void dispose() {
+    for (final c in [number, holder, instaPay]) {
+      c.dispose();
+    }
+    super.dispose();
+  }
+
+  Future<void> save() async {
+    String? value(TextEditingController c) => c.text.trim().isEmpty ? null : c.text.trim();
+    setState(() => busy = true);
+    await guard(
+        context,
+        () => Api.i.put('/settings/payment', {'enabled': enabled, 'number': value(number), 'holder': value(holder), 'instaPay': value(instaPay)}),
+        ok: 'اتحفظت');
+    if (mounted) setState(() => busy = false);
+  }
+
+  @override
+  Widget build(BuildContext context) => ListView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 32), children: [
+        SwitchListTile(
+            contentPadding: EdgeInsets.zero, value: enabled, title: const Text('شغّل الدفع بالتحويل'), onChanged: (v) => setState(() => enabled = v)),
+        const Text('راجع الرقم كويس: كل العملاء هيحوّلوا عليه.', style: TextStyle(color: kMuted, height: 1.6)),
+        const SizedBox(height: 14),
+        TextField(
+            controller: number,
+            keyboardType: TextInputType.phone,
+            textDirection: TextDirection.ltr,
+            decoration: const InputDecoration(labelText: 'رقم المحفظة', hintText: '01XXXXXXXXX')),
+        const SizedBox(height: 12),
+        TextField(controller: holder, decoration: const InputDecoration(labelText: 'الاسم المسجّل على المحفظة')),
+        const SizedBox(height: 12),
+        TextField(
+            controller: instaPay,
+            autocorrect: false,
+            textDirection: TextDirection.ltr,
+            decoration: const InputDecoration(labelText: 'عنوان إنستاباي (اختياري)', hintText: 'name@instapay')),
+        const SizedBox(height: 20),
+        SaveButton(busy: busy, onPressed: save),
+      ]);
 }
 
 class AiSettingsPage extends StatelessWidget {

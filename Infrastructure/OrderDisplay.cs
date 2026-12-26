@@ -58,6 +58,24 @@ public static class OrderDisplay
         _                          => "bi-x-lg"
     };
 
+    public static string Label(this PaymentStatus s) => s switch
+    {
+        PaymentStatus.AwaitingTransfer => "في انتظار التحويل",
+        PaymentStatus.AwaitingReview   => "تحويل بيتراجع",
+        PaymentStatus.Confirmed        => "مدفوع بالتحويل",
+        PaymentStatus.Rejected         => "التحويل ما اتأكدش",
+        PaymentStatus.Refunded         => "الفلوس رجعت",
+        _                              => "الدفع عند الاستلام"
+    };
+
+    public static string Css(this PaymentStatus s) => s switch
+    {
+        PaymentStatus.AwaitingTransfer or PaymentStatus.AwaitingReview => "is-pending",
+        PaymentStatus.Confirmed => "is-done",
+        PaymentStatus.Rejected  => "is-cancelled",
+        _                       => "is-ready"
+    };
+
     public static OrderStatus[] Steps(this Order o) => o.DeliveryType == DeliveryType.Pickup
         ? [OrderStatus.Pending, OrderStatus.Preparing, OrderStatus.ReadyForPickup, OrderStatus.Completed]
         : [OrderStatus.Pending, OrderStatus.Preparing, OrderStatus.OutForDelivery, OrderStatus.Completed];

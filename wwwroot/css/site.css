@@ -394,3 +394,15 @@ img.ph{object-fit:contain!important;padding:24%;opacity:.55;filter:saturate(.6)}
 .fs-faq summary::-webkit-details-marker{display:none}.fs-faq summary:not(:has(.fs-status))::after{content:"+";font-size:1.4rem;line-height:1;color:var(--ink-3)}.fs-faq[open] summary:not(:has(.fs-status))::after{content:"−"}
 .fs-faq p{color:var(--ink-2);margin:0 0 .9rem}.fs-faq .pre{white-space:pre-line;overflow-wrap:anywhere}
 .fs-reply{background:var(--soft-2);border-radius:var(--r-sm);padding:.8rem 1rem;margin-bottom:.9rem}.fs-reply p{margin:0}
+
+.fs-pay-wrap{max-width:640px;margin:0 auto 1.75rem}.fs-pay-wrap:empty{display:none}
+.fs-pay{list-style:none;counter-reset:p;padding:0;margin:0;display:grid;gap:1.5rem}
+.fs-pay>li{counter-increment:p;position:relative;padding-inline-start:3rem}
+.fs-pay>li::before{content:counter(p);position:absolute;inset-inline-start:0;top:-.15rem;width:2.1rem;height:2.1rem;border-radius:50%;display:grid;place-items:center;background:var(--soft-2);font-weight:800}
+.fs-pay>li>b{display:block;font-size:1.08rem}.fs-pay small{display:block;margin-top:.7rem;color:var(--ink-2);font-size:.92rem}
+.fs-copy{display:flex;align-items:center;justify-content:space-between;gap:.75rem;margin-top:.4rem;padding:.4rem .4rem .4rem 1rem;padding-inline:1rem .4rem;border-radius:var(--r-sm);background:var(--soft-2);font-weight:800;font-size:1.15rem}
+.fs-copy>:first-child{min-width:0;overflow-wrap:anywhere}
+.fs-copy button{flex:none;min-width:76px;min-height:42px;border:1.5px solid var(--line);border-radius:var(--pill);background:var(--paper);color:var(--ink);font-weight:700;font-size:.95rem}
+.fs-pay-alt{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.6rem 1rem;margin-top:1.5rem;padding-top:1.1rem;border-top:1px solid var(--line-soft);color:var(--ink-2)}
+.fs-done .tick.wait{background:var(--ink);box-shadow:0 0 0 14px var(--soft-2);font-size:2.4rem}
+@media(max-width:575.98px){.fs-pay>li{padding-inline-start:0}.fs-pay>li::before{position:static;display:inline-grid;margin-inline-end:.6rem}.fs-pay>li>b{display:inline}}

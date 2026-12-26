@@ -29,12 +29,13 @@ public class OrderRepository : IOrderRepository
             .ToListAsync();
     }
 
-    public async Task<IEnumerable<Order>> GetAllAsync(int page = 1, int pageSize = 20, OrderStatus? status = null)
+    public async Task<IEnumerable<Order>> GetAllAsync(int page = 1, int pageSize = 20, OrderStatus? status = null, bool paymentReview = false)
     {
         return await _context.Orders
             .Include(o => o.User)
             .Include(o => o.Items)
             .Where(o => status == null || o.Status == status)
+            .Where(o => !paymentReview || o.PaymentStatus == PaymentStatus.AwaitingReview)
             .OrderByDescending(o => o.CreatedAt)
             .Skip((Math.Max(page, 1) - 1) * pageSize)
             .Take(pageSize)
@@ -59,6 +60,9 @@ public class OrderRepository : IOrderRepository
             // The condition is part of the UPDATE, so two simultaneous cancellations
             // can't both succeed and return the stock twice.
             var query = _context.Orders.Where(o => o.Id == orderId && o.Status != OrderStatus.Cancelled);
+            // A wallet order only moves forward once an admin has seen the money.
+            if (status != OrderStatus.Cancelled)
+                query = query.Where(o => o.PaymentMethod == PaymentMethod.Cash || o.PaymentStatus == PaymentStatus.Confirmed);
             if (allowedFrom.Length > 0) query = query.Where(o => allowedFrom.Contains(o.Status));
             var rows = await query.ExecuteUpdateAsync(s => s
                 .SetProperty(o => o.Status, status)
@@ -85,8 +89,8 @@ public class OrderRepository : IOrderRepository
         return changed;
     }
 
-    public async Task<int> GetTotalCountAsync(OrderStatus? status = null) =>
-        await _context.Orders.CountAsync(o => status == null || o.Status == status);
+    public async Task<int> GetTotalCountAsync(OrderStatus? status = null, bool paymentReview = false) =>
+        await _context.Orders.CountAsync(o => (status == null || o.Status == status) && (!paymentReview || o.PaymentStatus == PaymentStatus.AwaitingReview));
 
     public async Task<decimal> GetRevenueAsync() =>
         await _context.Orders.Where(o => o.Status != OrderStatus.Cancelled).SumAsync(o => (decimal?)o.Total) ?? 0m;

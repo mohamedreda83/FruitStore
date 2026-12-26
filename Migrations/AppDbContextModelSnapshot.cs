@@ -338,6 +338,10 @@ namespace FruitStore.Migrations
                     b.Property<bool>("EmailEnabled")
                         .HasColumnType("bit");
 
+                    b.Property<string>("InstaPayAddress")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
                     b.Property<string>("LastEmailError")
                         .HasMaxLength(500)
                         .HasColumnType("nvarchar(500)");
@@ -375,6 +379,17 @@ namespace FruitStore.Migrations
                     b.Property<string>("SmtpUser")
                         .HasMaxLength(200)
                         .HasColumnType("nvarchar(200)");
+
+                    b.Property<bool>("WalletEnabled")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("WalletHolder")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("WalletNumber")
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
 
                     b.HasKey("Id");
 
@@ -423,6 +438,34 @@ namespace FruitStore.Migrations
                     b.Property<string>("Notes")
                         .HasMaxLength(1000)
                         .HasColumnType("nvarchar(1000)");
+
+                    b.Property<int>("PaymentMethod")
+                        .HasColumnType("int");
+
+                    b.Property<string>("PaymentProofFile")
+                        .HasMaxLength(60)
+                        .HasColumnType("nvarchar(60)");
+
+                    b.Property<string>("PaymentRejectReason")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<DateTime?>("PaymentReviewedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("PaymentReviewedBy")
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.Property<string>("PaymentSender")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<int>("PaymentStatus")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("PaymentSubmittedAt")
+                        .HasColumnType("datetime2");
 
                     b.Property<string>("ShippingCity")
                         .HasMaxLength(100)

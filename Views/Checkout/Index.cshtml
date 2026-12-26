@@ -53,6 +53,19 @@
             </div></fieldset>
 
             <div class="card"><div class="card-body">
+                <h2>طريقة الدفع</h2>
+                @if (Model.Wallet is { } wallet)
+                {
+                    <div class="fs-choice">
+                        <label><input type="radio" asp-for="PaymentMethod" value="Cash" /><i class="bi bi-cash-stack"></i><span><b>عند الاستلام</b><span>كاش وقت الاستلام</span></span></label>
+                        <label><input type="radio" asp-for="PaymentMethod" value="Wallet" /><i class="bi bi-phone"></i><span><b>تحويل</b><span>@(wallet.Number == null ? "إنستاباي" : wallet.InstaPay == null ? "محفظة موبايل" : "محفظة أو إنستاباي")</span></span></label>
+                    </div>
+                    <p class="text-muted small mb-0 mt-3" id="walletHint" hidden>بعد تأكيد الطلب هيظهرلك رقم التحويل والمبلغ، وترفع صورة التحويل. بنبدأ التجهيز أول ما نتأكد إن المبلغ وصل.</p>
+                }
+                else { <div class="fs-note"><i class="bi bi-cash-stack"></i>الدفع عند الاستلام</div> }
+            </div></div>
+
+            <div class="card"><div class="card-body">
                 <h2><label asp-for="Notes" class="mb-0">ملاحظات على الطلب</label></h2>
                 <textarea asp-for="Notes" class="form-control" rows="2" placeholder="اختياري: الفاكهة تكون مستوية، اتصل قبل الوصول..."></textarea>
             </div></div>
@@ -82,7 +95,6 @@
                 <div class="total"><dt>الإجمالي</dt><dd data-total></dd></div>
             </dl>
             <button type="submit" class="btn btn-success btn-lg w-100 mt-4 d-none d-lg-flex">تأكيد الطلب</button>
-            <div class="fs-note mt-3"><i class="bi bi-cash-stack"></i>الدفع عند الاستلام</div>
         </div></div>
         <div class="fs-mobile-cta"><div><small>الإجمالي</small><b data-total></b></div><button type="submit" class="btn btn-success btn-lg">تأكيد الطلب</button></div>
     </form>

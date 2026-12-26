@@ -5,7 +5,8 @@ namespace FruitStore.Api.Dtos;
 
 public record OrderListItemDto(
     int Id, string Status, string DeliveryType, string CustomerName, string Phone,
-    decimal Total, int ItemsCount, DateTime CreatedAt);
+    decimal Total, int ItemsCount, DateTime CreatedAt,
+    string PaymentMethod, string PaymentStatus);
 
 public record OrderItemDto(
     int Id, int ProductId, string ProductName, decimal UnitPrice, decimal? OriginalPrice,
@@ -22,7 +23,21 @@ public record OrderDetailDto(
     string? CouponCode, decimal? CouponDiscountPercent, string? Notes,
     List<OrderItemDto> Items, DateTime CreatedAt, DateTime? UpdatedAt,
     // wa.me link with the "your order is ready" text filled in; null when the phone number is not a valid mobile
-    double? Latitude, double? Longitude, string? WhatsAppUrl);
+    double? Latitude, double? Longitude, string? WhatsAppUrl,
+    OrderPaymentDto Payment);
+
+/// <summary>Method: Cash or Wallet. The screenshot, when HasProof, is at GET orders/{id}/payment-proof.</summary>
+public record OrderPaymentDto(
+    string Method, string Status, string? Sender, bool HasProof, string? RejectReason,
+    DateTime? SubmittedAt, DateTime? ReviewedAt, string? ReviewedBy, bool RefundDue);
+
+public class PaymentDecisionRequest
+{
+    /// <summary>One of: Confirm, Reject, Cash, Refunded</summary>
+    [Required(ErrorMessage = "القرار مطلوب")]
+    public string Decision { get; set; } = string.Empty;
+    [MaxLength(200)] public string? Reason { get; set; }
+}
 
 public class UpdateOrderStatusRequest
 {
@@ -41,5 +56,7 @@ public sealed class OrderRow
     public string Phone { get; set; } = string.Empty;
     public decimal Total { get; set; }
     public int ItemsCount { get; set; }
+    public PaymentMethod PaymentMethod { get; set; }
+    public PaymentStatus PaymentStatus { get; set; }
     public DateTime CreatedAt { get; set; }
 }

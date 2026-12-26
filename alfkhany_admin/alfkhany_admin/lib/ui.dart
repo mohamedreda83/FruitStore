@@ -66,6 +66,14 @@ const statusAr = {
   'Cancelled': 'ملغي',
 };
 const deliveryAr = {'Delivery': 'توصيل', 'Pickup': 'استلام من المحل'};
+const paymentAr = {
+  'None': 'الدفع عند الاستلام',
+  'AwaitingTransfer': 'في انتظار التحويل',
+  'AwaitingReview': 'تحويل محتاج مراجعة',
+  'Confirmed': 'مدفوع',
+  'Rejected': 'التحويل ما اتأكدش',
+  'Refunded': 'الفلوس رجعت',
+};
 const roleAr = {'Admin': 'مدير', 'Customer': 'عميل'};
 
 Color statusColor(String s) => switch (s) {

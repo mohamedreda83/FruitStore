@@ -9,7 +9,16 @@ List<String> orderSteps(dynamic deliveryType) => deliveryType == 'Pickup'
     ? const ['Pending', 'Preparing', 'ReadyForPickup', 'Completed']
     : const ['Pending', 'Preparing', 'OutForDelivery', 'Completed'];
 
+/// الطلب المدفوع بالتحويل ما بيتحضّرش غير لما المبلغ يتأكد (السيرفر بيمنعه كمان).
+bool paymentWaiting(Map o) {
+  final p = o['payment'];
+  final method = p is Map ? p['method'] : o['paymentMethod'];
+  final status = p is Map ? p['status'] : o['paymentStatus'];
+  return method == 'Wallet' && status != 'Confirmed';
+}
+
 String? nextStep(Map o) {
+  if (paymentWaiting(o)) return null;
   final steps = orderSteps(o['deliveryType']);
   final i = steps.indexOf('${o['status']}');
   return i >= 0 && i < steps.length - 1 ? steps[i + 1] : null;
@@ -28,6 +37,8 @@ Future<bool> setOrderStatus(BuildContext c, dynamic id, String status) async {
   return ok;
 }
 
+const _transfers = 'transfers';
+
 class OrdersPage extends StatefulWidget {
   final String initialStatus;
   const OrdersPage({super.key, this.initialStatus = ''});
@@ -42,11 +53,11 @@ class _OrdersPageState extends State<OrdersPage> {
   @override
   Widget build(BuildContext context) => Column(children: [
         SearchBox(hint: 'رقم الطلب أو اسم العميل أو الموبايل', onSearch: (v) => setState(() => search = v)),
-        ChipsRow(options: const {'': 'الكل', ...statusAr}, value: status, onChanged: (v) => setState(() => status = v)),
+        ChipsRow(options: const {'': 'الكل', _transfers: 'تحويلات للمراجعة', ...statusAr}, value: status, onChanged: (v) => setState(() => status = v)),
         Expanded(
           child: PagedView(
             path: '/orders',
-            params: {'status': status, 'search': search},
+            params: {if (status == _transfers) 'paymentReview': true else 'status': status, 'search': search},
             emptyText: 'مفيش طلبات هنا',
             builder: (c, o) => OrderTile(o),
           ),
@@ -81,6 +92,9 @@ class _OrderTileState extends State<OrderTile> {
         const SizedBox(height: 4),
         Text('#${o['id']}  •  ${deliveryAr[o['deliveryType']] ?? ''}  •  ${ago(o['createdAt'])}',
             style: const TextStyle(color: kMuted, fontSize: 13)),
+        if (o['paymentMethod'] == 'Wallet')
+          Text(paymentAr[o['paymentStatus']] ?? '',
+              style: TextStyle(color: o['paymentStatus'] == 'AwaitingReview' ? kBad : kMuted, fontSize: 13, fontWeight: FontWeight.w600)),
         const SizedBox(height: 8),
         Row(children: [
           Text(money(o['total']), style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 18)),
@@ -131,6 +145,85 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
     }
   }
 
+  Future<void> decide(String decision, String question, {String? reason, bool danger = false}) async {
+    if (!await confirm(context, question, danger: danger) || !mounted) return;
+    setState(() => busy = true);
+    final ok = await guard(context, () => Api.i.post('/orders/${widget.id}/payment', {'decision': decision, if (reason != null) 'reason': reason}), ok: 'اتسجّل');
+    if (ok) refreshAll();
+    if (mounted) setState(() => busy = false);
+  }
+
+  Future<void> reject() async {
+    final reason = await showDialog<String>(context: context, builder: (_) => const _RejectDialog());
+    if (reason != null && mounted) await decide('Reject', 'المبلغ ما وصلش؟ العميل هيتبلّغ ويقدر يبعت صورة تانية.', reason: reason, danger: true);
+  }
+
+  Widget paymentBox(Map m, Map p) {
+    final status = '${p['status']}';
+    final waiting = status == 'AwaitingTransfer' || status == 'Rejected';
+    final open = m['status'] != 'Cancelled';
+    final total = money(m['total']);
+    final proof = '${Api.baseUrl}/api/admin/orders/${widget.id}/payment-proof?v=${Uri.encodeComponent('${p['submittedAt']}')}';
+    final headers = {'Authorization': 'Bearer ${Api.i.token}'};
+    return Box(
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Text(paymentAr[status] ?? status, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
+        const SizedBox(height: 6),
+        Text('المبلغ: $total', style: const TextStyle(fontSize: 15)),
+        if (p['sender'] != null) SelectableText('حوّل من: ${p['sender']}', style: const TextStyle(fontSize: 15)),
+        if (p['submittedAt'] != null) Text('بعت الصورة: ${fmtDate(p['submittedAt'])}', style: const TextStyle(color: kMuted)),
+        if (p['rejectReason'] != null) Text('سبب الرفض: ${p['rejectReason']}', style: const TextStyle(color: kBad)),
+        if (p['hasProof'] == true) ...[
+          const SizedBox(height: 12),
+          GestureDetector(
+            onTap: () => showDialog<void>(
+                context: context,
+                builder: (d) => Dialog.fullscreen(
+                      backgroundColor: Colors.black,
+                      child: Stack(children: [
+                        Positioned.fill(child: InteractiveViewer(maxScale: 5, child: Image.network(proof, headers: headers))),
+                        SafeArea(child: IconButton(tooltip: 'إغلاق', color: Colors.white, icon: const Icon(Icons.close), onPressed: () => Navigator.pop(d))),
+                      ]),
+                    )),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(14),
+              child: Image.network(proof,
+                  headers: headers,
+                  height: 240,
+                  fit: BoxFit.cover,
+                  alignment: Alignment.topCenter,
+                  errorBuilder: (_, __, ___) => const Padding(padding: EdgeInsets.all(20), child: Text('الصورة ما اتحملتش', textAlign: TextAlign.center))),
+            ),
+          ),
+        ],
+        if (status == 'AwaitingReview') ...[
+          const SizedBox(height: 10),
+          const Text('اتأكد إن المبلغ وصل محفظتك من الرقم ده. الصورة لوحدها ممكن تتزوّر.', style: TextStyle(color: kMuted, height: 1.5)),
+        ],
+        if (p['refundDue'] == true) ...[
+          const SizedBox(height: 10),
+          Text('الطلب ملغي والعميل دافع. رجّعله $total وبعدها سجّل هنا.', style: const TextStyle(color: kBad, height: 1.5)),
+          const SizedBox(height: 10),
+          SaveButton(busy: busy, label: 'رجّعت المبلغ', onPressed: () => decide('Refunded', 'رجّعت للعميل $total؟')),
+        ],
+        if (status == 'AwaitingReview' || (waiting && open)) ...[
+          const SizedBox(height: 12),
+          SaveButton(busy: busy, label: 'المبلغ وصل', onPressed: () => decide('Confirm', 'المبلغ $total وصل محفظتك فعلاً؟')),
+        ],
+        if (status == 'AwaitingReview') ...[
+          const SizedBox(height: 8),
+          OutlinedButton(
+              style: OutlinedButton.styleFrom(foregroundColor: kBad), onPressed: busy ? null : reject, child: const Text('المبلغ ما وصلش')),
+        ],
+        if (waiting && open) ...[
+          const SizedBox(height: 8),
+          OutlinedButton(
+              onPressed: busy ? null : () => decide('Cash', 'تخلّي الطلب ده الدفع عند الاستلام؟'), child: const Text('خلّيه عند الاستلام')),
+        ],
+      ]),
+    );
+  }
+
   Future<void> pickStatus(Map m) async {
     final s = await showModalBottomSheet<String>(
       context: context,
@@ -162,6 +255,7 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
             final m = d as Map;
             final customer = (m['customer'] as Map?) ?? {};
             final address = (m['address'] as Map?) ?? {};
+            final payment = (m['payment'] as Map?) ?? {};
             final items = ((m['items'] as List?) ?? []).cast<Map>();
             final phone = '${customer['phone'] ?? ''}'.replaceAll(RegExp(r'[^\d+]'), '');
             final addressText = ['street', 'city', 'state', 'zipCode', 'country']
@@ -197,7 +291,7 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
                     if (!cancelled) ...[
                       const SizedBox(height: 8),
                       Row(children: [
-                        Expanded(child: OutlinedButton(onPressed: busy ? null : () => pickStatus(m), child: const Text('حالة تانية'))),
+                        Expanded(child: OutlinedButton(onPressed: busy || paymentWaiting(m) ? null : () => pickStatus(m), child: const Text('حالة تانية'))),
                         const SizedBox(width: 10),
                         Expanded(
                             child: OutlinedButton(
@@ -208,6 +302,10 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
                     ],
                   ]),
                 ),
+                if (payment['method'] == 'Wallet') ...[
+                  const SectionTitle('الدفع بالتحويل'),
+                  paymentBox(m, payment),
+                ],
                 const SectionTitle('العميل'),
                 Box(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -298,5 +396,31 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
             );
           },
         ),
+      );
+}
+
+class _RejectDialog extends StatefulWidget {
+  const _RejectDialog();
+  @override
+  State<_RejectDialog> createState() => _RejectDialogState();
+}
+
+class _RejectDialogState extends State<_RejectDialog> {
+  final reason = TextEditingController();
+
+  @override
+  void dispose() {
+    reason.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => AlertDialog(
+        title: const Text('سبب الرفض'),
+        content: TextField(controller: reason, maxLength: 200, decoration: const InputDecoration(hintText: 'هيظهر للعميل (اختياري)')),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(context), child: const Text('رجوع')),
+          TextButton(onPressed: () => Navigator.pop(context, reason.text.trim()), child: const Text('كمّل')),
+        ],
       );
 }

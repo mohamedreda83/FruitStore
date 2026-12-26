@@ -7,4 +7,5 @@ else
 <p class="mb-1"><a href="tel:@Model.ShippingPhone" class="text-decoration-none"><bdi dir="ltr">@Model.ShippingPhone</bdi></a></p>
 @if (Model.DeliveryType == DeliveryType.Delivery)
 { <p class="mb-0 text-muted">@string.Join("، ", new[] { Model.ShippingStreet, Model.ShippingCity, Model.ShippingState }.Where(s => !string.IsNullOrWhiteSpace(s)))</p> }
+<p class="mb-0 mt-2"><i class="bi @(Model.PaymentMethod == PaymentMethod.Wallet ? "bi-phone" : "bi-cash-stack") text-success me-2"></i>@Model.PaymentStatus.Label()</p>
 @if (!string.IsNullOrWhiteSpace(Model.Notes)) { <div class="fs-note mt-3"><i class="bi bi-chat-text"></i><span>@Model.Notes</span></div> }

@@ -5,8 +5,13 @@ public class ImageService
     public const long MaxImageBytes = 5 * 1024 * 1024;
 
     private readonly IWebHostEnvironment _env;
+    private readonly string _privateRoot;
 
-    public ImageService(IWebHostEnvironment env) { _env = env; }
+    public ImageService(IWebHostEnvironment env)
+    {
+        _env = env;
+        _privateRoot = Path.Combine(env.ContentRootPath, "App_Data", "payment-proofs");
+    }
 
     /// <summary>
     /// Saves an uploaded picture and returns its public path, or null when the file isn't a
@@ -14,6 +19,29 @@ public class ImageService
     /// content, never from the name the browser sent.
     /// </summary>
     public async Task<string?> SaveImageAsync(IFormFile? file, string folder = "products")
+    {
+        var name = await StoreAsync(file, Path.Combine(_env.WebRootPath, "images", folder));
+        return name == null ? null : $"/images/{folder}/{name}";
+    }
+
+    /// <summary>Same checks, but outside wwwroot: only an admin page can show it. Returns the file name.</summary>
+    public Task<string?> SavePrivateAsync(IFormFile? file) => StoreAsync(file, _privateRoot);
+
+    /// <summary>The full path and type of a private picture, or null when it isn't there.</summary>
+    public (string Path, string ContentType)? FindPrivate(string? name)
+    {
+        if (string.IsNullOrEmpty(name) || name != Path.GetFileName(name)) return null;
+        var full = Path.Combine(_privateRoot, name);
+        if (!File.Exists(full)) return null;
+        return (full, Path.GetExtension(name) switch { ".png" => "image/png", ".webp" => "image/webp", _ => "image/jpeg" });
+    }
+
+    public void DeletePrivate(string? name)
+    {
+        if (FindPrivate(name) is { } f) File.Delete(f.Path);
+    }
+
+    private static async Task<string?> StoreAsync(IFormFile? file, string uploadPath)
     {
         if (file == null || file.Length == 0 || file.Length > MaxImageBytes) return null;
 
@@ -24,14 +52,13 @@ public class ImageService
         if (ext == null) return null;
         input.Position = 0;
 
-        var uploadPath = Path.Combine(_env.WebRootPath, "images", folder);
         Directory.CreateDirectory(uploadPath);
 
         var fileName = $"{Guid.NewGuid()}{ext}";
         await using var output = new FileStream(Path.Combine(uploadPath, fileName), FileMode.CreateNew);
         await input.CopyToAsync(output);
 
-        return $"/images/{folder}/{fileName}";
+        return fileName;
     }
 
     public void DeleteImage(string? imagePath)

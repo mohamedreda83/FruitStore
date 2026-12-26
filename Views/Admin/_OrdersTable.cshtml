@@ -9,10 +9,11 @@
                 <td><div class="fw-semibold">@o.ShippingFullName</div><bdi class="text-muted small" dir="ltr">@o.ShippingPhone</bdi></td>
                 <td class="text-nowrap"><i class="bi @(o.DeliveryType == DeliveryType.Pickup ? "bi-shop" : "bi-truck") text-success me-1"></i>@(o.DeliveryType == DeliveryType.Pickup ? "من المحل" : "توصيل")</td>
                 <td class="text-muted text-nowrap num">@o.CreatedAt.ToCairo().ToString("dd/MM/yyyy HH:mm")</td>
-                <td class="fw-bold text-nowrap num">@o.Total.Money() ج</td>
+                <td class="fw-bold text-nowrap num">@o.Total.Money() ج
+                    @if (o.PaymentMethod == PaymentMethod.Wallet) { <div class="small fw-semibold @(o.PaymentStatus == PaymentStatus.AwaitingReview ? "text-danger" : "text-muted")">@o.PaymentStatus.Label()</div> }</td>
                 <td><span class="fs-status @o.Status.Css()">@o.Status.Label()</span></td>
                 <td class="text-end text-nowrap">
-                    @if (o.DeliveryType == DeliveryType.Pickup && o.Status is (OrderStatus.Pending or OrderStatus.Preparing))
+                    @if (o.DeliveryType == DeliveryType.Pickup && o.Status is (OrderStatus.Pending or OrderStatus.Preparing) && o.IsPaymentClear)
                     {
                         <form method="post" asp-action="UpdateOrderStatus" class="ad-ready d-inline"><input type="hidden" name="orderId" value="@o.Id" /><input type="hidden" name="status" value="ReadyForPickup" /><button type="submit" class="btn btn-sm btn-outline-success"><i class="bi bi-whatsapp"></i>جاهز</button></form>
                     }

@@ -27,7 +27,8 @@ public class AdminOrdersController : AdminApiControllerBase
     /// <summary>Orders, newest first. The status filter is applied in the database (before paging).</summary>
     [HttpGet]
     public async Task<ActionResult<PagedResult<OrderListItemDto>>> List(
-        [FromQuery] string? status, [FromQuery] string? search, [FromQuery] int page = 1, [FromQuery] int pageSize = 20)
+        [FromQuery] string? status, [FromQuery] string? search, [FromQuery] int page = 1, [FromQuery] int pageSize = 20,
+        [FromQuery] bool paymentReview = false)
     {
         (page, pageSize) = Paging.Normalize(page, pageSize);
 
@@ -39,6 +40,8 @@ public class AdminOrdersController : AdminApiControllerBase
                 return InvalidStatus();
             query = query.Where(o => o.Status == parsed);
         }
+
+        if (paymentReview) query = query.Where(o => o.PaymentStatus == PaymentStatus.AwaitingReview);
 
         // An order number, or part of the customer's name or phone.
         if (!string.IsNullOrWhiteSpace(search))
@@ -82,9 +85,30 @@ public class AdminOrdersController : AdminApiControllerBase
         if (order.Status != status)
         {
             if (!await _orderRepo.TryUpdateStatusAsync(id, status))
-                return Problem(statusCode: StatusCodes.Status409Conflict, title: "لا يمكن تغيير حالة طلب ملغي.");
+                return Problem(statusCode: StatusCodes.Status409Conflict, title: order.IsPaymentClear
+                    ? "لا يمكن تغيير حالة طلب ملغي." : "أكّد وصول التحويل الأول، أو خلّي الدفع عند الاستلام.");
             await _mailer.OrderStatusChangedAsync(id);
         }
+        return ToDetail((await _orderRepo.GetByIdAsync(id))!);
+    }
+
+    [HttpGet("{id:int}/payment-proof")]
+    public async Task<IActionResult> PaymentProof(int id, [FromServices] ImageService images)
+    {
+        var name = await _context.Orders.Where(o => o.Id == id).Select(o => o.PaymentProofFile).FirstOrDefaultAsync();
+        return images.FindPrivate(name) is { } f ? PhysicalFile(f.Path, f.ContentType) : NotFound();
+    }
+
+    [HttpPost("{id:int}/payment")]
+    public async Task<ActionResult<OrderDetailDto>> DecidePayment(
+        int id, [FromBody] PaymentDecisionRequest request, [FromServices] PaymentService payments)
+    {
+        if (!Enum.TryParse<PaymentDecision>(request.Decision, ignoreCase: true, out var decision) || !Enum.IsDefined(decision))
+            return Problem(statusCode: StatusCodes.Status400BadRequest, title: "القرار غير صحيح.",
+                detail: $"القيم المسموحة: {string.Join(", ", Enum.GetNames<PaymentDecision>())}");
+        if (await _orderRepo.GetByIdAsync(id) == null) return NotFound();
+        if (!await payments.DecideAsync(id, decision, request.Reason, User.Identity?.Name))
+            return Problem(statusCode: StatusCodes.Status409Conflict, title: "حالة الدفع اتغيّرت. حدّث الطلب.");
         return ToDetail((await _orderRepo.GetByIdAsync(id))!);
     }
 

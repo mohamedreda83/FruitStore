@@ -29,6 +29,12 @@ void main() {
     expect(nextStep({'deliveryType': 'Delivery', 'status': 'Cancelled'}), isNull);
   });
 
+  test('a transfer must be confirmed before the next step', () {
+    expect(nextStep({'deliveryType': 'Pickup', 'status': 'Pending', 'paymentMethod': 'Wallet', 'paymentStatus': 'AwaitingReview'}), isNull);
+    expect(nextStep({'deliveryType': 'Pickup', 'status': 'Pending', 'payment': {'method': 'Wallet', 'status': 'Confirmed'}}), 'Preparing');
+    expect(nextStep({'deliveryType': 'Pickup', 'status': 'Pending', 'paymentMethod': 'Cash', 'paymentStatus': 'None'}), 'Preparing');
+  });
+
   test('a notification leads to its order', () {
     expect(orderIdFromUrl('/Admin/OrderDetails/45'), 45);
     expect(orderIdFromUrl('/Admin/Users'), isNull);

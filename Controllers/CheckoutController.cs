@@ -2,6 +2,7 @@ using System.Security.Claims;
 using FruitStore.Data;
 using FruitStore.Interfaces;
 using FruitStore.Models;
+using FruitStore.Services;
 using FruitStore.ViewModels;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
@@ -20,15 +21,21 @@ public class CheckoutController : Controller
     private readonly ICouponRepository            _couponRepo;
     private readonly UserManager<ApplicationUser> _userManager;
     private readonly AppDbContext                 _context;
+    private readonly IntegrationSettingsService   _integration;
+    private readonly PaymentService               _payments;
+    private readonly OrderAccess                  _access;
 
     public CheckoutController(
         IOrderService orderService, ICartService cartService,
         ISiteSettingsRepository settingsRepo, ICouponRepository couponRepo,
-        UserManager<ApplicationUser> userManager, AppDbContext context)
+        UserManager<ApplicationUser> userManager, AppDbContext context,
+        IntegrationSettingsService integration, PaymentService payments, OrderAccess access)
     {
         _orderService = orderService; _cartService = cartService;
         _settingsRepo = settingsRepo; _couponRepo  = couponRepo;
         _userManager  = userManager;  _context     = context;
+        _integration  = integration;  _payments    = payments;
+        _access       = access;
     }
 
     public async Task<IActionResult> Index()
@@ -90,24 +97,51 @@ public class CheckoutController : Controller
         }
 
         HttpContext.Session.SetInt32(LastOrderKey, order!.Id);
-        return RedirectToAction("Confirmation", new { orderId = order.Id });
+        return RedirectToAction("Confirmation", new { orderId = order.Id, k = userId == null ? _access.Key(order.Id) : null });
     }
 
-    public async Task<IActionResult> Confirmation(int orderId)
+    public async Task<IActionResult> Confirmation(int orderId, string? k)
     {
         var order = await _context.Orders
             .Include(o => o.Items).ThenInclude(i => i.Product)
             .FirstOrDefaultAsync(o => o.Id == orderId);
-        if (order == null) return NotFound();
-
-        // Order numbers are guessable and the page shows a name, phone and address: only the
-        // customer, the browser that just placed the order, or an admin may open it.
-        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
-        var allowed = (order.UserId != null && order.UserId == userId)
-                      || HttpContext.Session.GetInt32(LastOrderKey) == order.Id
-                      || User.IsInRole("Admin");
-        return allowed ? View(order) : NotFound();
+        if (order == null || !(IsCustomerOf(order, k) || User.IsInRole("Admin"))) return NotFound();
+        ViewData["OrderKey"] = k;
+        return View(order);
     }
+
+    // Order numbers are guessable and the page shows a name, phone and address: only the customer,
+    // the browser that just placed the order, or whoever holds the order's signed link may use it.
+    private bool IsCustomerOf(Order order, string? key) =>
+        (order.UserId != null && order.UserId == User.FindFirstValue(ClaimTypes.NameIdentifier))
+        || HttpContext.Session.GetInt32(LastOrderKey) == order.Id
+        || (order.UserId == null && _access.IsValid(order.Id, key));
+
+    /// <summary>The customer transferred the money and sends the screenshot.</summary>
+    [HttpPost, ValidateAntiForgeryToken, EnableRateLimiting("checkout")]
+    public async Task<IActionResult> SubmitPayment(int orderId, string? k, string? sender, IFormFile? screenshot)
+    {
+        var order = await _context.Orders.AsNoTracking().FirstOrDefaultAsync(o => o.Id == orderId);
+        if (order == null || !IsCustomerOf(order, k)) return NotFound();
+        var error = await _payments.SubmitProofAsync(order, sender, screenshot);
+        TempData[error == null ? "Success" : "Error"] = error ?? "وصلتنا صورة التحويل. هنراجعها ونأكّدلك.";
+        return BackToOrder(order, k);
+    }
+
+    [HttpPost, ValidateAntiForgeryToken, EnableRateLimiting("checkout")]
+    public async Task<IActionResult> PayOnDelivery(int orderId, string? k)
+    {
+        var order = await _context.Orders.AsNoTracking().FirstOrDefaultAsync(o => o.Id == orderId);
+        if (order == null || !IsCustomerOf(order, k)) return NotFound();
+        var changed = await _payments.DecideAsync(orderId, PaymentDecision.Cash, null, null);
+        TempData[changed ? "Success" : "Error"] = changed ? "تمام، هتدفع عند الاستلام." : "طريقة الدفع مش ممكن تتغيّر دلوقتي.";
+        return BackToOrder(order, k);
+    }
+
+    private IActionResult BackToOrder(Order order, string? k) =>
+        order.UserId != null && order.UserId == User.FindFirstValue(ClaimTypes.NameIdentifier)
+            ? RedirectToAction("OrderDetails", "Account", new { id = order.Id })
+            : RedirectToAction(nameof(Confirmation), new { orderId = order.Id, k });
 
     [HttpPost, ValidateAntiForgeryToken, EnableRateLimiting("checkout")]
     public async Task<IActionResult> ValidateCoupon(string code)
@@ -136,6 +170,7 @@ public class CheckoutController : Controller
 
     private async Task ReloadLists(CheckoutViewModel vm, SiteSettings settings)
     {
+        vm.Wallet = await _integration.GetWalletAsync();
         if (User.Identity?.IsAuthenticated != true) return;
 
         var uid = User.FindFirstValue(ClaimTypes.NameIdentifier)!;

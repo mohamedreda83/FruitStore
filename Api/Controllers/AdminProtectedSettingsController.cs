@@ -11,10 +11,11 @@ namespace FruitStore.Api.Controllers;
 public record SettingsPasswordRequest([Required(ErrorMessage = "اكتب باسورد الإعدادات"), MaxLength(100)] string Password);
 public record EmailSettingsDto(bool Enabled, string Host, int Port, string? User, string? SenderName, string? NotifyEmail,
     bool HasPassword, DateTime? LastSentAt, string? LastError);
+public record WalletSettingsDto(bool Enabled, string? Number, string? Holder, string? InstaPay);
 public record AiSettingsDto(bool HasKey, string Model);
 
 /// <summary>
-/// The settings lock, the email account and the AI key. POST unlock returns a token that goes in the
+/// The settings lock, the wallet, the email account and the AI key. POST unlock returns a token that goes in the
 /// X-Settings-Token header of every settings call; each answer carries a renewed one. Secrets are never returned.
 /// </summary>
 [Route("api/admin/settings")]
@@ -51,6 +52,20 @@ public class AdminProtectedSettingsController(
     [HttpPost("email/test"), SettingsUnlocked, EnableRateLimiting("support")]
     public async Task<IActionResult> TestEmail() =>
         await mailer.SendTestAsync(HttpContext.RequestAborted) is { } error ? Problem(statusCode: 400, title: error) : NoContent();
+
+    [HttpGet("payment"), SettingsUnlocked]
+    public async Task<WalletSettingsDto> GetPayment()
+    {
+        var s = await integration.GetAsync();
+        return new(s.WalletEnabled, s.WalletNumber, s.WalletHolder, s.InstaPayAddress);
+    }
+
+    [HttpPut("payment"), SettingsUnlocked]
+    public async Task<WalletSettingsDto> SavePayment([FromBody] WalletSettingsViewModel request)
+    {
+        await integration.SaveWalletAsync(request);
+        return await GetPayment();
+    }
 
     [HttpGet("ai"), SettingsUnlocked]
     public async Task<AiSettingsDto> GetAi()
