@@ -1,0 +1,158 @@
+/* ══════════════════════════════════════════════════════════════════
+   MOBILE FIT — loaded AFTER site.css / admin.css (customer + admin)
+   Goals (phones, ≤ 767px):
+   1) Everything SCALES with the screen width (fonts, buttons, cards,
+      images, spacing) — nothing is just hidden to make room.
+   2) A word is never split letter-by-letter / never stacked vertically.
+   3) Forms and lists are compact so the user sees the whole thing
+      without hunting for it; main actions stay pinned on screen.
+   ══════════════════════════════════════════════════════════════════ */
+
+/* ── 0) Text never breaks inside a word (all sizes) ─────────────── */
+body, h1, h2, h3, h4, h5, h6, p, span, small, label, a, li, td, th, div, button {
+  word-break: normal;
+  overflow-wrap: normal;
+  hyphens: none;
+}
+/* flex / grid children may shrink instead of crushing their text */
+.d-flex > *, .fs-cart-item > *, .row > * { min-width: 0; }
+/* these are single-word labels: they stay on ONE line */
+.btn, .badge, .nav-link, .form-label, .fs-bn-item, .fs-bn-item span,
+.fs-price, .fs-price-old, .fs-price-unit, .fs-stock-badge, .fs-cat-chip,
+.fs-badge, .fs-eyebrow, .fs-hero-badge, .fs-hero-stat span, .fs-hero-stat b,
+.fs-icon-btn, .fs-brand, .admin-nav-link, th {
+  white-space: nowrap;
+}
+/* the only place where a mid-word break is allowed: emails/URLs */
+a[href^="mailto:"], a[href^="http"], .dev-ci-val, .text-break {
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 767.98px) {
+
+  /* ── 1) Fluid base size: every rem-based size follows the screen ─
+        320px → 11px · 360px → 12.4px · 390px → 13.5px · 430px+ → 14px */
+  html { font-size: clamp(11px, 3.45vw, 14px); -webkit-text-size-adjust: 100%; }
+  body { font-size: 1rem; }
+
+  h1 { font-size: 1.55rem; }
+  h2 { font-size: 1.3rem; }
+  h3 { font-size: 1.15rem; }
+  h4 { font-size: 1.05rem; }
+  h5 { font-size: .98rem; }
+  h6 { font-size: .9rem; }
+  p  { line-height: 1.5; }
+
+  .container, .container-fluid { padding-inline: .7rem; }
+  .py-4, .py-5 { padding-block: .8rem !important; }
+  .my-4, .my-5, .mb-4, .mb-5 { margin-bottom: .8rem !important; }
+  .mt-4, .mt-5 { margin-top: .8rem !important; }
+  .p-4, .p-5 { padding: .8rem !important; }
+  .row { --bs-gutter-x: .6rem; --bs-gutter-y: .6rem; }
+  .row.g-3, .row.g-4, .row.g-5 { --bs-gutter-x: .6rem; --bs-gutter-y: .6rem; }
+  .card-body { padding: .75rem !important; }
+  .alert { padding: .5rem .7rem; font-size: .88rem; margin-bottom: .6rem; }
+
+  /* ── 2) Buttons / inputs: smaller, still comfortable to tap ───── */
+  .btn { font-size: .9rem; padding: .42rem .8rem; min-height: 0; }
+  .btn-lg { font-size: .98rem; padding: .55rem 1rem !important; }
+  .btn-sm { font-size: .8rem; padding: .28rem .55rem; }
+  .form-label { font-size: .85rem; margin-bottom: .15rem; }
+  .form-control, .form-select { font-size: .92rem; padding: .38rem .6rem; min-height: 0; }
+  .form-control-sm, .form-select-sm { font-size: .85rem; padding: .25rem .5rem; }
+  textarea.form-control { padding: .38rem .6rem; }
+  .invalid-feedback, .text-danger.small, .field-validation-error { font-size: .75rem; }
+
+  /* ── 3) Navbar / bottom bar scale with the width ───────────────── */
+  .fs-brand { font-size: 1.1rem; }
+  .fs-icon-btn { width: 2.7rem; height: 2.7rem; font-size: 1.05rem; }
+  .fs-bn-item { font-size: .68rem; }
+  .fs-bn-item i { font-size: 1.2rem; }
+
+  /* ── 4) Product grid: 2 columns, images scale with width ──────── */
+  .product-img, .product-img-placeholder { height: auto !important; aspect-ratio: 1 / .82; }
+  .fs-product-media { aspect-ratio: 1 / .85; }
+  .fs-product-name { font-size: .88rem; line-height: 1.3; white-space: normal; }
+  .fs-product-cat  { font-size: .72rem; }
+  .fs-price        { font-size: 1rem; }
+  .fs-btn-add      { font-size: .78rem; padding: .4rem .3rem; }
+
+  /* ── 5) Product details ─────────────────────────────────────────── */
+  .fs-pd-gallery-main { aspect-ratio: 1 / .8; }
+  .fs-pd-thumb { width: 3.6rem; height: 3.6rem; }
+  .fs-pd-pricebox, .fs-pd-infocard { padding: .6rem .8rem; }
+
+  /* ── 6) Cart rows: one tidy line, scaled ───────────────────────── */
+  .fs-cart-item { padding: .5rem; gap: .45rem; }
+  .fs-cart-thumb { width: 3.4rem; height: 3.4rem; }
+  .fs-cart-item h6 { font-size: .9rem; margin-bottom: .1rem !important; }
+  .fs-cart-item small { font-size: .75rem; }
+  .fs-cart-qty-display { min-width: 2.2rem !important; font-size: .85rem !important; }
+  .fs-cart-line-total { min-width: 3.4rem !important; font-size: .88rem; }
+  .fs-stepper button { width: 1.9rem; height: 1.9rem; font-size: 1rem; }
+
+  /* ── 7) Checkout / forms: compact, short fields side by side ──── */
+  .fs-delivery-opt { padding: .5rem .3rem; font-size: .88rem; }
+  .fs-delivery-opt .fs-3 { font-size: 1.25rem !important; }
+  /* City / State / Country / Name / Phone … two per row on phones  */
+  .row > .col-md-6 { flex: 0 0 auto; width: 50%; }
+  .row > .col-12.col-sm-6 { flex: 0 0 auto; width: 50%; }
+  /* long fields stay full width */
+  .row > .col-md-6:has(textarea), .row > .col-md-6:has(input[type="email"]) { width: 100%; }
+  textarea.form-control { min-height: 0; }
+  .fs-summary-card { border-radius: .8rem; }
+  .fs-summary-card .p-4 { padding: .75rem !important; }
+  .fs-summary-card h5 { margin-bottom: .5rem !important; }
+  .fs-summary-card hr { margin: .4rem 0; }
+  .fs-summary-card .btn-lg { padding: .5rem 1rem !important; }
+  .fs-summary-card .mb-2 { margin-bottom: .25rem !important; }
+  .fs-summary-card .mb-3, .fs-summary-card .mb-4 { margin-bottom: .45rem !important; }
+
+  /* pinned bottom action bar (Cart + Checkout) — see views */
+  .fs-mobile-cta {
+    position: fixed; inset-inline: 0; bottom: var(--bottom-nav-h, 58px);
+    z-index: 1065; display: flex; align-items: center; gap: .6rem;
+    padding: .45rem .7rem; background: #fff;
+    box-shadow: 0 -6px 18px rgba(14, 32, 25, .12);
+  }
+  .fs-mobile-cta .fs-cta-total { flex: 1 1 auto; line-height: 1.15; white-space: nowrap; }
+  .fs-mobile-cta .fs-cta-total small { display: block; font-size: .72rem; color: var(--muted, #7c9186); }
+  .fs-mobile-cta .fs-cta-total b { font-size: 1.1rem; color: var(--green-700, #11623f); }
+  .fs-mobile-cta .btn { flex: 0 0 auto; font-weight: 800; padding: .5rem 1.1rem; }
+  /* the big desktop button inside the summary becomes redundant */
+  .fs-has-mobile-cta .fs-summary-card .btn-success.btn-lg { display: none; }
+  .fs-has-mobile-cta { padding-bottom: 3.6rem; }
+
+  /* ── 8) Tables (account orders, admin lists): fit, don't scroll ─ */
+  .table-responsive { overflow-x: visible; }
+  .table { font-size: .72rem; margin-bottom: 0; }
+  .table th, .table td { padding: .3rem .22rem; white-space: normal; vertical-align: middle; }
+  .table th { font-size: .66rem; letter-spacing: 0; text-transform: none; white-space: nowrap; }
+  .table .btn, .table .btn-sm { font-size: .68rem; padding: .18rem .35rem; }
+  .table .badge { font-size: .62rem; padding: .22rem .4rem; }
+  .table img { width: 2rem !important; height: 2rem !important; object-fit: cover; }
+
+  /* ── 9) Admin chrome ────────────────────────────────────────────── */
+  .admin-content { padding: .5rem !important; }
+  .stat-card .card-body { padding: .5rem !important; }
+  .stat-card h3, .stat-card h4, .stat-card .fs-3, .stat-card .fs-2 { font-size: 1.1rem !important; }
+  .admin-nav-link { font-size: .85rem; padding: .5rem .7rem; }
+
+  /* ── 10) Floating pieces never overflow the width ───────────────── */
+  .modal-dialog { margin: .5rem; max-width: calc(100vw - 1rem); }
+  img, video, canvas, svg { max-width: 100%; }
+  .fs-ai-fab { width: 3.4rem; height: 3.4rem; font-size: 1.3rem; }
+}
+
+/* very small phones (Fold / 320px): same idea, slightly tighter */
+@media (max-width: 359.98px) {
+  .row > .col-md-6, .row > .col-12.col-sm-6 { width: 100%; }
+  .row > .col-md-6:has(input[type="text"][name="City"]),
+  .row > .col-md-6:has(input[name="State"]) { width: 50%; }
+  .table { font-size: .66rem; }
+}
+
+/* landscape phones: pinned bar would eat the screen — keep it slim */
+@media (max-height: 430px) and (orientation: landscape) {
+  .fs-mobile-cta { padding-block: .25rem; }
+}

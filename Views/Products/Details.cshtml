@@ -1,0 +1,83 @@
+@model FruitStore.Models.Product
+@using System.Globalization
+@{
+    ViewData["Title"] = Model.Name;
+    if (!string.IsNullOrWhiteSpace(Model.Description)) { ViewData["Description"] = Model.Description.Length > 155 ? Model.Description[..155] : Model.Description; }
+    var inv     = CultureInfo.InvariantCulture;
+    var primary = Model.Images.FirstOrDefault(i => i.IsPrimary) ?? Model.Images.FirstOrDefault();
+    var start   = Math.Min(1m, Model.StockQuantity).ToString("0.###", inv);
+}
+<div class="container section-tight">
+    <nav aria-label="مسار الصفحة"><ol class="breadcrumb">
+        <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index">الرئيسية</a></li>
+        <li class="breadcrumb-item"><a asp-action="Index">المنتجات</a></li>
+        @if (!string.IsNullOrWhiteSpace(Model.Category)) { <li class="breadcrumb-item"><a asp-action="Index" asp-route-category="@Model.Category">@Model.Category</a></li> }
+        <li class="breadcrumb-item active" aria-current="page">@Model.Name</li>
+    </ol></nav>
+    <div class="fs-pd">
+        <div>
+            <div class="fs-pd-main">
+                @if (primary != null) { <img src="@primary.ImagePath" id="mainImage" alt="@Model.Name" /> }
+                else { <img class="ph" src="~/img/logo.svg" id="mainImage" alt="" /> }
+            </div>
+            @if (Model.Images.Count > 1)
+            {
+                <div class="fs-thumbs">
+                    @foreach (var img in Model.Images)
+                    { <button type="button" class="fs-thumb @(img == primary ? "active" : "")" data-src="@img.ImagePath" aria-label="عرض الصورة"><img src="@img.ImagePath" alt="" /></button> }
+                </div>
+            }
+        </div>
+        <div>
+            <span class="fs-product-cat">@Model.Category</span>
+            <h1>@Model.Name</h1>
+            <div class="fs-price-row">
+                <span class="fs-price">@Model.EffectivePrice.Money() <small>ج</small></span>
+                <span class="fs-unit">/ @Model.Unit</span>
+                @if (Model.HasActiveOffer)
+                {
+                    <span class="fs-price-old fs-5">@Model.Price.Money() ج</span>
+                    @if (Model.OfferEndDate.HasValue) { <span class="fs-status is-preparing"><i class="bi bi-clock"></i>العرض لحد @Model.OfferEndDate.Value.ToCairo().ToString("dd/MM/yyyy")</span> }
+                }
+            </div>
+            @if (Model.StockQuantity > 20) { <span class="fs-stock"><i class="bi bi-check-circle-fill"></i>متوفر</span> }
+            else if (Model.StockQuantity > 0) { <span class="fs-stock low"><i class="bi bi-exclamation-circle-fill"></i>باقي @Model.StockQuantity.ToString("0.##") @Model.Unit بس</span> }
+            else { <span class="fs-stock out"><i class="bi bi-x-circle-fill"></i>نفدت الكمية</span> }
+            @if (!string.IsNullOrWhiteSpace(Model.Description)) { <p class="mb-4" style="white-space:pre-line;color:var(--ink-2)">@Model.Description</p> }
+
+            @if (Model.StockQuantity > 0)
+            {
+                <form method="post" asp-action="AddToCart" class="fs-buy fs-add-form" id="pdForm"
+                      data-price="@Model.EffectivePrice.ToString("F2", inv)" data-stock="@Model.StockQuantity.ToString("0.###", inv)" data-unit="@Model.Unit">
+                    <input type="hidden" name="productId" value="@Model.Id" />
+                    <div class="fs-segment mb-3" role="group" aria-label="طريقة تحديد الكمية">
+                        <button type="button" class="active" data-mode="qty" aria-pressed="true">بالكمية</button>
+                        <button type="button" data-mode="amount" aria-pressed="false">بالمبلغ</button>
+                    </div>
+                    <div data-pane="qty">
+                        <label class="form-label d-block" for="qty">الكمية (@Model.Unit)</label>
+                        <div class="fs-stepper">
+                            <button type="button" data-step="-0.5" aria-label="تقليل">−</button>
+                            <input type="number" name="quantity" id="qty" value="@start" min="0.1" step="any" max="@Model.StockQuantity.ToString("0.###", inv)" inputmode="decimal" required />
+                            <button type="button" data-step="0.5" aria-label="زيادة">+</button>
+                        </div>
+                    </div>
+                    <div data-pane="amount" hidden>
+                        <label class="form-label d-block" for="amount">عايز بكام؟</label>
+                        <div class="input-group" style="max-width:240px">
+                            <input type="number" name="amount" id="amount" min="1" step="any" inputmode="decimal" class="form-control" placeholder="مثال: 100" disabled required />
+                            <span class="input-group-text">جنيه</span>
+                        </div>
+                    </div>
+                    <p class="fs-hint" id="qtyHint" aria-live="polite"></p>
+                    <div class="d-flex gap-3">
+                        <button type="submit" class="btn btn-success btn-lg flex-grow-1 fs-btn-add"><i class="bi bi-basket2"></i><span>أضف للسلة</span></button>
+                        <button type="button" class="fs-fav-btn inline" data-product-id="@Model.Id" aria-label="أضف للمفضلة"><i class="bi bi-heart"></i></button>
+                    </div>
+                </form>
+            }
+            else { <div class="fs-note"><i class="bi bi-info-circle"></i>المنتج ده خلص دلوقتي، وهيرجع أول ما يوصل المحل.</div> }
+        </div>
+    </div>
+</div>
+@section Scripts { <script src="~/js/product.js" asp-append-version="true"></script> }

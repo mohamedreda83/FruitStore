@@ -1,0 +1,8 @@
+@model string
+@inject ISiteSettingsRepository SettingsRepo
+@{ var s = await SettingsRepo.GetAsync(); }
+<div class="fs-auth-side">
+    <h2>@Model</h2>
+    <p>@(s.WelcomeDiscountEnabled ? $"خصم {s.WelcomeDiscountPercent.Money()}% على أول طلب لكل حساب جديد." : "عناوينك وطلباتك محفوظة في مكان واحد.")</p>
+    <img src="~/img/hero-crate.svg" alt="" />
+</div>

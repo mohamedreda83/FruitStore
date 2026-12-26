@@ -1,0 +1,22 @@
+@model FruitStore.ViewModels.AdminDashboardViewModel
+@{ ViewData["Title"]="نظرة عامة"; Layout="_AdminLayout"; }
+<div class="ad-kpis">
+    <a class="card hot" asp-action="Orders" asp-route-status="Pending"><span>طلبات محتاجة مراجعة</span><b>@Model.PendingOrders</b></a>
+    <a class="card" asp-action="Orders"><span>كل الطلبات</span><b>@Model.TotalOrders</b></a>
+    <div class="card"><span>المبيعات (من غير الملغي)</span><b>@Model.TotalRevenue.Money() <small>ج</small></b></div>
+    <a class="card" asp-action="Products"><span>المنتجات</span><b>@Model.TotalProducts</b></a>
+</div>
+<div class="ad-split">
+    <section>
+        <div class="d-flex justify-content-between align-items-center mb-3"><h2 class="h5 mb-0">آخر الطلبات</h2><a class="fw-bold" asp-action="Orders">عرض الكل</a></div>
+        <partial name="_OrdersTable" model="Model.RecentOrders" />
+    </section>
+    <section>
+        <div class="d-flex justify-content-between align-items-center mb-3"><h2 class="h5 mb-0">مخزون قرّب يخلص</h2><a class="fw-bold" asp-action="Products">المنتجات</a></div>
+        <div class="card"><div class="card-body py-2 fs-items">
+            @if (!Model.LowStockProducts.Any()) { <p class="text-muted text-center my-4">كل المنتجات كميتها كويسة</p> }
+            @foreach (var p in Model.LowStockProducts)
+            { <div class="align-items-center"><a class="fw-bold text-decoration-none" asp-action="EditProduct" asp-route-id="@p.Id">@p.Name</a><span class="fs-status @(p.StockQuantity <= 0 ? "is-cancelled" : "is-pending")">@p.StockQuantity.ToString("0.##") @p.Unit</span></div> }
+        </div></div>
+    </section>
+</div>

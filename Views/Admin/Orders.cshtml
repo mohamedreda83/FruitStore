@@ -1,0 +1,8 @@
+@model IEnumerable<FruitStore.Models.Order>
+@{ ViewData["Title"]="الطلبات"; Layout="_AdminLayout"; var filter = ViewBag.StatusFilter as string; }
+<div class="fs-chips mb-2">
+    <a asp-action="Orders" class="fs-chip @(string.IsNullOrEmpty(filter)?"active":"")">الكل</a>
+    @foreach (var s in Enum.GetValues<OrderStatus>()) { <a asp-action="Orders" asp-route-status="@s" class="fs-chip @(filter==s.ToString()?"active":"")">@s.Label()</a> }
+</div>
+<partial name="_OrdersTable" model="Model" />
+<partial name="_Pager" />

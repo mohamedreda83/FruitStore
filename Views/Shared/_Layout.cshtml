@@ -1,0 +1,213 @@
+@inject ISiteSettingsRepository SettingsRepo
+@inject ICartService CartService
+@{
+    var settings   = await SettingsRepo.GetAsync();
+    var cartCount  = CartService.GetCartCount();
+    var ctrl       = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
+    var act        = ViewContext.RouteData.Values["action"]?.ToString() ?? "";
+    var successMsg = TempData["Success"]?.ToString();
+    var errorMsg   = TempData["Error"]?.ToString();
+    var signedIn   = User.Identity?.IsAuthenticated == true;
+    var isAdmin    = User.IsInRole("Admin");
+    var logo       = string.IsNullOrEmpty(settings.LogoPath) ? "/img/logo.svg" : settings.LogoPath;
+    var title      = ViewData["Title"]?.ToString();
+    var phoneHref  = new string((settings.ContactPhone ?? "").Where(c => char.IsDigit(c) || c == '+').ToArray());
+}
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>@(string.IsNullOrEmpty(title) ? settings.SiteName : $"{title} | {settings.SiteName}")</title>
+    <meta name="description" content="@(ViewData["Description"] ?? $"{settings.SiteName} — {settings.Slogan}")" />
+    <meta name="theme-color" content="#0a3a28" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="@(title ?? settings.SiteName)" />
+    <meta property="og:description" content="@settings.Slogan" />
+    <meta property="og:image" content="@($"{Context.Request.Scheme}://{Context.Request.Host}/icons/icon-512x512.png")" />
+    <link rel="icon" href="~/img/icon.svg" type="image/svg+xml" />
+    <link rel="alternate icon" href="~/favicon.ico" />
+    <link rel="apple-touch-icon" href="~/icons/icon-192x192.png" />
+    <link rel="manifest" href="~/site.webmanifest" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@700;800&family=Cairo:wght@400;600;700;800&display=swap" />
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.rtl.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@@1.11.3/font/bootstrap-icons.min.css" integrity="sha384-XGjxtQfXaH2tnPFa9x+ruJTuLE3Aa6LhHSWRr1XeTyhezb4abCG4ccI5AkVDxqC+" crossorigin="anonymous" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    @await RenderSectionAsync("Styles", required: false)
+</head>
+<body>
+<a class="skip-link" href="#main">انتقل إلى المحتوى</a>
+
+<div class="fs-topline d-none d-lg-block">
+    <div class="container">
+        @if (settings.IsFreeDeliveryActiveNow)
+        { <span><i class="bi bi-gift-fill"></i>التوصيل مجاني لفترة محدودة</span> }
+        else
+        { <span><i class="bi bi-truck"></i>التوصيل بـ @settings.ShippingFee.Money() ج، والاستلام من المحل مجاناً</span> }
+        @if (!string.IsNullOrWhiteSpace(settings.Address)) { <span><i class="bi bi-geo-alt-fill"></i>@settings.Address</span> }
+        @if (phoneHref.Length > 5) { <a class="ms-auto" href="tel:@phoneHref"><i class="bi bi-telephone-fill"></i><bdi dir="ltr">@settings.ContactPhone</bdi></a> }
+    </div>
+</div>
+
+<header class="fs-header" id="siteHeader">
+    <div class="container">
+        <button class="fs-icon-btn d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#mobileMenu" aria-controls="mobileMenu" aria-label="القائمة"><i class="bi bi-list"></i></button>
+        <a class="fs-brand" asp-controller="Home" asp-action="Index"><img src="@logo" alt="" width="50" height="50" />@settings.SiteName</a>
+        <nav class="fs-nav d-none d-lg-flex" aria-label="القائمة الرئيسية">
+            <a class="@(ctrl=="Home"?"active":"")" asp-controller="Home" asp-action="Index">الرئيسية</a>
+            <a class="@(ctrl=="Products"?"active":"")" asp-controller="Products" asp-action="Index">المنتجات</a>
+            @if (signedIn) { <a class="@(act=="Orders"&&ctrl=="Account"?"active":"")" asp-controller="Account" asp-action="Orders">طلباتي</a> }
+        </nav>
+        <form class="fs-search d-none d-lg-block" role="search" method="get" asp-controller="Products" asp-action="Index">
+            <input type="search" name="search" placeholder="بتدور على فاكهة إيه؟" aria-label="بحث في المنتجات" maxlength="80" />
+            <button type="submit" aria-label="بحث"><i class="bi bi-search"></i></button>
+        </form>
+        <div class="fs-actions">
+            @if (signedIn)
+            {
+                @if (isAdmin) { <a class="btn btn-warning btn-sm d-none d-lg-inline-flex" asp-controller="Admin" asp-action="Index"><i class="bi bi-grid-1x2-fill"></i>لوحة الإدارة</a> }
+                <div class="dropdown d-none d-lg-block">
+                    <button class="fs-icon-btn" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="حسابي"><i class="bi bi-person"></i></button>
+                    <ul class="dropdown-menu dropdown-menu-end mt-2" style="min-width:230px">
+                        <li class="px-3 py-2 small text-muted text-truncate">@User.Identity!.Name</li>
+                        <li><a class="dropdown-item" asp-controller="Account" asp-action="Dashboard"><i class="bi bi-house"></i>حسابي</a></li>
+                        <li><a class="dropdown-item" asp-controller="Account" asp-action="Orders"><i class="bi bi-receipt"></i>طلباتي</a></li>
+                        <li><a class="dropdown-item" asp-controller="Account" asp-action="Addresses"><i class="bi bi-geo-alt"></i>عناويني</a></li>
+                        <li><a class="dropdown-item" asp-controller="Account" asp-action="Profile"><i class="bi bi-gear"></i>بياناتي</a></li>
+                        <li><hr class="dropdown-divider" /></li>
+                        <li><form method="post" asp-controller="Account" asp-action="Logout"><button type="submit" class="dropdown-item text-danger"><i class="bi bi-box-arrow-left"></i>تسجيل الخروج</button></form></li>
+                    </ul>
+                </div>
+            }
+            else
+            {
+                <a class="btn btn-outline-success btn-sm d-none d-lg-inline-flex" asp-controller="Account" asp-action="Login">تسجيل الدخول</a>
+            }
+            <a class="fs-icon-btn fs-cart-target" asp-controller="Cart" asp-action="Index" aria-label="سلة التسوق"><i class="bi bi-basket2"></i><span class="fs-cart-badge" hidden="@(cartCount == 0)">@cartCount</span></a>
+        </div>
+    </div>
+</header>
+
+<div class="offcanvas offcanvas-start fs-drawer" tabindex="-1" id="mobileMenu" aria-label="القائمة">
+    <div class="offcanvas-header">
+        <span class="fs-brand"><img src="@logo" alt="" />@settings.SiteName</span>
+        <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="إغلاق"></button>
+    </div>
+    <div class="offcanvas-body pt-0">
+        <form class="fs-search mb-3 mw-100" role="search" method="get" asp-controller="Products" asp-action="Index">
+            <input type="search" name="search" placeholder="بتدور على فاكهة إيه؟" aria-label="بحث في المنتجات" maxlength="80" />
+            <button type="submit" aria-label="بحث"><i class="bi bi-search"></i></button>
+        </form>
+        <a class="fs-drawer-link @(ctrl=="Home"?"active":"")" asp-controller="Home" asp-action="Index"><i class="bi bi-house"></i>الرئيسية</a>
+        <a class="fs-drawer-link @(ctrl=="Products"?"active":"")" asp-controller="Products" asp-action="Index"><i class="bi bi-shop"></i>المنتجات</a>
+        <a class="fs-drawer-link @(ctrl=="Cart"?"active":"")" asp-controller="Cart" asp-action="Index"><i class="bi bi-basket2"></i>سلة التسوق</a>
+        <div class="fs-drawer-label">الحساب</div>
+        @if (signedIn)
+        {
+            <a class="fs-drawer-link" asp-controller="Account" asp-action="Dashboard"><i class="bi bi-person"></i>حسابي</a>
+            <a class="fs-drawer-link" asp-controller="Account" asp-action="Orders"><i class="bi bi-receipt"></i>طلباتي</a>
+            <a class="fs-drawer-link" asp-controller="Account" asp-action="Addresses"><i class="bi bi-geo-alt"></i>عناويني</a>
+            @if (isAdmin) { <a class="fs-drawer-link" asp-controller="Admin" asp-action="Index"><i class="bi bi-grid-1x2"></i>لوحة الإدارة</a> }
+            <form method="post" asp-controller="Account" asp-action="Logout"><button type="submit" class="fs-drawer-link text-danger"><i class="bi bi-box-arrow-left text-danger"></i>تسجيل الخروج</button></form>
+        }
+        else
+        {
+            <a class="fs-drawer-link" asp-controller="Account" asp-action="Login"><i class="bi bi-box-arrow-in-left"></i>تسجيل الدخول</a>
+            <a class="fs-drawer-link" asp-controller="Account" asp-action="Register"><i class="bi bi-person-plus"></i>إنشاء حساب</a>
+        }
+    </div>
+</div>
+
+@if (!string.IsNullOrWhiteSpace(successMsg))
+{
+    <div class="alert alert-success fs-flash" role="status"><i class="bi bi-check-circle-fill"></i>@successMsg<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="إغلاق"></button></div>
+}
+@if (!string.IsNullOrWhiteSpace(errorMsg))
+{
+    <div class="alert alert-danger fs-flash" role="alert"><i class="bi bi-exclamation-circle-fill"></i>@errorMsg<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="إغلاق"></button></div>
+}
+
+<main id="main">@RenderBody()</main>
+
+<footer class="fs-footer">
+    <div class="container">
+        <div class="top">
+            <div>
+                <a class="fs-brand" asp-controller="Home" asp-action="Index"><img src="@logo" alt="" />@settings.SiteName</a>
+                <p class="mb-0">@settings.Slogan</p>
+            </div>
+            <div>
+                <h2>المتجر</h2>
+                <ul>
+                    <li><a asp-controller="Home" asp-action="Index">الرئيسية</a></li>
+                    <li><a asp-controller="Products" asp-action="Index">كل المنتجات</a></li>
+                    <li><a asp-controller="Cart" asp-action="Index">سلة التسوق</a></li>
+                </ul>
+            </div>
+            <div>
+                <h2>حسابك</h2>
+                <ul>
+                    @if (signedIn)
+                    {
+                        <li><a asp-controller="Account" asp-action="Orders">طلباتي</a></li>
+                        <li><a asp-controller="Account" asp-action="Addresses">عناويني</a></li>
+                        <li><a asp-controller="Account" asp-action="Profile">بياناتي</a></li>
+                    }
+                    else
+                    {
+                        <li><a asp-controller="Account" asp-action="Login">تسجيل الدخول</a></li>
+                        <li><a asp-controller="Account" asp-action="Register">إنشاء حساب</a></li>
+                    }
+                </ul>
+            </div>
+            <div>
+                <h2>تواصل معنا</h2>
+                <ul>
+                    @if (phoneHref.Length > 5) { <li><a href="tel:@phoneHref"><i class="bi bi-telephone-fill"></i><bdi dir="ltr">@settings.ContactPhone</bdi></a></li> }
+                    @if (!string.IsNullOrWhiteSpace(settings.ContactEmail)) { <li><a href="mailto:@settings.ContactEmail"><i class="bi bi-envelope-fill"></i>@settings.ContactEmail</a></li> }
+                    @if (!string.IsNullOrWhiteSpace(settings.Address)) { <li><span><i class="bi bi-geo-alt-fill"></i>@settings.Address</span></li> }
+                    @if (phoneHref.Length <= 5 && string.IsNullOrWhiteSpace(settings.ContactEmail) && string.IsNullOrWhiteSpace(settings.Address)) { <li><span>أهلاً بيك في المحل في أي وقت.</span></li> }
+                </ul>
+            </div>
+        </div>
+        <div class="bottom">
+            <span>&copy; @DateTime.UtcNow.ToCairo().Year @settings.SiteName. جميع الحقوق محفوظة.</span>
+            <span class="fs-devtree">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#ffc93c" d="M12 1 4 10h4l-5 6h7.5v7h3v-7H21l-5-6h4z"/></svg>
+                تصميم وتطوير <b>dev<i>.</i>tree</b>
+            </span>
+        </div>
+    </div>
+</footer>
+
+<nav class="fs-bottom-nav" aria-label="تنقل سريع">
+    <a class="@(ctrl=="Home"?"active":"")" asp-controller="Home" asp-action="Index"><i class="bi @(ctrl=="Home"?"bi-house-fill":"bi-house")"></i>الرئيسية</a>
+    <a class="@(ctrl=="Products"?"active":"")" asp-controller="Products" asp-action="Index"><i class="bi bi-shop"></i>المنتجات</a>
+    <button type="button" class="ai" data-ai-open><i class="bi bi-stars"></i>المساعد</button>
+    <a class="@(ctrl is "Cart" or "Checkout"?"active":"")" asp-controller="Cart" asp-action="Index"><i class="bi @(ctrl=="Cart"?"bi-basket2-fill":"bi-basket2")"></i>السلة<span class="fs-cart-badge" hidden="@(cartCount == 0)">@cartCount</span></a>
+    <a class="@(ctrl=="Account"?"active":"")" asp-controller="Account" asp-action="@(signedIn ? "Dashboard" : "Login")"><i class="bi @(ctrl=="Account"?"bi-person-fill":"bi-person")"></i>@(signedIn ? "حسابي" : "دخول")</a>
+</nav>
+
+<button class="fs-ai-fab" type="button" data-ai-open aria-controls="fsAiPanel" aria-label="اسأل المساعد" title="اسأل المساعد"><i class="bi bi-stars"></i></button>
+<section id="fsAiPanel" class="fs-ai-panel" role="dialog" aria-label="مساعد التسوق">
+    @Html.AntiForgeryToken()
+    <div class="fs-ai-head">
+        <img src="~/img/logo.svg" alt="" />
+        <div class="me-auto"><b>مساعد @settings.SiteName</b><small>اسأله عن أي فاكهة</small></div>
+        <button id="fsAiReset" type="button" aria-label="محادثة جديدة"><i class="bi bi-arrow-clockwise"></i></button>
+        <button id="fsAiClose" type="button" aria-label="إغلاق"><i class="bi bi-x-lg"></i></button>
+    </div>
+    <div id="fsAiBody" class="fs-ai-body" aria-live="polite"></div>
+    <div class="fs-ai-input">
+        <input id="fsAiInput" type="text" placeholder="اكتب سؤالك هنا" aria-label="رسالتك" autocomplete="off" maxlength="500" />
+        <button id="fsAiSend" type="button" aria-label="إرسال"><i class="bi bi-send-fill"></i></button>
+    </div>
+</section>
+
+<script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+<script src="~/js/site.js" asp-append-version="true"></script>
+@await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

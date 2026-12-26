@@ -1,0 +1,26 @@
+@model IEnumerable<FruitStore.Models.ApplicationUser>
+@{ ViewData["Title"]="المستخدمون"; Layout="_AdminLayout"; var roles = ViewBag.UserRoles as Dictionary<string,IList<string>>; }
+<div class="card overflow-hidden"><div class="table-responsive"><table class="table table-hover align-middle mb-0">
+    <thead><tr><th>المستخدم</th><th>البريد</th><th>مسجل من</th><th>الحالة</th><th></th></tr></thead>
+    <tbody>
+        @foreach (var u in Model)
+        {
+            var admin  = roles != null && roles.TryGetValue(u.Id, out var r) && r.Contains("Admin");
+            var locked = u.LockoutEnd > DateTimeOffset.UtcNow;
+            var self   = u.UserName == User.Identity?.Name;
+            <tr>
+                <td><b>@u.FirstName @u.LastName</b>@if (admin) { <span class="fs-status is-preparing ms-2">مدير</span> }</td>
+                <td class="text-muted">@u.Email</td>
+                <td class="text-muted num">@u.CreatedAt.ToCairo().ToString("dd/MM/yyyy")</td>
+                <td>@if (locked) { <span class="fs-status is-cancelled">محظور</span> } else { <span class="fs-status is-done">نشط</span> }</td>
+                <td class="text-end text-nowrap">
+                    <a asp-action="EditUser" asp-route-id="@u.Id" class="btn btn-sm btn-outline-secondary">تعديل</a>
+                    @if (!self)
+                    {
+                        <form method="post" asp-action="ToggleUserLock" asp-route-userId="@u.Id" class="d-inline" data-confirm="@(locked ? "إلغاء حظر" : "حظر") @u.FirstName @u.LastName؟"><button type="submit" class="btn btn-sm @(locked ? "btn-outline-success" : "btn-outline-danger")">@(locked ? "إلغاء الحظر" : "حظر")</button></form>
+                    }
+                </td>
+            </tr>
+        }
+    </tbody>
+</table></div></div>

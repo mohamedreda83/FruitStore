@@ -1,0 +1,23 @@
+@{
+    var code  = ViewBag.StatusCode as int? ?? 500;
+    var errId = ViewBag.ErrorId as string;
+    var (title, desc) = code switch
+    {
+        404 => ("الصفحة دي مش موجودة", "ممكن يكون الرابط غلط أو المنتج اتشال من المتجر."),
+        403 => ("مش مسموح بالدخول هنا", "حسابك معندوش صلاحية يفتح الصفحة دي."),
+        401 => ("محتاج تسجل دخولك", "سجّل دخولك الأول وبعدين جرّب تاني."),
+        429 => ("محاولات كتير ورا بعض", "استنى دقيقة وجرّب تاني."),
+        _   => ("حصلت مشكلة عندنا", "الطلب ما اكتملش. جرّب تاني بعد شوية.")
+    };
+    ViewData["Title"] = title;
+}
+<div class="container section"><div class="fs-empty">
+    <img src="~/img/hero-crate.svg" alt="" />
+    <h2>@title</h2><p>@desc</p>
+    <div class="d-flex flex-wrap gap-2 justify-content-center">
+        <a href="/" class="btn btn-success">الصفحة الرئيسية</a>
+        @if (code == 401) { <a asp-controller="Account" asp-action="Login" class="btn btn-outline-success">تسجيل الدخول</a> }
+        else { <a asp-controller="Products" asp-action="Index" class="btn btn-outline-success">المنتجات</a> }
+    </div>
+    @if (code >= 500 && errId != null) { <p class="small text-muted mt-3 mb-0">رقم المشكلة: <bdi dir="ltr">@errId</bdi></p> }
+</div></div>

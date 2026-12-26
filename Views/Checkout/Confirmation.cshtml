@@ -1,0 +1,18 @@
+@model FruitStore.Models.Order
+@{ ViewData["Title"] = "تم استلام طلبك"; var pickup = Model.DeliveryType == DeliveryType.Pickup; }
+<div class="container">
+    <div class="fs-done">
+        <div class="tick"><i class="bi bi-check-lg"></i></div>
+        <h1>وصلنا طلبك، شكراً ليك</h1>
+        <p class="fs-5 mb-1">رقم الطلب <b class="num">#@Model.Id</b></p>
+        <p class="text-muted">@(pickup ? "هنجهزه ونبلغك أول ما يبقى جاهز للاستلام." : "هنجهزه وهنكلمك على رقمك قبل التوصيل.")</p>
+        <div class="d-flex flex-wrap gap-2 justify-content-center">
+            @if (User.Identity?.IsAuthenticated == true) { <a asp-controller="Account" asp-action="OrderDetails" asp-route-id="@Model.Id" class="btn btn-success">تابع الطلب</a> }
+            <a asp-controller="Products" asp-action="Index" class="btn btn-outline-success">كمّل تسوق</a>
+        </div>
+    </div>
+    <div class="fs-two pb-5">
+        <div class="card"><div class="card-body"><h2>تفاصيل الطلب</h2><partial name="_OrderTotals" /></div></div>
+        <div class="card"><div class="card-body"><h2>الاستلام</h2><partial name="_OrderDelivery" /></div></div>
+    </div>
+</div>

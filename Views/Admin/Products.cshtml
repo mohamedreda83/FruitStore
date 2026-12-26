@@ -1,0 +1,27 @@
+@model IEnumerable<FruitStore.Models.Product>
+@{ ViewData["Title"]="المنتجات"; Layout="_AdminLayout"; var search = ViewBag.Search as string; }
+<div class="d-flex flex-wrap gap-2 mb-3">
+    <form method="get" class="fs-search m-0" role="search"><input type="search" name="search" placeholder="ابحث باسم المنتج" value="@search" aria-label="بحث" /><button type="submit" aria-label="بحث"><i class="bi bi-search"></i></button></form>
+    <a asp-action="CreateProduct" class="btn btn-success ms-auto"><i class="bi bi-plus-lg"></i>منتج جديد</a>
+</div>
+<div class="card overflow-hidden"><div class="table-responsive"><table class="table table-hover align-middle mb-0">
+    <thead><tr><th>المنتج</th><th>التصنيف</th><th>السعر</th><th>المخزون</th><th>الحالة</th><th></th></tr></thead>
+    <tbody>
+        @foreach (var p in Model)
+        {
+            <tr>
+                <td><div class="d-flex align-items-center gap-3"><img class="ad-thumb" src="@(p.PrimaryImage ?? "/img/logo.svg")" alt="" loading="lazy" /><b>@p.Name</b></div></td>
+                <td class="text-muted">@p.Category</td>
+                <td class="text-nowrap num"><b>@p.EffectivePrice.Money() ج</b> @if (p.HasActiveOffer) { <s class="text-muted small">@p.Price.Money()</s> }</td>
+                <td><span class="fs-status @(p.StockQuantity <= 0 ? "is-cancelled" : p.StockQuantity <= 20 ? "is-pending" : "is-done")">@p.StockQuantity.ToString("0.##") @p.Unit</span></td>
+                <td>@if (p.IsActive) { <span class="fs-status is-done">ظاهر</span> } else { <span class="fs-status">مخفي</span> }</td>
+                <td class="text-end text-nowrap">
+                    <a asp-action="EditProduct" asp-route-id="@p.Id" class="btn btn-sm btn-outline-secondary">تعديل</a>
+                    <form method="post" asp-action="DeleteProduct" class="d-inline" data-confirm="حذف «@p.Name»؟ هيختفي من المتجر."><input type="hidden" name="id" value="@p.Id" /><button type="submit" class="btn btn-sm btn-outline-danger" aria-label="حذف @p.Name"><i class="bi bi-trash3"></i></button></form>
+                </td>
+            </tr>
+        }
+        @if (!Model.Any()) { <tr><td colspan="6" class="text-center py-5 text-muted">@(string.IsNullOrEmpty(search) ? "لسه مفيش منتجات. ابدأ بإضافة أول منتج." : "مفيش منتج بالاسم ده")</td></tr> }
+    </tbody>
+</table></div></div>
+<partial name="_Pager" />

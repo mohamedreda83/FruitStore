@@ -1,0 +1,25 @@
+@model FruitStore.ViewModels.LoginViewModel
+@{
+    ViewData["Title"] = "تسجيل الدخول";
+    ViewBag.ReturnUrl = Model.ReturnUrl;
+    var hasGoogle = (ViewBag.ExternalLogins as IEnumerable<Microsoft.AspNetCore.Authentication.AuthenticationScheme>)?.Any(s => s.Name == "Google") == true;
+}
+<div class="container"><div class="fs-auth">
+    <partial name="_AuthSide" model='"أهلاً بيك تاني"' />
+    <div class="fs-auth-form">
+        <h1>تسجيل الدخول</h1>
+        <p class="text-muted mb-4">ادخل على حسابك وكمّل طلبك.</p>
+        <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+        @if (hasGoogle) { <partial name="_GoogleAuthButton" /><div class="fs-divider">أو</div> }
+        <form method="post" data-busy>
+            <input asp-for="ReturnUrl" type="hidden" />
+            <div class="mb-3"><label asp-for="Email" class="form-label"></label><input asp-for="Email" class="form-control" autocomplete="username" autocapitalize="none" required /><span asp-validation-for="Email"></span></div>
+            <div class="mb-3"><label asp-for="Password" class="form-label"></label>
+                <div class="fs-pw"><input asp-for="Password" class="form-control" type="password" autocomplete="current-password" required /><button type="button" class="fs-pw-toggle" aria-label="إظهار كلمة المرور"><i class="bi bi-eye"></i></button></div>
+                <span asp-validation-for="Password"></span></div>
+            <div class="form-check mb-4"><input asp-for="RememberMe" class="form-check-input" type="checkbox" /><label asp-for="RememberMe" class="form-check-label"></label></div>
+            <button type="submit" class="btn btn-success btn-lg w-100">دخول</button>
+        </form>
+        <p class="text-center mt-4 mb-0">لسه معندكش حساب؟ <a class="fw-bold" asp-action="Register">اعمل حساب جديد</a></p>
+    </div>
+</div></div>

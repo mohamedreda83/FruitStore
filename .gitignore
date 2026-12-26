@@ -1,0 +1,28 @@
+# Secrets: real values never go to GitHub
+appsettings.Production.json
+appsettings.*.local.json
+firebase-adminsdk*.json
+secrets/
+*.pubxml.user
+*.pfx
+.env
+
+# Build output and deploy leftovers
+bin/
+obj/
+publish/
+deploy.log
+logs/
+
+# Local machine files
+.vs/
+.vscode/
+.claude/
+*.user
+*.suo
+App_Data/
+
+# Images uploaded from the admin panel
+wwwroot/images/products/*
+!wwwroot/images/products/.gitkeep
+wwwroot/images/logos/

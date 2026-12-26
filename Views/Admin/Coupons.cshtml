@@ -1,0 +1,20 @@
+@model IEnumerable<FruitStore.Models.Coupon>
+@{ ViewData["Title"]="الكوبونات"; Layout="_AdminLayout"; }
+<div class="d-flex justify-content-between align-items-center gap-2 mb-3"><span class="text-muted">كل كوبون بيخلي التوصيل مجاني.</span><a asp-action="CreateCoupon" class="btn btn-success"><i class="bi bi-plus-lg"></i>كوبون جديد</a></div>
+<div class="card overflow-hidden"><div class="table-responsive"><table class="table table-hover align-middle mb-0">
+    <thead><tr><th>الكود</th><th>الاستخدام</th><th>ينتهي في</th><th>الحالة</th><th></th></tr></thead>
+    <tbody>
+        @foreach (var c in Model)
+        {
+            <tr>
+                <td><b dir="ltr">@c.Code</b>@if (!string.IsNullOrWhiteSpace(c.Description)) { <div class="small text-muted">@c.Description</div> }</td>
+                <td class="num">@c.UsedCount من @c.MaxUsageCount</td>
+                <td class="text-muted num">@(c.ExpirationDate?.ToCairo().ToString("dd/MM/yyyy HH:mm") ?? "مفتوح")</td>
+                <td>@if (c.IsValid) { <span class="fs-status is-done">شغال</span> } else if (!c.IsActive) { <span class="fs-status">متوقف</span> } else if (c.ExpirationDate < DateTime.UtcNow) { <span class="fs-status is-pending">انتهى</span> } else { <span class="fs-status is-cancelled">استُنفد</span> }</td>
+                <td class="text-end text-nowrap"><a asp-action="EditCoupon" asp-route-id="@c.Id" class="btn btn-sm btn-outline-secondary">تعديل</a>
+                    <form method="post" asp-action="DeleteCoupon" asp-route-id="@c.Id" class="d-inline" data-confirm="حذف الكوبون @c.Code؟"><button type="submit" class="btn btn-sm btn-outline-danger" aria-label="حذف @c.Code"><i class="bi bi-trash3"></i></button></form></td>
+            </tr>
+        }
+        @if (!Model.Any()) { <tr><td colspan="5" class="text-center py-5 text-muted">لسه مفيش كوبونات</td></tr> }
+    </tbody>
+</table></div></div>

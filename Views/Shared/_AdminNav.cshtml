@@ -1,0 +1,21 @@
+@{
+    var act = ViewContext.RouteData.Values["action"]?.ToString() ?? "";
+    var items = new (string Action, string Icon, string Text, string[] Also)[]
+    {
+        ("Index", "bi-grid-1x2", "نظرة عامة", []),
+        ("Orders", "bi-receipt", "الطلبات", ["OrderDetails"]),
+        ("Products", "bi-box-seam", "المنتجات", ["CreateProduct", "EditProduct"]),
+        ("Coupons", "bi-ticket-perforated", "الكوبونات", ["CreateCoupon", "EditCoupon"]),
+        ("Users", "bi-people", "المستخدمون", ["EditUser"]),
+        ("Settings", "bi-gear", "الإعدادات", []),
+    };
+}
+<nav class="ad-nav" aria-label="لوحة الإدارة">
+    @foreach (var i in items)
+    { <a class="@(i.Action == act || i.Also.Contains(act) ? "active" : "")" asp-controller="Admin" asp-action="@i.Action"><i class="bi @i.Icon"></i>@i.Text</a> }
+</nav>
+<div class="ad-nav mt-auto pt-3">
+    <a asp-controller="Home" asp-action="Index"><i class="bi bi-shop"></i>فتح المتجر</a>
+    <form method="post" asp-controller="Account" asp-action="Logout"><button type="submit"><i class="bi bi-box-arrow-left"></i>تسجيل الخروج</button></form>
+    <div class="ad-credit">تصميم وتطوير <b dir="ltr">dev.tree</b></div>
+</div>

@@ -1,0 +1,18 @@
+@model FruitStore.ViewModels.AddressFormViewModel
+<form method="post" class="card" data-busy><div class="card-body">
+    <input asp-for="Id" type="hidden" />
+    <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+    <partial name="_AddressPicker" model='"address"' />
+    <div class="row g-3">
+        <div class="col-md-6"><label asp-for="FullName" class="form-label"></label><input asp-for="FullName" class="form-control" autocomplete="name" required /><span asp-validation-for="FullName"></span></div>
+        <div class="col-md-6"><label asp-for="Phone" class="form-label"></label><input asp-for="Phone" class="form-control" type="tel" dir="ltr" style="text-align:right" placeholder="01XXXXXXXXX" autocomplete="tel" required /><span asp-validation-for="Phone"></span></div>
+        <div class="col-12"><label asp-for="Street" class="form-label"></label><input asp-for="Street" class="form-control" placeholder="الشارع، رقم العمارة، الدور والشقة" required /><span asp-validation-for="Street"></span></div>
+        <div class="col-md-6"><label asp-for="City" class="form-label"></label><input asp-for="City" class="form-control" required /><span asp-validation-for="City"></span></div>
+        <div class="col-md-6"><label asp-for="State" class="form-label"></label><input asp-for="State" class="form-control" /><span asp-validation-for="State"></span></div>
+        <div class="col-md-6"><label asp-for="Country" class="form-label"></label><input asp-for="Country" class="form-control" value="@(string.IsNullOrWhiteSpace(Model.Country) ? "مصر" : Model.Country)" required /><span asp-validation-for="Country"></span></div>
+        <div class="col-md-6"><label asp-for="ZipCode" class="form-label">الرمز البريدي (اختياري)</label><input asp-for="ZipCode" class="form-control" inputmode="numeric" /><span asp-validation-for="ZipCode"></span></div>
+        <input asp-for="Latitude" type="hidden" /><input asp-for="Longitude" type="hidden" />
+        <div class="col-12"><div class="form-check"><input asp-for="IsDefault" class="form-check-input" type="checkbox" /><label asp-for="IsDefault" class="form-check-label">خليه العنوان الأساسي</label></div></div>
+    </div>
+    <div class="d-flex gap-2 mt-4"><button type="submit" class="btn btn-success">حفظ العنوان</button><a asp-action="Addresses" class="btn btn-outline-secondary">إلغاء</a></div>
+</div></form>

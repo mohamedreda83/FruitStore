@@ -1,0 +1,28 @@
+@model FruitStore.Models.Order
+@{
+    ViewData["Title"]=$"طلب #{Model.Id}"; Layout="_AdminLayout";
+    var steps = Model.Steps(); var cur = Array.IndexOf(steps, Model.Status);
+    var open  = Model.Status is not (OrderStatus.Completed or OrderStatus.Cancelled);
+}
+<div class="page-head"><a asp-action="Orders" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-right"></i>الطلبات</a><span class="fs-status @Model.Status.Css()">@Model.Status.Label()</span><span class="text-muted num">@Model.CreatedAt.ToCairo().ToString("dd/MM/yyyy  HH:mm")</span></div>
+<div class="ad-split">
+    <div class="d-grid gap-3">
+        @if (open)
+        {
+            <div class="card"><div class="card-body"><h2>تحديث الحالة</h2><div class="d-flex flex-wrap gap-2">
+                @for (var i = Math.Max(cur + 1, 1); i < steps.Length; i++)
+                {
+                    var s = steps[i];
+                    <form method="post" asp-action="UpdateOrderStatus" class="@(s == OrderStatus.ReadyForPickup ? "ad-ready" : "")"><input type="hidden" name="orderId" value="@Model.Id" /><input type="hidden" name="status" value="@s" /><button type="submit" class="btn @(i == cur + 1 ? "btn-success" : "btn-outline-success")"><i class="bi @(s == OrderStatus.ReadyForPickup ? "bi-whatsapp" : s.Icon())"></i>@s.Label()</button></form>
+                }
+                <form method="post" asp-action="UpdateOrderStatus" class="ms-lg-auto" data-confirm="إلغاء الطلب وإرجاع الكميات للمخزون؟"><input type="hidden" name="orderId" value="@Model.Id" /><input type="hidden" name="status" value="Cancelled" /><button type="submit" class="btn btn-outline-danger">إلغاء الطلب</button></form>
+            </div></div></div>
+        }
+        <div class="card"><div class="card-body"><h2>المنتجات</h2><partial name="_OrderTotals" /></div></div>
+    </div>
+    <div class="card"><div class="card-body"><h2>العميل</h2><partial name="_OrderDelivery" />
+        @if (!string.IsNullOrWhiteSpace(Model.GuestEmail ?? Model.User?.Email)) { <p class="mt-3 mb-0 text-muted" style="overflow-wrap:anywhere">@(Model.GuestEmail ?? Model.User?.Email)</p> }
+        @if (Model.ShippingLatitude.HasValue && Model.ShippingLongitude.HasValue)
+        { var inv = System.Globalization.CultureInfo.InvariantCulture; <a class="btn btn-outline-success btn-sm mt-3" target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps?q=@Model.ShippingLatitude.Value.ToString(inv),@Model.ShippingLongitude.Value.ToString(inv)"><i class="bi bi-geo-alt"></i>افتح الموقع على الخريطة</a> }
+    </div></div>
+</div>

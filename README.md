@@ -1,0 +1,57 @@
+# فكهاني العبد
+
+متجر فاكهة أونلاين بالعربي: موقع للعملاء، لوحة إدارة، و API لتطبيق الإدارة على الموبايل.
+
+**الموقع:** https://alfkhany.runasp.net
+
+## المميزات
+
+- شراء بالوزن أو بالمبلغ، وتوصيل للبيت أو استلام من المحل
+- كوبونات توصيل مجاني، عروض بمدة محددة، وخصم أول طلب
+- حسابات عملاء، عناوين محفوظة مع خريطة، ودخول بحساب جوجل
+- لوحة إدارة للطلبات والمنتجات والكوبونات والمستخدمين والإعدادات، مع إشعارات لحظية
+- مساعد ذكي بيرد من منتجات المتجر الفعلية
+
+## التقنيات
+
+ASP.NET Core 8 MVC، Entity Framework Core، SQL Server، Identity و JWT، SignalR، Firebase Cloud Messaging.
+
+## التشغيل على جهازك
+
+محتاج .NET 8 SDK و SQL Server محلي.
+
+```powershell
+dotnet run --launch-profile http
+```
+
+الموقع هيفتح على http://localhost:5201 وقاعدة البيانات `FruitStoreDev` هتتعمل لوحدها.
+
+### إنشاء حسابات الإدارة
+
+اعمل ملف `secrets/admins.json` (متشال من Git):
+
+```json
+[{ "userName": "admin", "displayName": "المدير", "email": "admin@example.com", "password": "..." }]
+```
+
+```powershell
+dotnet run -- create-admins secrets/admins.json
+```
+
+## النشر
+
+1. انسخ `appsettings.Production.example.json` باسم `appsettings.Production.json` واملأ القيم.
+2. حط ملف `firebase-adminsdk.json` لو عايز إشعارات الموبايل.
+3. حط باسورد النشر في `secrets/deploy-password.txt` أو المتغير `DEPLOY_PASSWORD`.
+4. شغّل `deploy.ps1`.
+
+الملفات دي كلها متشالة من Git. متضيفش أي مفتاح أو باسورد في الكود.
+
+## توثيق الـ API
+
+- [إعداد الـ API](docs/ADMIN_API_SETUP.md)
+- [ربط تطبيق Flutter](docs/ADMIN_API_FLUTTER.md)
+
+---
+
+تصميم وتطوير **dev.tree**

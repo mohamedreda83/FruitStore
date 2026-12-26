@@ -1,0 +1,16 @@
+@* Uses ViewBag.CurrentPage / TotalPages and keeps the current filter. *@
+@{
+    int total = ViewBag.TotalPages ?? 1, cur = ViewBag.CurrentPage ?? 1;
+    var act = ViewContext.RouteData.Values["action"]!.ToString();
+}
+@if (total > 1)
+{
+    <nav class="mt-3" aria-label="الصفحات"><ul class="pagination justify-content-center mb-0">
+        @for (var i = 1; i <= total; i++)
+        {
+            if (i == 1 || i == total || Math.Abs(i - cur) <= 2)
+            { <li class="page-item @(i == cur ? "active" : "")"><a class="page-link" asp-action="@act" asp-route-page="@i" asp-route-status="@ViewBag.StatusFilter" asp-route-search="@ViewBag.Search">@i</a></li> }
+            else if (Math.Abs(i - cur) == 3) { <li class="page-item disabled"><span class="page-link">…</span></li> }
+        }
+    </ul></nav>
+}

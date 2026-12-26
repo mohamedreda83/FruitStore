@@ -1,0 +1,13 @@
+@model IEnumerable<FruitStore.Models.Order>
+<div class="card overflow-hidden">
+    @foreach (var o in Model)
+    {
+        <a class="fs-order" asp-controller="Account" asp-action="OrderDetails" asp-route-id="@o.Id">
+            <b>طلب #@o.Id</b>
+            <span class="meta">@o.CreatedAt.ToCairo().ToString("dd/MM/yyyy")، @(o.DeliveryType == DeliveryType.Pickup ? "استلام من المحل" : "توصيل")</span>
+            <span class="fs-status @o.Status.Css()"><i class="bi @o.Status.Icon()"></i>@o.Status.Label()</span>
+            <b class="num amount">@o.Total.Money() ج</b>
+            <i class="bi bi-chevron-left text-muted"></i>
+        </a>
+    }
+</div>

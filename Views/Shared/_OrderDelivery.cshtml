@@ -1,0 +1,10 @@
+@model FruitStore.Models.Order
+@if (Model.DeliveryType == DeliveryType.Pickup)
+{ <p class="fw-bold mb-2"><i class="bi bi-shop text-success me-2"></i>استلام من المحل</p> }
+else
+{ <p class="fw-bold mb-2"><i class="bi bi-truck text-success me-2"></i>توصيل للبيت</p> }
+<p class="mb-1">@Model.ShippingFullName</p>
+<p class="mb-1"><a href="tel:@Model.ShippingPhone" class="text-decoration-none"><bdi dir="ltr">@Model.ShippingPhone</bdi></a></p>
+@if (Model.DeliveryType == DeliveryType.Delivery)
+{ <p class="mb-0 text-muted">@string.Join("، ", new[] { Model.ShippingStreet, Model.ShippingCity, Model.ShippingState }.Where(s => !string.IsNullOrWhiteSpace(s)))</p> }
+@if (!string.IsNullOrWhiteSpace(Model.Notes)) { <div class="fs-note mt-3"><i class="bi bi-chat-text"></i><span>@Model.Notes</span></div> }

@@ -1,0 +1,90 @@
+@model FruitStore.ViewModels.CheckoutViewModel
+@using System.Globalization
+@{
+    ViewData["Title"] = "إتمام الطلب";
+    var inv      = CultureInfo.InvariantCulture;
+    var cart     = Model.Cart!;
+    var signedIn = User.Identity?.IsAuthenticated == true;
+    if (string.IsNullOrWhiteSpace(Model.Country)) { Model.Country = "مصر"; }
+}
+<div class="container section-tight">
+    <div class="page-head"><a asp-controller="Cart" asp-action="Index" class="fs-icon-btn" aria-label="رجوع للسلة"><i class="bi bi-arrow-right"></i></a><h1>إتمام الطلب</h1></div>
+    <form method="post" asp-action="PlaceOrder" id="checkoutForm" class="fs-two"
+          data-subtotal="@cart.Subtotal.ToString("F2", inv)" data-shipping="@Model.ShippingFee.ToString("F2", inv)"
+          data-welcome="@Model.WelcomeDiscount.ToString("F2", inv)" data-promo="@(Model.IsFreeDeliveryPromoActive ? "1" : "0")">
+        <div class="d-grid gap-3">
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger mb-0"></div>
+
+            <div class="card"><div class="card-body">
+                <h2>طريقة الاستلام</h2>
+                <div class="fs-choice">
+                    <label><input type="radio" asp-for="DeliveryType" value="Delivery" /><i class="bi bi-truck"></i><span><b>توصيل للبيت</b><span>@(Model.IsFreeDeliveryPromoActive ? "مجاني لفترة محدودة" : $"{Model.ShippingFee.Money()} جنيه")</span></span></label>
+                    <label><input type="radio" asp-for="DeliveryType" value="Pickup" /><i class="bi bi-shop"></i><span><b>استلام من المحل</b><span>من غير رسوم</span></span></label>
+                </div>
+            </div></div>
+
+            <div class="card"><div class="card-body">
+                <h2>بياناتك</h2>
+                <div class="row g-3">
+                    <div class="col-md-6"><label asp-for="FullName" class="form-label"></label><input asp-for="FullName" class="form-control" autocomplete="name" required /><span asp-validation-for="FullName"></span></div>
+                    <div class="col-md-6"><label asp-for="Phone" class="form-label"></label><input asp-for="Phone" class="form-control" type="tel" dir="ltr" style="text-align:right" placeholder="01XXXXXXXXX" autocomplete="tel" required /><span asp-validation-for="Phone"></span></div>
+                    <div class="col-12"><label asp-for="Email" class="form-label"></label><input asp-for="Email" class="form-control" type="email" dir="ltr" style="text-align:right" autocomplete="email" required /><span asp-validation-for="Email"></span></div>
+                </div>
+            </div></div>
+
+            <fieldset class="card" id="addressCard"><div class="card-body">
+                <h2>عنوان التوصيل</h2>
+                @if (Model.SavedAddresses.Any())
+                {
+                    <div class="fs-saved mb-3" role="group" aria-label="عناوين محفوظة">
+                        @foreach (var a in Model.SavedAddresses)
+                        { <button type="button" data-address="@a.Id" data-default="@(a.IsDefault ? "1" : "0")"><b>@a.FullName</b>@a.Street، @a.City</button> }
+                    </div>
+                }
+                <partial name="_AddressPicker" model='"checkout"' />
+                <div class="row g-3">
+                    <div class="col-12"><label asp-for="Street" class="form-label"></label><input asp-for="Street" class="form-control" placeholder="الشارع، رقم العمارة، الدور والشقة" autocomplete="street-address" data-req /><span asp-validation-for="Street"></span></div>
+                    <div class="col-md-6"><label asp-for="City" class="form-label"></label><input asp-for="City" class="form-control" autocomplete="address-level2" data-req /><span asp-validation-for="City"></span></div>
+                    <div class="col-md-6"><label asp-for="State" class="form-label"></label><input asp-for="State" class="form-control" autocomplete="address-level1" /><span asp-validation-for="State"></span></div>
+                </div>
+                <input asp-for="Country" type="hidden" /><input asp-for="ZipCode" type="hidden" />
+                <input asp-for="Latitude" type="hidden" /><input asp-for="Longitude" type="hidden" />
+                <input asp-for="SelectedAddressId" type="hidden" />
+            </div></fieldset>
+
+            <div class="card"><div class="card-body">
+                <h2><label asp-for="Notes" class="mb-0">ملاحظات على الطلب</label></h2>
+                <textarea asp-for="Notes" class="form-control" rows="2" placeholder="اختياري: الفاكهة تكون مستوية، اتصل قبل الوصول..."></textarea>
+            </div></div>
+        </div>
+
+        <div class="card fs-sticky"><div class="card-body">
+            <h2>ملخص الطلب</h2>
+            <div class="fs-items mb-3">
+                @foreach (var item in cart.Items)
+                { <div><span><b>@item.ProductName</b><small>@item.Quantity.ToString("0.##") @item.Unit</small></span><span class="num fw-bold">@item.LineTotal.Money() ج</span></div> }
+            </div>
+            @if (signedIn)
+            {
+                <div id="couponBox" class="mb-3">
+                    <label asp-for="CouponCode" class="form-label">كوبون التوصيل المجاني</label>
+                    <div class="input-group">
+                        <input asp-for="CouponCode" class="form-control text-uppercase" dir="ltr" autocomplete="off" list="coupons" />
+                        <button type="button" class="btn btn-outline-success" id="couponBtn" style="--bs-btn-border-radius:var(--r-sm)">تطبيق</button>
+                    </div>
+                    <div class="small mt-1 fw-semibold" id="couponMsg" aria-live="polite"></div>
+                </div>
+            }
+            <dl class="fs-sum">
+                <div><dt>المنتجات</dt><dd>@cart.Subtotal.Money() ج</dd></div>
+                <div><dt>التوصيل</dt><dd id="sumShipping"></dd></div>
+                @if (Model.WelcomeDiscount > 0) { <div class="good"><dt>خصم أول طلب</dt><dd>-@Model.WelcomeDiscount.Money() ج</dd></div> }
+                <div class="total"><dt>الإجمالي</dt><dd data-total></dd></div>
+            </dl>
+            <button type="submit" class="btn btn-success btn-lg w-100 mt-4 d-none d-lg-flex">تأكيد الطلب</button>
+            <div class="fs-note mt-3"><i class="bi bi-cash-stack"></i>الدفع عند الاستلام</div>
+        </div></div>
+        <div class="fs-mobile-cta"><div><small>الإجمالي</small><b data-total></b></div><button type="submit" class="btn btn-success btn-lg">تأكيد الطلب</button></div>
+    </form>
+</div>
+@section Scripts { <script src="~/js/checkout.js" asp-append-version="true"></script> }

@@ -1,0 +1,75 @@
+@model FruitStore.Models.Cart
+@using System.Globalization
+@inject ISiteSettingsRepository SettingsRepo
+@{
+    ViewData["Title"] = "سلة التسوق";
+    var settings = await SettingsRepo.GetAsync();
+    var inv = CultureInfo.InvariantCulture;
+}
+<div class="container section-tight">
+    <div class="page-head"><h1>سلة التسوق</h1>@if (Model.Items.Any()) { <span class="fs-status">@Model.Items.Count منتج</span> }</div>
+    @if (!Model.Items.Any())
+    {
+        <div class="fs-empty">
+            <img src="~/img/hero-crate.svg" alt="" />
+            <h2>سلتك لسه فاضية</h2><p>ضيف الفاكهة اللي تعجبك وهتلاقيها هنا.</p>
+            <a asp-controller="Products" asp-action="Index" class="btn btn-success btn-lg">تصفح المنتجات</a>
+        </div>
+    }
+    else
+    {
+        <div class="fs-two">
+            <div>
+                <div class="card"><div class="card-body py-2">
+                    @foreach (var item in Model.Items)
+                    {
+                        <div class="fs-line">
+                            @if (item.ImagePath != null) { <img src="@item.ImagePath" class="fs-line-img" alt="" /> }
+                            else { <img src="~/img/logo.svg" class="fs-line-img ph" alt="" /> }
+                            <div class="fs-line-info">
+                                <h3>@item.ProductName</h3>
+                                <div class="fs-unit">@item.UnitPrice.Money() ج / @item.Unit @if (item.OriginalPrice.HasValue) { <s class="ms-1">@item.OriginalPrice.Value.Money() ج</s> }</div>
+                                <button type="button" class="btn btn-link btn-sm p-0 fs-edit-price" data-target="price-@item.ProductId" aria-expanded="false">@(item.FixedAmount.HasValue ? $"بمبلغ {item.FixedAmount.Value.Money()} ج، تعديل" : "حدد المبلغ بدل الوزن")</button>
+                                <form class="fs-price-form mt-2" id="price-@item.ProductId" hidden method="post" asp-action="UpdatePrice">
+                                    <input type="hidden" name="productId" value="@item.ProductId" />
+                                    <div class="input-group input-group-sm" style="max-width:230px">
+                                        <input type="number" name="amount" class="form-control" min="1" step="any" value="@((item.FixedAmount ?? item.LineTotal).ToString("0.##", inv))" aria-label="المبلغ بالجنيه" required />
+                                        <button type="submit" class="btn btn-success" style="--bs-btn-border-radius:0">حفظ</button>
+                                    </div>
+                                    <div class="field-validation-error" data-error></div>
+                                </form>
+                            </div>
+                            <form method="post" asp-action="UpdateQuantity" class="fs-line-qty">
+                                <input type="hidden" name="productId" value="@item.ProductId" />
+                                <div class="fs-stepper">
+                                    <button type="submit" name="quantity" value="@Math.Max(0, item.Quantity - 0.5m).ToString("0.###", inv)" aria-label="تقليل">−</button>
+                                    <output>@item.Quantity.ToString("0.##") @item.Unit</output>
+                                    <button type="submit" name="quantity" value="@((item.Quantity + 0.5m).ToString("0.###", inv))" aria-label="زيادة">+</button>
+                                </div>
+                            </form>
+                            <div class="fs-line-total">@item.LineTotal.Money() ج</div>
+                            <form method="post" asp-action="Remove" class="fs-line-del">
+                                <input type="hidden" name="productId" value="@item.ProductId" />
+                                <button type="submit" class="fs-line-remove" aria-label="حذف @item.ProductName"><i class="bi bi-trash3"></i></button>
+                            </form>
+                        </div>
+                    }
+                </div></div>
+                <div class="d-flex justify-content-between gap-2 mt-3">
+                    <a asp-controller="Products" asp-action="Index" class="btn btn-outline-success btn-sm"><i class="bi bi-arrow-right"></i>كمّل تسوق</a>
+                    <form method="post" asp-action="Clear" data-confirm="تفريغ السلة بالكامل؟"><button type="submit" class="btn btn-outline-danger btn-sm">تفريغ السلة</button></form>
+                </div>
+            </div>
+            <div class="card fs-sticky"><div class="card-body">
+                <h2>ملخص السلة</h2>
+                <dl class="fs-sum mb-3"><div class="total mt-0 border-0 pt-0"><dt>المجموع</dt><dd>@Model.Subtotal.Money() ج</dd></div></dl>
+                @if (settings.IsFreeDeliveryActiveNow) { <div class="fs-note good mb-3"><i class="bi bi-gift-fill"></i>التوصيل مجاني لفترة محدودة</div> }
+                else { <div class="fs-note mb-3"><i class="bi bi-truck"></i>التوصيل @settings.ShippingFee.Money() ج، أو استلم من المحل مجاناً</div> }
+                @if (User.Identity?.IsAuthenticated != true && settings.WelcomeDiscountEnabled)
+                { <div class="fs-note gift mb-3"><i class="bi bi-ticket-perforated"></i><span><a asp-controller="Account" asp-action="Login" asp-route-returnUrl="/Cart">سجّل دخولك</a> وخد خصم @settings.WelcomeDiscountPercent.Money()% على أول طلب</span></div> }
+                <a asp-controller="Checkout" asp-action="Index" class="btn btn-success btn-lg w-100 d-none d-lg-flex">إتمام الطلب<i class="bi bi-arrow-left"></i></a>
+            </div></div>
+        </div>
+        <div class="fs-mobile-cta"><div><small>المجموع</small><b>@Model.Subtotal.Money() ج</b></div><a asp-controller="Checkout" asp-action="Index" class="btn btn-success btn-lg">إتمام الطلب</a></div>
+    }
+</div>

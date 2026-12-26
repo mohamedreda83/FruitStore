@@ -1,0 +1,55 @@
+@model FruitStore.ViewModels.ProductListViewModel
+@{
+    ViewData["Title"] = string.IsNullOrEmpty(Model.SelectedCategory) ? "المنتجات" : Model.SelectedCategory;
+    var filtered = !string.IsNullOrEmpty(Model.Search) || !string.IsNullOrEmpty(Model.SelectedCategory);
+}
+<div class="fs-pagehead">
+    <div class="container">
+        <h1>@(string.IsNullOrEmpty(Model.SelectedCategory) ? "كل المنتجات" : Model.SelectedCategory)</h1>
+        <p>@(Model.TotalCount) منتج@(string.IsNullOrEmpty(Model.Search) ? "" : $" لنتيجة البحث «{Model.Search}»")</p>
+    </div>
+</div>
+<div class="container section-tight">
+    <div class="fs-shop">
+        <aside class="fs-aside">
+            <form class="fs-search mb-3 mw-100 d-lg-none" role="search" method="get" asp-action="Index">
+                @if (!string.IsNullOrEmpty(Model.SelectedCategory)) { <input type="hidden" name="category" value="@Model.SelectedCategory" /> }
+                <input type="search" name="search" value="@Model.Search" placeholder="ابحث عن فاكهة" aria-label="بحث" maxlength="80" />
+                <button type="submit" aria-label="بحث"><i class="bi bi-search"></i></button>
+            </form>
+            <div class="fs-chips d-lg-none">
+                <a class="fs-chip @(string.IsNullOrEmpty(Model.SelectedCategory)?"active":"")" asp-action="Index" asp-route-search="@Model.Search">الكل</a>
+                @foreach (var cat in Model.Categories) { <a class="fs-chip @(Model.SelectedCategory==cat?"active":"")" asp-action="Index" asp-route-category="@cat" asp-route-search="@Model.Search">@cat</a> }
+            </div>
+            <div class="card d-none d-lg-block"><div class="card-body p-3">
+                <h2 class="px-2 pt-1 mb-2">التصنيفات</h2>
+                <nav class="fs-filter" aria-label="التصنيفات">
+                    <a class="@(string.IsNullOrEmpty(Model.SelectedCategory)?"active":"")" asp-action="Index" asp-route-search="@Model.Search">كل التصنيفات</a>
+                    @foreach (var cat in Model.Categories) { <a class="@(Model.SelectedCategory==cat?"active":"")" asp-action="Index" asp-route-category="@cat" asp-route-search="@Model.Search">@cat</a> }
+                </nav>
+                @if (filtered) { <a asp-action="Index" class="btn btn-outline-secondary btn-sm w-100 mt-3">مسح التصفية</a> }
+            </div></div>
+        </aside>
+        <div>
+            @if (!Model.Products.Any())
+            {
+                <div class="fs-empty">
+                    <img src="~/img/hero-crate.svg" alt="" />
+                    @if (filtered) { <h2>مفيش منتجات بالمواصفات دي</h2><p>جرّب كلمة تانية أو شوف كل المنتجات.</p><a asp-action="Index" class="btn btn-success">كل المنتجات</a> }
+                    else { <h2>بنرص الفاكهة على الرفوف</h2><p>المنتجات هتظهر هنا أول ما تتضاف.</p> }
+                </div>
+            }
+            else
+            {
+                <div class="fs-grid">@foreach (var product in Model.Products) { <partial name="_ProductCard" model="product" /> }</div>
+                @if (Model.TotalPages > 1)
+                {
+                    <nav class="mt-5" aria-label="الصفحات"><ul class="pagination justify-content-center">
+                        @for (int i = 1; i <= Model.TotalPages; i++)
+                        { <li class="page-item @(i == Model.CurrentPage ? "active" : "")"><a class="page-link" asp-action="Index" asp-route-page="@i" asp-route-category="@Model.SelectedCategory" asp-route-search="@Model.Search">@i</a></li> }
+                    </ul></nav>
+                }
+            }
+        </div>
+    </div>
+</div>

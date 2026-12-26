@@ -1,0 +1,22 @@
+@model FruitStore.ViewModels.ProfileViewModel
+@{ ViewData["Title"]="بياناتي"; }
+<div class="container"><div class="fs-account">
+    <partial name="_AccountNav" />
+    <div class="d-grid gap-3">
+        <div class="page-head mb-1"><h1>بياناتي</h1></div>
+        <form method="post" class="card" data-busy><div class="card-body">
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+            <div class="row g-3">
+                <div class="col-md-6"><label asp-for="FirstName" class="form-label"></label><input asp-for="FirstName" class="form-control" required /><span asp-validation-for="FirstName"></span></div>
+                <div class="col-md-6"><label asp-for="LastName" class="form-label"></label><input asp-for="LastName" class="form-control" required /><span asp-validation-for="LastName"></span></div>
+                <div class="col-md-6"><label asp-for="Email" class="form-label"></label><input asp-for="Email" class="form-control bg-light" readonly /></div>
+                <div class="col-md-6"><label asp-for="PhoneNumber" class="form-label"></label><input asp-for="PhoneNumber" class="form-control" type="tel" dir="ltr" style="text-align:right" placeholder="01XXXXXXXXX" /><span asp-validation-for="PhoneNumber"></span></div>
+            </div>
+            <button type="submit" class="btn btn-success mt-4">حفظ</button>
+        </div></form>
+        <div class="card"><div class="card-body d-flex justify-content-between align-items-center gap-3">
+            <div><b>كلمة المرور</b><div class="small text-muted">غيّرها كل فترة عشان حسابك يفضل آمن.</div></div>
+            <a asp-action="ChangePassword" class="btn btn-outline-secondary btn-sm">تغيير</a>
+        </div></div>
+    </div>
+</div></div>

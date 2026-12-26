@@ -1,0 +1,25 @@
+@model IEnumerable<FruitStore.Models.Order>
+<div class="card overflow-hidden"><div class="table-responsive"><table class="table table-hover align-middle mb-0">
+    <thead><tr><th>الطلب</th><th>العميل</th><th>الاستلام</th><th>التاريخ</th><th>الإجمالي</th><th>الحالة</th><th></th></tr></thead>
+    <tbody>
+        @foreach (var o in Model)
+        {
+            <tr>
+                <td class="fw-bold">#@o.Id</td>
+                <td><div class="fw-semibold">@o.ShippingFullName</div><bdi class="text-muted small" dir="ltr">@o.ShippingPhone</bdi></td>
+                <td class="text-nowrap"><i class="bi @(o.DeliveryType == DeliveryType.Pickup ? "bi-shop" : "bi-truck") text-success me-1"></i>@(o.DeliveryType == DeliveryType.Pickup ? "من المحل" : "توصيل")</td>
+                <td class="text-muted text-nowrap num">@o.CreatedAt.ToCairo().ToString("dd/MM/yyyy HH:mm")</td>
+                <td class="fw-bold text-nowrap num">@o.Total.Money() ج</td>
+                <td><span class="fs-status @o.Status.Css()">@o.Status.Label()</span></td>
+                <td class="text-end text-nowrap">
+                    @if (o.DeliveryType == DeliveryType.Pickup && o.Status is (OrderStatus.Pending or OrderStatus.Preparing))
+                    {
+                        <form method="post" asp-action="UpdateOrderStatus" class="ad-ready d-inline"><input type="hidden" name="orderId" value="@o.Id" /><input type="hidden" name="status" value="ReadyForPickup" /><button type="submit" class="btn btn-sm btn-outline-success"><i class="bi bi-whatsapp"></i>جاهز</button></form>
+                    }
+                    <a asp-action="OrderDetails" asp-route-id="@o.Id" class="btn btn-sm btn-outline-secondary">التفاصيل</a>
+                </td>
+            </tr>
+        }
+        @if (!Model.Any()) { <tr><td colspan="7" class="text-center py-5 text-muted">مفيش طلبات هنا</td></tr> }
+    </tbody>
+</table></div></div>

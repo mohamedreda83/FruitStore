@@ -1,0 +1,26 @@
+@model IEnumerable<FruitStore.Models.Address>
+@{ ViewData["Title"]="عناويني"; }
+<div class="container"><div class="fs-account">
+    <partial name="_AccountNav" />
+    <div>
+        <div class="page-head"><h1>عناويني</h1><a asp-action="AddAddress" class="btn btn-success btn-sm ms-auto"><i class="bi bi-plus-lg"></i>عنوان جديد</a></div>
+        @if (!Model.Any()) { <div class="fs-empty"><h3>مفيش عناوين محفوظة</h3><p>احفظ عنوانك مرة واحدة وهيظهرلك في كل طلب.</p><a asp-action="AddAddress" class="btn btn-success">أضف عنوان</a></div> }
+        else
+        {
+            <div class="row g-3">
+                @foreach (var a in Model)
+                {
+                    <div class="col-md-6"><div class="card h-100"><div class="card-body d-flex flex-column">
+                        <div class="d-flex justify-content-between gap-2 mb-2"><b>@a.FullName</b>@if (a.IsDefault) { <span class="fs-status is-done">الأساسي</span> }</div>
+                        <p class="mb-1">@string.Join("، ", new[] { a.Street, a.City, a.State }.Where(s => !string.IsNullOrWhiteSpace(s)))</p>
+                        <p class="text-muted"><bdi dir="ltr">@a.Phone</bdi></p>
+                        <div class="d-flex gap-2 mt-auto">
+                            <a asp-action="EditAddress" asp-route-id="@a.Id" class="btn btn-outline-secondary btn-sm">تعديل</a>
+                            <form method="post" asp-action="DeleteAddress" data-confirm="حذف العنوان ده؟"><input type="hidden" name="id" value="@a.Id" /><button type="submit" class="btn btn-outline-danger btn-sm">حذف</button></form>
+                        </div>
+                    </div></div></div>
+                }
+            </div>
+        }
+    </div>
+</div></div>

@@ -1,0 +1,11 @@
+@{
+    var act = ViewContext.RouteData.Values["action"]?.ToString() ?? "";
+    string On(params string[] a) => a.Contains(act) ? "active" : "";
+}
+<nav class="card fs-account-nav fs-sticky" aria-label="حسابي">
+    <div class="who"><b>حسابي</b><small>@User.Identity?.Name</small></div>
+    <a class="@On("Dashboard")" asp-controller="Account" asp-action="Dashboard"><i class="bi bi-house"></i>نظرة عامة</a>
+    <a class="@On("Orders","OrderDetails")" asp-controller="Account" asp-action="Orders"><i class="bi bi-receipt"></i>طلباتي</a>
+    <a class="@On("Addresses","AddAddress","EditAddress")" asp-controller="Account" asp-action="Addresses"><i class="bi bi-geo-alt"></i>عناويني</a>
+    <a class="@On("Profile","ChangePassword")" asp-controller="Account" asp-action="Profile"><i class="bi bi-gear"></i>بياناتي</a>
+</nav>

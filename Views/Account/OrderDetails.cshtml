@@ -1,0 +1,31 @@
+@model FruitStore.Models.Order
+@{ ViewData["Title"]=$"طلب #{Model.Id}"; var steps = Model.Steps(); var cur = Array.IndexOf(steps, Model.Status); }
+<div class="container"><div class="fs-account">
+    <partial name="_AccountNav" />
+    <div class="d-grid gap-3">
+        <div class="page-head mb-1">
+            <a asp-action="Orders" class="fs-icon-btn" aria-label="رجوع للطلبات"><i class="bi bi-arrow-right"></i></a>
+            <h1>طلب #@Model.Id</h1><span class="fs-status @Model.Status.Css()">@Model.Status.Label()</span>
+            <span class="text-muted ms-auto num">@Model.CreatedAt.ToCairo().ToString("dd/MM/yyyy  HH:mm")</span>
+        </div>
+        @if (Model.Status != OrderStatus.Cancelled)
+        {
+            <div class="card"><div class="card-body"><ol class="fs-track">
+                @for (var i = 0; i < steps.Length; i++) { <li class="@(i <= cur ? "done" : "") @(i == cur ? "now" : "")"><i class="bi @steps[i].Icon()"></i>@steps[i].Label()</li> }
+            </ol></div></div>
+        }
+        <div class="fs-two" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))">
+            <div class="card"><div class="card-body"><h2>المنتجات</h2><partial name="_OrderTotals" /></div></div>
+            <div class="d-grid gap-3">
+                <div class="card"><div class="card-body"><h2>الاستلام</h2><partial name="_OrderDelivery" /></div></div>
+                @if (Model.CanBeCancelledByUser)
+                {
+                    <div class="card"><div class="card-body d-flex align-items-center justify-content-between gap-3 flex-wrap">
+                        <div><b>غيرت رأيك؟</b><div class="small text-muted">تقدر تلغي قبل ما الطلب يخرج للتوصيل.</div></div>
+                        <form method="post" asp-action="CancelOrder" asp-route-id="@Model.Id" data-confirm="إلغاء الطلب رقم @Model.Id؟"><button type="submit" class="btn btn-outline-danger btn-sm">إلغاء الطلب</button></form>
+                    </div></div>
+                }
+            </div>
+        </div>
+    </div>
+</div></div>
