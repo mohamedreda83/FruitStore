@@ -58,7 +58,7 @@ class _FormState extends State<_Form> {
   }
 
   Future<void> save() async {
-    if (site.text.trim().isEmpty || email.text.trim().isEmpty) return toast(context, 'اسم الموقع والبريد مطلوبين');
+    if (site.text.trim().isEmpty) return toast(context, 'اكتب اسم الموقع');
     final wp = parseNum(welcomePct.text);
     if (welcome && (wp == null || wp < 1 || wp > 100)) return toast(context, 'نسبة خصم أول طلب من 1 إلى 100');
     final fe = parseNum(fee.text);
@@ -161,7 +161,7 @@ class _FormState extends State<_Form> {
           controller: email,
           textDirection: TextDirection.ltr,
           keyboardType: TextInputType.emailAddress,
-          decoration: const InputDecoration(labelText: 'البريد *')),
+          decoration: const InputDecoration(labelText: 'البريد')),
       gap,
       TextField(controller: address, maxLines: 2, decoration: const InputDecoration(labelText: 'العنوان')),
       const SizedBox(height: 20),

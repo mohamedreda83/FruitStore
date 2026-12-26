@@ -8,6 +8,7 @@ const _icons = {
   'NewUser': Icons.person_add_alt,
   'UserSideError': Icons.error_outline,
   'OrderFailed': Icons.warning_amber_outlined,
+  'SupportMessage': Icons.chat_bubble_outline,
 };
 
 class NotificationsPage extends StatelessWidget {
@@ -52,6 +53,8 @@ class NotificationsPage extends StatelessWidget {
                       if (!read && await guard(c, () => Api.i.post('/notifications/${x['id']}/read'))) refreshAll();
                       final order = x['orderId'];
                       if (order is int) openOrder(order);
+                      final message = x['supportId'];
+                      if (message is int) openSupport(message);
                     },
                     child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                       Icon(_icons[x['type']] ?? Icons.notifications_outlined, color: read ? kMuted : kBrand),
@@ -65,7 +68,7 @@ class NotificationsPage extends StatelessWidget {
                           Text(ago(x['createdAt']), style: const TextStyle(color: kMuted, fontSize: 12)),
                         ]),
                       ),
-                      if (x['orderId'] != null) const Icon(Icons.chevron_right, color: kMuted),
+                      if (x['orderId'] != null || x['supportId'] != null) const Icon(Icons.chevron_right, color: kMuted),
                     ]),
                   );
                 },

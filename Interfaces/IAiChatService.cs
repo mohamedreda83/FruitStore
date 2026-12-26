@@ -19,9 +19,7 @@ public class ChatTurn
 /// </summary>
 public interface IAiChatService
 {
-    bool IsConfigured { get; }
-
-    /// <summary>
+/// <summary>
     /// Asks the model to write a short, friendly Egyptian-Arabic reply using ONLY
     /// the supplied grounding context (real product data pulled from the database),
     /// AND the prior turns of this same conversation so follow-up questions ("what's

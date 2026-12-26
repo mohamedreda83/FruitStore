@@ -19,32 +19,32 @@ public class AdminController : Controller
     private readonly IProductRepository _productRepo;
     private readonly IOrderRepository _orderRepo;
     private readonly ICouponRepository _couponRepo;
-    private readonly ISiteSettingsRepository _settingsRepo;
     private readonly UserManager<ApplicationUser> _userManager;
     private readonly ImageService _imageService;
     private readonly IWhatsAppMessageService _whatsApp;
     private readonly IAdminNotificationService _notifier;
+    private readonly StoreMailer _mailer;
 
     public AdminController(
         AppDbContext context,
         IProductRepository productRepo,
         IOrderRepository orderRepo,
         ICouponRepository couponRepo,
-        ISiteSettingsRepository settingsRepo,
         UserManager<ApplicationUser> userManager,
         ImageService imageService,
         IWhatsAppMessageService whatsApp,
-        IAdminNotificationService notifier)
+        IAdminNotificationService notifier,
+        StoreMailer mailer)
     {
         _context = context;
         _productRepo = productRepo;
         _orderRepo = orderRepo;
         _couponRepo = couponRepo;
-        _settingsRepo = settingsRepo;
         _userManager = userManager;
         _imageService = imageService;
         _whatsApp = whatsApp;
         _notifier = notifier;
+        _mailer = mailer;
     }
 
     // ===== DASHBOARD =====
@@ -289,6 +289,8 @@ public class AdminController : Controller
             TempData["Error"] = "تعذّر تحديث حالة الطلب.";
             return RedirectToAction("OrderDetails", new { id = orderId });
         }
+
+        await _mailer.OrderStatusChangedAsync(orderId);
 
         // "Ready for Pickup" additionally prepares (never sends) a WhatsApp message
         // for the customer via the free wa.me deep-link — see IWhatsAppMessageService.
@@ -581,66 +583,4 @@ public class AdminController : Controller
     }
 
     // ===== SITE SETTINGS =====
-
-    public async Task<IActionResult> Settings()
-    {
-        var settings = await _settingsRepo.GetAsync();
-        return View(new SiteSettingsViewModel
-        {
-            Id = settings.Id,
-            SiteName = settings.SiteName,
-            Slogan = settings.Slogan,
-            CurrentLogoPath = settings.LogoPath,
-            ShippingFee = settings.ShippingFee,
-            WelcomeDiscountEnabled = settings.WelcomeDiscountEnabled,
-            WelcomeDiscountPercent = settings.WelcomeDiscountPercent,
-            FreeDeliveryEnabled = settings.FreeDeliveryEnabled,
-            FreeDeliveryStart = settings.FreeDeliveryStartUtc?.ToCairo(),
-            FreeDeliveryEnd = settings.FreeDeliveryEndUtc?.ToCairo(),
-            ContactEmail = settings.ContactEmail,
-            ContactPhone = settings.ContactPhone,
-            Address = settings.Address
-        });
-    }
-
-    [HttpPost, ValidateAntiForgeryToken]
-    public async Task<IActionResult> Settings(SiteSettingsViewModel model)
-    {
-        if (!ModelState.IsValid) return View(model);
-
-        var settings = await _settingsRepo.GetAsync();
-        settings.SiteName = model.SiteName;
-        settings.Slogan = model.Slogan ?? "";
-        settings.ShippingFee = model.ShippingFee;
-        settings.WelcomeDiscountEnabled = model.WelcomeDiscountEnabled;
-        settings.WelcomeDiscountPercent = model.WelcomeDiscountPercent;
-        settings.FreeDeliveryEnabled = model.FreeDeliveryEnabled;
-        settings.FreeDeliveryStartUtc = model.FreeDeliveryStart?.FromCairo();
-        settings.FreeDeliveryEndUtc = model.FreeDeliveryEnd?.FromCairo();
-        settings.ContactEmail = model.ContactEmail ?? "";
-        settings.ContactPhone = model.ContactPhone ?? "";
-        settings.Address = model.Address;
-
-        if (model.LogoFile != null)
-        {
-            var newLogo = await _imageService.SaveImageAsync(model.LogoFile, "logos");
-            if (newLogo == null)
-            {
-                ModelState.AddModelError(nameof(model.LogoFile), "اللوجو يجب أن يكون صورة JPG أو PNG أو WebP بحد أقصى 5 ميجابايت.");
-                model.CurrentLogoPath = settings.LogoPath;
-                return View(model);
-            }
-            _imageService.DeleteImage(settings.LogoPath);
-            settings.LogoPath = newLogo;
-        }
-        else if (model.RemoveLogo)
-        {
-            _imageService.DeleteImage(settings.LogoPath);
-            settings.LogoPath = null;
-        }
-
-        await _settingsRepo.UpdateAsync(settings);
-        TempData["Success"] = "تم حفظ إعدادات الموقع.";
-        return RedirectToAction("Settings");
-    }
 }

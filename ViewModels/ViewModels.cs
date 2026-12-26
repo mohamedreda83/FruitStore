@@ -362,3 +362,102 @@ public class SiteSettingsViewModel
     [MaxLength(500)][Display(Name="عنوان المحل")]
     public string? Address { get; set; }
 }
+
+public class UnlockSettingsViewModel
+{
+    public bool FirstTime { get; set; }
+    public string? ReturnUrl { get; set; }
+
+    [DataType(DataType.Password)]
+    public string? Password { get; set; }
+
+    /// <summary>First time only: the new settings password, typed twice.</summary>
+    [DataType(DataType.Password)] public string? NewPassword { get; set; }
+    [DataType(DataType.Password)] public string? ConfirmPassword { get; set; }
+}
+
+public class EmailSettingsViewModel
+{
+    [Display(Name="شغّل إرسال الإيميلات")]
+    public bool Enabled { get; set; }
+
+    [Required(ErrorMessage="اكتب سيرفر الإرسال"), MaxLength(200)]
+    [RegularExpression(@"^[A-Za-z0-9.-]+$", ErrorMessage="عنوان السيرفر مش مكتوب صح")]
+    [Display(Name="سيرفر الإرسال (SMTP)")]
+    public string Host { get; set; } = "smtp.gmail.com";
+
+    [AllowedValues(465, 587, 2525, ErrorMessage="المنفذ لازم يكون 587 أو 465 أو 2525")]
+    [Display(Name="المنفذ")]
+    public int Port { get; set; } = 587;
+
+    [Required(ErrorMessage="اكتب الإيميل اللي هيبعت"), EmailAddress(ErrorMessage="الإيميل مش مكتوب صح"), MaxLength(200)]
+    [Display(Name="الإيميل اللي هيبعت")]
+    public string? User { get; set; }
+
+    [MaxLength(200), DataType(DataType.Password)]
+    [Display(Name="باسورد التطبيقات")]
+    public string? Password { get; set; }
+
+    [Required(ErrorMessage="اكتب الاسم اللي هيظهر للعميل"), MaxLength(100)]
+    [Display(Name="الاسم اللي هيظهر للعميل")]
+    public string? SenderName { get; set; }
+
+    [EmailAddress(ErrorMessage="الإيميل مش مكتوب صح"), MaxLength(200)]
+    [Display(Name="إيميل يوصله الطلبات والشكاوى")]
+    public string? NotifyEmail { get; set; }
+
+    public bool HasPassword { get; set; }
+    public DateTime? LastSentAt { get; set; }
+    public DateTime? LastErrorAt { get; set; }
+    public string? LastError { get; set; }
+}
+
+public class AiSettingsViewModel
+{
+    [MaxLength(300), DataType(DataType.Password)]
+    [Display(Name="مفتاح OpenRouter (API key)")]
+    public string? ApiKey { get; set; }
+
+    [Required(ErrorMessage="اكتب اسم الموديل"), MaxLength(100)]
+    [RegularExpression(@"^[A-Za-z0-9._:/-]+$", ErrorMessage="اسم الموديل حروف إنجليزي وأرقام بس")]
+    [Display(Name="الموديل")]
+    public string ModelName { get; set; } = "";
+
+    public bool HasKey { get; set; }
+}
+
+public class ChangeSettingsPasswordViewModel
+{
+    [Required(ErrorMessage="اكتب الباسورد الحالي"), DataType(DataType.Password)][Display(Name="باسورد الإعدادات الحالي")]
+    public string Current { get; set; } = "";
+
+    [Required(ErrorMessage="اكتب الباسورد الجديد"), StringLength(100, MinimumLength=8, ErrorMessage="الباسورد 8 حروف على الأقل"), DataType(DataType.Password)]
+    [Display(Name="الباسورد الجديد")]
+    public string New { get; set; } = "";
+
+    [Compare(nameof(New), ErrorMessage="الباسوردين مش زي بعض"), DataType(DataType.Password)][Display(Name="اكتبه تاني")]
+    public string Confirm { get; set; } = "";
+}
+
+public class SupportFormViewModel
+{
+    public SupportType Type { get; set; }
+
+    [Required(ErrorMessage="اكتب اسمك"), MaxLength(100)][Display(Name="الاسم")]
+    public string Name { get; set; } = "";
+
+    [MaxLength(20), RegularExpression(@"^\+?[0-9\s-]{8,20}$", ErrorMessage="رقم التليفون مش مكتوب صح")][Display(Name="رقم التليفون")]
+    public string? Phone { get; set; }
+
+    [EmailAddress(ErrorMessage="الإيميل مش مكتوب صح"), MaxLength(200)][Display(Name="الإيميل")]
+    public string? Email { get; set; }
+
+    [Range(1, int.MaxValue, ErrorMessage="رقم الطلب مش صح")][Display(Name="رقم الطلب، لو الموضوع يخص طلب")]
+    public int? OrderId { get; set; }
+
+    [Required(ErrorMessage="اكتب رسالتك"), StringLength(2000, MinimumLength=5, ErrorMessage="اكتب تفاصيل أكتر شوية (لحد 2000 حرف)")][Display(Name="رسالتك")]
+    public string Message { get; set; } = "";
+
+    /// <summary>Hidden from people; only spam robots fill it in.</summary>
+    public string? Website { get; set; }
+}

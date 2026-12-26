@@ -10,7 +10,7 @@ class AdminEvent {
 
   String get title => '${data['title'] ?? 'إشعار'}';
   String get message => '${data['message'] ?? ''}';
-  int? get orderId => orderIdFromUrl('${data['url'] ?? ''}');
+  String get url => '${data['url'] ?? ''}';
 }
 
 /// اتصال SignalR مع AdminNotificationHub + إشعارات محلية طول ما التطبيق مفتوح.
@@ -34,8 +34,10 @@ class AdminRealtime {
     if (_localReady) return;
     _localReady = true;
     void open(NotificationResponse r) {
-      final id = int.tryParse(r.payload ?? '');
-      if (id != null) openOrder(id);
+      final id = orderIdFromUrl(r.payload);
+      if (id != null) return openOrder(id);
+      final message = supportIdFromUrl(r.payload);
+      if (message != null) openSupport(message);
     }
 
     await _local.initialize(
@@ -110,7 +112,7 @@ class AdminRealtime {
         NotificationDetails(
           android: AndroidNotificationDetails(_channel.id, _channel.name, importance: Importance.max, priority: Priority.high),
         ),
-        payload: '${e.orderId ?? ''}',
+        payload: e.url,
       );
     } catch (_) {}
   }

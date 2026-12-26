@@ -84,9 +84,21 @@ Base URL: `https://<site>/api/admin` (Swagger: `https://<site>/swagger`).
 | PUT | `/coupons/{id}` | نفس الـ body |
 | DELETE | `/coupons/{id}` | `204` |
 
+### Support
+| GET | `/support?status=New\|Replied\|Closed&page=1` | الشكاوى والأسئلة، الجديد الأول |
+| GET | `/support/{id}` | |
+| POST | `/support/{id}/reply` | `{reply}`، بيبعت إيميل للعميل لو متاح |
+| POST | `/support/{id}/close` | |
+
 ### Settings
+كل اللي تحت `/settings` محتاج باسورد الإعدادات: `POST /settings/unlock {password}` بيرجّع `token`، ابعته في الهيدر `X-Settings-Token`. صالح 15 دقيقة، وكل رد فيه توكن متجدد في نفس الهيدر. من غيره الرد 403 ومعاه `code: settings_locked`.
+
+| GET / PUT | `/settings/email` | `enabled, host, port(587/465/2525), user, password?, senderName, notifyEmail?`. الباسورد مش بيرجع أبداً |
+| POST | `/settings/email/test` | رسالة تجربة |
+| GET / PUT | `/settings/ai` | `modelName, apiKey?`. المفتاح مش بيرجع أبداً |
+| POST | `/settings/ai/test` | |
 | GET | `/settings` | |
-| PUT | `/settings` | **multipart**: `SiteName*, Slogan, ShippingFee, WelcomeDiscountEnabled, WelcomeDiscountPercent(1-100), ContactEmail*, ContactPhone, Address, LogoFile` |
+| PUT | `/settings` | **multipart**: `SiteName*, Slogan, ShippingFee, WelcomeDiscountEnabled, WelcomeDiscountPercent(1-100), ContactEmail, ContactPhone, Address, LogoFile` |
 
 ### إضافات الإصدار 2
 

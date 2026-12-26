@@ -19,6 +19,8 @@ public class AppDbContext : IdentityDbContext<ApplicationUser>
     public DbSet<SiteSettings> SiteSettings  => Set<SiteSettings>();
     public DbSet<AdminNotification> AdminNotifications => Set<AdminNotification>();
     public DbSet<AdminDevice> AdminDevices => Set<AdminDevice>();
+    public DbSet<IntegrationSettings> IntegrationSettings => Set<IntegrationSettings>();
+    public DbSet<SupportMessage> SupportMessages => Set<SupportMessage>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
@@ -93,6 +95,12 @@ public class AppDbContext : IdentityDbContext<ApplicationUser>
              .HasForeignKey(cu => cu.CouponId).OnDelete(DeleteBehavior.Cascade);
             e.HasOne(cu => cu.User).WithMany(u => u.CouponUsages)
              .HasForeignKey(cu => cu.UserId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        builder.Entity<SupportMessage>(e =>
+        {
+            e.HasIndex(m => m.UserId);
+            e.HasIndex(m => new { m.Status, m.CreatedAt });
         });
 
         builder.Entity<AdminNotification>(e =>

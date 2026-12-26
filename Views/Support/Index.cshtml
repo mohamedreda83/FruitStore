@@ -1,0 +1,59 @@
+@model SupportFormViewModel
+@{
+    ViewData["Title"] = "المساعدة والشكاوى";
+    var s = (SiteSettings)ViewBag.Settings;
+    var mine = (List<SupportMessage>)ViewBag.Mine;
+    var tel = new string((s.ContactPhone ?? "").Where(c => char.IsDigit(c) || c == '+').ToArray());
+}
+<div class="container section-tight">
+    <div class="page-head"><h1>إزاي نقدر نساعدك؟</h1></div>
+    <div class="fs-support">
+        <form method="post" asp-action="Index" class="card" data-busy><div class="card-body">
+            <h2>ابعتلنا رسالة</h2>
+            <div class="fs-choice three mb-3">
+                <label><input type="radio" asp-for="Type" value="Question" /><i class="bi bi-chat-dots"></i><b>سؤال</b></label>
+                <label><input type="radio" asp-for="Type" value="Complaint" /><i class="bi bi-exclamation-circle"></i><b>شكوى</b></label>
+                <label><input type="radio" asp-for="Type" value="Suggestion" /><i class="bi bi-lightbulb"></i><b>اقتراح</b></label>
+            </div>
+            <div class="row g-3">
+                <div class="col-md-6"><label asp-for="Name" class="form-label"></label><input asp-for="Name" class="form-control" autocomplete="name" required /><span asp-validation-for="Name"></span></div>
+                <div class="col-md-6"><label asp-for="Phone" class="form-label"></label><input asp-for="Phone" class="form-control" type="tel" dir="ltr" style="text-align:right" autocomplete="tel" /><span asp-validation-for="Phone"></span></div>
+                <div class="col-md-6"><label asp-for="Email" class="form-label"></label><input asp-for="Email" class="form-control" type="email" dir="ltr" style="text-align:right" autocomplete="email" /><span asp-validation-for="Email"></span></div>
+                <div class="col-md-6"><label asp-for="OrderId" class="form-label"></label><input asp-for="OrderId" class="form-control" type="number" min="1" inputmode="numeric" /><span asp-validation-for="OrderId"></span></div>
+                <div class="col-12"><label asp-for="Message" class="form-label"></label><textarea asp-for="Message" class="form-control" rows="5" maxlength="2000" required></textarea><span asp-validation-for="Message"></span></div>
+            </div>
+            <div class="visually-hidden" aria-hidden="true"><label asp-for="Website">سيب الخانة دي فاضية</label><input asp-for="Website" tabindex="-1" autocomplete="off" /></div>
+            <button type="submit" class="btn btn-success btn-lg mt-4">إرسال الرسالة</button>
+        </div></form>
+        <div class="d-grid gap-3 align-content-start">
+            @if (mine.Count > 0)
+            {
+                <div class="card"><div class="card-body">
+                    <h2>رسايلك</h2>
+                    @foreach (var m in mine)
+                    {
+                        <details class="fs-faq"><summary><span>@m.Type.Arabic()، @m.CreatedAt.ToCairo().ToString("d/M/yyyy")</span><span class="fs-status @m.Status.Css()">@m.Status.Label()</span></summary>
+                            <p class="pre">@m.Message</p>@if (m.Reply != null) { <div class="fs-reply"><b>رد المحل</b><p class="pre">@m.Reply</p></div> }</details>
+                    }
+                </div></div>
+            }
+            <div class="card"><div class="card-body">
+                <h2>أسئلة بتتكرر</h2>
+                <details class="fs-faq"><summary>التوصيل بكام؟</summary><p>@(s.IsFreeDeliveryActiveNow ? "التوصيل مجاني دلوقتي لفترة محدودة." : $"التوصيل بـ {s.ShippingFee.Money()} جنيه.") لو هتستلم من المحل مفيش رسوم.</p></details>
+                <details class="fs-faq"><summary>أقدر أطلب بمبلغ معين بدل الوزن؟</summary><p>أيوه. في صفحة المنتج اختار الشراء بالمبلغ، والموقع هيحسبلك الوزن.</p></details>
+                <details class="fs-faq"><summary>إزاي ألغي طلبي؟</summary><p>من «طلباتي» افتح الطلب واضغط إلغاء. ده متاح لحد ما الطلب يخرج للتوصيل أو يبقى جاهز للاستلام.</p></details>
+                <details class="fs-faq"><summary>إزاي أتابع الطلب؟</summary><p>لو عندك حساب، هتلاقي حالة الطلب أول بأول في «طلباتي».</p></details>
+                <details class="fs-faq"><summary>وصلتني حاجة مش كويسة، أعمل إيه؟</summary><p>ابعت شكوى من هنا واكتب رقم الطلب، وهنتواصل معاك.</p></details>
+            </div></div>
+            @if (tel.Length > 5 || !string.IsNullOrWhiteSpace(s.ContactEmail) || !string.IsNullOrWhiteSpace(s.Address))
+            {
+                <div class="card"><div class="card-body d-grid gap-2">
+                    <h2>أو كلمنا على طول</h2>
+                    @if (tel.Length > 5) { <a href="tel:@tel"><i class="bi bi-telephone-fill me-2"></i><bdi dir="ltr">@s.ContactPhone</bdi></a> }
+                    @if (!string.IsNullOrWhiteSpace(s.ContactEmail)) { <a href="mailto:@s.ContactEmail"><i class="bi bi-envelope-fill me-2"></i>@s.ContactEmail</a> }
+                    @if (!string.IsNullOrWhiteSpace(s.Address)) { <span><i class="bi bi-geo-alt-fill me-2"></i>@s.Address</span> }
+                </div></div>
+            }
+        </div>
+    </div>
+</div>

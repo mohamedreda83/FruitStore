@@ -23,7 +23,7 @@ public class UserUpdateRequest
 }
 
 // ─── Notifications ───────────────────────────────────
-public record NotificationDto(int Id, string Type, string Title, string Message, int? OrderId, DateTime CreatedAt, bool IsRead);
+public record NotificationDto(int Id, string Type, string Title, string Message, int? OrderId, DateTime CreatedAt, bool IsRead, int? SupportId = null);
 public record NotificationListDto(int UnreadCount, List<NotificationDto> Items);
 
 // ─── Coupons ─────────────────────────────────────────
@@ -76,8 +76,8 @@ public class SiteSettingsRequest
     [Range(1, 100, ErrorMessage = "النسبة بين 1 و 100")]
     public decimal WelcomeDiscountPercent { get; set; }
 
-    [Required(ErrorMessage = "البريد الإلكتروني للتواصل مطلوب"), EmailAddress, MaxLength(200)]
-    public string ContactEmail { get; set; } = string.Empty;
+    [EmailAddress(ErrorMessage = "صيغة البريد غير صحيحة"), MaxLength(200)]
+    public string? ContactEmail { get; set; }
 
     [MaxLength(20)]
     public string? ContactPhone { get; set; }
@@ -102,4 +102,4 @@ public record DashboardDto(
     int TotalProducts, int ActiveProducts, int TotalOrders, int PendingOrders, int TotalUsers,
     decimal TotalRevenue, Dictionary<string, int> OrdersByStatus,
     List<OrderListItemDto> RecentOrders, List<ProductDto> LowStockProducts,
-    int TodayOrders, decimal TodayRevenue, int UnreadNotifications);
+    int TodayOrders, decimal TodayRevenue, int UnreadNotifications, int NewSupportMessages);

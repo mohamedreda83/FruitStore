@@ -1,6 +1,7 @@
 @model FruitStore.ViewModels.SiteSettingsViewModel
 @{ ViewData["Title"]="الإعدادات"; Layout="_AdminLayout"; }
-<form method="post" enctype="multipart/form-data" class="d-grid gap-3" style="max-width:900px" data-busy>
+<partial name="_Tabs" />
+<form method="post" asp-controller="Settings" asp-action="Index" enctype="multipart/form-data" class="d-grid gap-3" style="max-width:900px" data-busy>
     <input asp-for="Id" type="hidden" /><input type="hidden" asp-for="CurrentLogoPath" />
     <div asp-validation-summary="All" class="alert alert-danger mb-0"></div>
     <div class="card"><div class="card-body"><h2>المتجر</h2><div class="row g-3">

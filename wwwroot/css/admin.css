@@ -27,7 +27,7 @@ body.ad{background:var(--soft);padding-bottom:0!important;--header-h:72px}
 .table thead th{background:var(--soft-2);color:var(--ink-2);font-size:.88rem;font-weight:700;white-space:nowrap}
 .ad-thumb{width:48px;height:48px;border-radius:12px;object-fit:cover;background:var(--soft-2);flex:none}
 .ad-images{display:flex;flex-wrap:wrap;gap:1rem}.ad-images>div{width:116px;display:grid;gap:.25rem;font-size:.88rem}.ad-images img{width:116px;height:116px;object-fit:cover;border-radius:14px}.ad-images label{display:flex;gap:.45rem;align-items:center;cursor:pointer}
-.form-switch .form-check-input{width:2.5em}
+.form-switch{padding-inline-start:3.1em}.form-switch .form-check-input{width:2.5em;margin-inline-start:-3.1em}
 .notif-item{border-radius:0;align-items:flex-start!important}.notif-item.bg-light{background:var(--brand-soft)!important}
 .toast{border-radius:var(--r-sm)}
 /* The overview has less room: the full list keeps the delivery and date columns. */
@@ -42,3 +42,11 @@ body.ad{background:var(--soft);padding-bottom:0!important;--header-h:72px}
   .ad-main .table tr>td[colspan]{flex:1;padding:2rem 0 !important}
   .ad-main .table tr>td:last-child:not([colspan]){margin-inline-start:auto}
 }
+.ad-tabs{display:flex;flex-wrap:wrap;gap:.75rem 1rem;align-items:center;justify-content:space-between;margin-bottom:1.25rem;max-width:900px}
+.ad-tabs nav{display:flex;flex-wrap:wrap;gap:.4rem}
+.ad-tabs nav a{padding:.5rem 1.05rem;border-radius:99px;background:var(--paper);border:1px solid var(--line-soft);color:var(--ink-2);font-weight:600;text-decoration:none}
+.ad-tabs nav a:hover{background:var(--soft-2)}.ad-tabs nav a.active{background:var(--ink);border-color:var(--ink);color:#fff}
+.ad-hint{background:var(--soft-2);border-radius:var(--r-sm);padding:.85rem 1.1rem;line-height:1.8}
+.ad-lock{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;background:var(--soft-2);color:var(--brand);font-size:1.5rem;margin-bottom:1rem}
+.ad-message{white-space:pre-line;overflow-wrap:anywhere;line-height:1.9}
+.ad-count{margin-inline-start:auto;min-width:1.6rem;padding:0 .4rem;border-radius:99px;background:var(--brand);color:#fff;font-size:.85rem;font-weight:700;text-align:center}

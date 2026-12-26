@@ -1,0 +1,28 @@
+@model SupportMessage
+@using FruitStore.Services
+@{ ViewData["Title"] = $"{Model.Type.Arabic()} رقم {Model.Id}"; Layout = "_AdminLayout"; var wa = SupportService.WhatsAppUrl(Model); }
+<div class="d-grid gap-3" style="max-width:820px">
+    <div class="card"><div class="card-body">
+        <div class="d-flex justify-content-between align-items-start gap-3 mb-2"><h2 class="mb-0">@Model.Name</h2><span class="fs-status @Model.Status.Css()">@Model.Status.Label()</span></div>
+        <div class="d-flex flex-wrap gap-2 gap-md-3 text-muted mb-3">
+            <span class="num">@Model.CreatedAt.ToCairo().ToString("d/M/yyyy HH:mm")</span>
+            @if (Model.Phone != null) { <a href="tel:@Model.Phone"><bdi dir="ltr">@Model.Phone</bdi></a> }
+            @if (Model.Email != null) { <a href="mailto:@Model.Email">@Model.Email</a> }
+            @if (Model.OrderId is { } o) { <a asp-controller="Admin" asp-action="OrderDetails" asp-route-id="@o">الطلب رقم @o</a> }
+        </div>
+        <p class="ad-message mb-0">@Model.Message</p>
+    </div></div>
+    <form method="post" asp-action="Reply" asp-route-id="@Model.Id" class="card" data-busy><div class="card-body">
+        <h2>@(Model.Reply == null ? "الرد" : "ردك")</h2>
+        @if (Model.RepliedAt is { } at) { <p class="text-muted">اتبعت @at.ToCairo().ToString("d/M/yyyy HH:mm"). لو عدّلته هيتبعت تاني.</p> }
+        <label for="reply" class="visually-hidden">الرد</label>
+        <textarea id="reply" name="reply" class="form-control" rows="5" maxlength="2000" required>@Model.Reply</textarea>
+        <p class="form-text">@(Model.Email != null ? "الرد هيوصل لإيميل العميل لو إعدادات الإيميل شغّالة" : "العميل ما سابش إيميل، فاحفظ الرد وابعته واتساب")@(Model.UserId != null ? "، وهيظهرله في صفحة المساعدة." : ".")</p>
+        <div class="d-flex flex-wrap gap-2 mt-3">
+            <button type="submit" class="btn btn-success">حفظ وإرسال الرد</button>
+            @if (wa != null) { <a class="btn btn-outline-secondary" href="@wa" target="_blank" rel="noopener"><i class="bi bi-whatsapp"></i>واتساب</a> }
+        </div>
+    </div></form>
+    @if (Model.Status != SupportStatus.Closed)
+    { <form method="post" asp-action="Close" asp-route-id="@Model.Id"><button type="submit" class="btn btn-outline-secondary">اقفل الرسالة من غير رد</button></form> }
+</div>

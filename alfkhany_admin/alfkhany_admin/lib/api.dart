@@ -15,6 +15,9 @@ class Api {
   String? expiresAt;
   String savedLogin = '';
 
+  /// بيثبت إن باسورد الإعدادات اتكتب. في الذاكرة بس، وبينتهي بعد ربع ساعة من غير استخدام.
+  String? settingsToken;
+
   /// رابط السيرفر. الافتراضي هو السيرفر الحقيقي، وللتجربة المحلية شغّل:
   /// flutter run --dart-define=API_BASE=https://localhost:7250
   static const String baseUrl = String.fromEnvironment('API_BASE', defaultValue: 'https://alfkhany.runasp.net');
@@ -57,7 +60,13 @@ class Api {
     dio.interceptors.add(InterceptorsWrapper(
       onRequest: (o, h) {
         if (token != null && o.path != '/auth/login') o.headers['Authorization'] = 'Bearer $token';
+        if (settingsToken != null && o.path.startsWith('/settings')) o.headers['X-Settings-Token'] = settingsToken;
         h.next(o);
+      },
+      onResponse: (r, h) {
+        final fresh = r.headers.value('x-settings-token');
+        if (fresh != null && settingsToken != null) settingsToken = fresh;
+        h.next(r);
       },
       onError: (e, h) async {
         final sent = e.requestOptions.headers['Authorization'];
@@ -118,6 +127,7 @@ class Api {
   Future<void> _clearSession() async {
     token = null;
     expiresAt = null;
+    settingsToken = null;
     try {
       await _s.delete(key: 'token');
     } catch (_) {}
@@ -126,13 +136,22 @@ class Api {
 
   Future<void> logout() => _clearSession();
 
+  Future<void> unlockSettings(String password) async =>
+      settingsToken = (await dio.post('/settings/unlock', data: {'password': password})).data['token'] as String;
+
   Future<dynamic> get(String p, [Map<String, dynamic>? q]) async => (await dio.get(p, queryParameters: q)).data;
   Future<dynamic> post(String p, [dynamic d]) async => (await dio.post(p, data: d)).data;
   Future<dynamic> put(String p, [dynamic d]) async => (await dio.put(p, data: d)).data;
   Future<dynamic> delete(String p) async => (await dio.delete(p)).data;
 }
 
+bool isSettingsLocked(Object e) {
+  final d = e is DioException ? e.response?.data : null;
+  return d is Map && d['code'] == 'settings_locked';
+}
+
 String errMsg(Object e) {
+  if (isSettingsLocked(e)) return 'الإعدادات اتقفلت. ارجع وافتحها بالباسورد تاني.';
   if (e is DioException) {
     final r = e.response;
     if (r == null) return 'تعذر الاتصال بالسيرفر، تأكد من الإنترنت';

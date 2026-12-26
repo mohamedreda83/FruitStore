@@ -61,6 +61,7 @@ public class AdminDashboardController : AdminApiControllerBase
             ordersByStatus,
             recentRows.Select(r => r.ToDto()).ToList(),
             lowStock.Select(p => p.ToDto(Request)).ToList(),
-            todayTotals.Count, todayTotals.Sum(), unread);
+            todayTotals.Count, todayTotals.Sum(), unread,
+            await _context.SupportMessages.CountAsync(m => m.Status == SupportStatus.New));
     }
 }

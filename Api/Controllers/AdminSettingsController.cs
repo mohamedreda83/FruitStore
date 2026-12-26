@@ -1,11 +1,12 @@
 using FruitStore.Api.Dtos;
+using FruitStore.Infrastructure;
 using FruitStore.Interfaces;
 using FruitStore.Services;
 using Microsoft.AspNetCore.Mvc;
 
 namespace FruitStore.Api.Controllers;
 
-[Route("api/admin/settings")]
+[Route("api/admin/settings"), SettingsUnlocked]
 public class AdminSettingsController : AdminApiControllerBase
 {
     private readonly ISiteSettingsRepository _settingsRepo;
@@ -45,7 +46,7 @@ public class AdminSettingsController : AdminApiControllerBase
         settings.ShippingFee = request.ShippingFee;
         settings.WelcomeDiscountEnabled = request.WelcomeDiscountEnabled;
         settings.WelcomeDiscountPercent = request.WelcomeDiscountPercent;
-        settings.ContactEmail = request.ContactEmail.Trim();
+        settings.ContactEmail = request.ContactEmail?.Trim() ?? string.Empty;
         settings.ContactPhone = request.ContactPhone ?? string.Empty;
         settings.Address = request.Address;
 

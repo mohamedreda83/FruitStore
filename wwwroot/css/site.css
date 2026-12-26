@@ -382,3 +382,13 @@ img.ph{object-fit:contain!important;padding:24%;opacity:.55;filter:saturate(.6)}
 @media print{.fs-topline,.fs-header,.fs-footer,.fs-bottom-nav,.fs-ai-fab,.fs-ai-panel{display:none!important}}
 @media(min-width:992px){.fs-footer .bottom{padding-inline-end:70px}} /* room for the assistant button */
 @media(max-width:575.98px){.fs-account-nav a{flex:1 1 auto;justify-content:center;padding:.6rem .4rem}.fs-account-nav a .bi{display:none}}
+/* المساعدة والشكاوى */
+.fs-support{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:1.25rem;align-items:start}
+@media(max-width:991.98px){.fs-support{grid-template-columns:minmax(0,1fr)}}
+.fs-choice.three{grid-template-columns:repeat(3,1fr)}
+@media(max-width:575.98px){.fs-choice.three{gap:.5rem}.fs-choice.three label{align-items:center;text-align:center;padding:.8rem .4rem}}
+.fs-faq{border-top:1px solid var(--line-soft)}.fs-faq:first-of-type{border-top:0}
+.fs-faq summary{display:flex;align-items:center;justify-content:space-between;gap:.75rem;min-height:48px;padding:.6rem 0;font-weight:600;cursor:pointer;list-style:none}
+.fs-faq summary::-webkit-details-marker{display:none}.fs-faq summary:not(:has(.fs-status))::after{content:"+";font-size:1.4rem;line-height:1;color:var(--ink-3)}.fs-faq[open] summary:not(:has(.fs-status))::after{content:"−"}
+.fs-faq p{color:var(--ink-2);margin:0 0 .9rem}.fs-faq .pre{white-space:pre-line;overflow-wrap:anywhere}
+.fs-reply{background:var(--soft-2);border-radius:var(--r-sm);padding:.8rem 1rem;margin-bottom:.9rem}.fs-reply p{margin:0}

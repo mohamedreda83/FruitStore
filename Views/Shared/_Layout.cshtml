@@ -57,6 +57,7 @@
             <a class="@(ctrl=="Home"?"active":"")" asp-controller="Home" asp-action="Index">الرئيسية</a>
             <a class="@(ctrl=="Products"?"active":"")" asp-controller="Products" asp-action="Index">المنتجات</a>
             @if (signedIn) { <a class="@(act=="Orders"&&ctrl=="Account"?"active":"")" asp-controller="Account" asp-action="Orders">طلباتي</a> }
+            <a class="@(ctrl=="Support"?"active":"")" asp-controller="Support" asp-action="Index">تواصل معنا</a>
         </nav>
         <form class="fs-search d-none d-lg-block" role="search" method="get" asp-controller="Products" asp-action="Index">
             <input type="search" name="search" placeholder="ابحث عن فاكهة" aria-label="بحث في المنتجات" maxlength="80" />
@@ -101,6 +102,7 @@
         <a class="fs-drawer-link @(ctrl=="Home"?"active":"")" asp-controller="Home" asp-action="Index"><i class="bi bi-house"></i>الرئيسية</a>
         <a class="fs-drawer-link @(ctrl=="Products"?"active":"")" asp-controller="Products" asp-action="Index"><i class="bi bi-shop"></i>المنتجات</a>
         <a class="fs-drawer-link @(ctrl=="Cart"?"active":"")" asp-controller="Cart" asp-action="Index"><i class="bi bi-basket2"></i>سلة التسوق</a>
+        <a class="fs-drawer-link @(ctrl=="Support"?"active":"")" asp-controller="Support" asp-action="Index"><i class="bi bi-chat-dots"></i>المساعدة والشكاوى</a>
         <div class="fs-drawer-label">الحساب</div>
         @if (signedIn)
         {
@@ -163,10 +165,10 @@
             <div>
                 <h2>تواصل معنا</h2>
                 <ul>
+                    <li><a asp-controller="Support" asp-action="Index"><i class="bi bi-chat-dots-fill"></i>المساعدة والشكاوى</a></li>
                     @if (phoneHref.Length > 5) { <li><a href="tel:@phoneHref"><i class="bi bi-telephone-fill"></i><bdi dir="ltr">@settings.ContactPhone</bdi></a></li> }
                     @if (!string.IsNullOrWhiteSpace(settings.ContactEmail)) { <li><a href="mailto:@settings.ContactEmail"><i class="bi bi-envelope-fill"></i>@settings.ContactEmail</a></li> }
                     @if (!string.IsNullOrWhiteSpace(settings.Address)) { <li><span><i class="bi bi-geo-alt-fill"></i>@settings.Address</span></li> }
-                    @if (phoneHref.Length <= 5 && string.IsNullOrWhiteSpace(settings.ContactEmail) && string.IsNullOrWhiteSpace(settings.Address)) { <li><span>أهلاً بيك في المحل في أي وقت.</span></li> }
                 </ul>
             </div>
         </div>

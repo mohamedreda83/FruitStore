@@ -43,7 +43,9 @@ class PushService {
   static void _open(RemoteMessage m) {
     if (!Api.i.loggedIn) return;
     final id = orderIdFromUrl('${m.data['url'] ?? ''}');
-    if (id != null) openOrder(id);
+    if (id != null) return openOrder(id);
+    final message = supportIdFromUrl('${m.data['url'] ?? ''}');
+    if (message != null) openSupport(message);
   }
 
   static Future<void> unregister() async {

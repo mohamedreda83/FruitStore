@@ -2,6 +2,7 @@ using FruitStore.Api.Dtos;
 using FruitStore.Data;
 using FruitStore.Interfaces;
 using FruitStore.Models;
+using FruitStore.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
@@ -13,9 +14,11 @@ public class AdminOrdersController : AdminApiControllerBase
     private readonly AppDbContext _context;
     private readonly IOrderRepository _orderRepo;
     private readonly IWhatsAppMessageService _whatsApp;
+    private readonly StoreMailer _mailer;
 
-    public AdminOrdersController(AppDbContext context, IOrderRepository orderRepo, IWhatsAppMessageService whatsApp)
+    public AdminOrdersController(AppDbContext context, IOrderRepository orderRepo, IWhatsAppMessageService whatsApp, StoreMailer mailer)
     {
+        _mailer = mailer;
         _whatsApp = whatsApp;
         _context = context;
         _orderRepo = orderRepo;
@@ -76,8 +79,12 @@ public class AdminOrdersController : AdminApiControllerBase
         var order = await _orderRepo.GetByIdAsync(id);
         if (order == null) return NotFound();
 
-        if (order.Status != status && !await _orderRepo.TryUpdateStatusAsync(id, status))
-            return Problem(statusCode: StatusCodes.Status409Conflict, title: "لا يمكن تغيير حالة طلب ملغي.");
+        if (order.Status != status)
+        {
+            if (!await _orderRepo.TryUpdateStatusAsync(id, status))
+                return Problem(statusCode: StatusCodes.Status409Conflict, title: "لا يمكن تغيير حالة طلب ملغي.");
+            await _mailer.OrderStatusChangedAsync(id);
+        }
         return ToDetail((await _orderRepo.GetByIdAsync(id))!);
     }
 

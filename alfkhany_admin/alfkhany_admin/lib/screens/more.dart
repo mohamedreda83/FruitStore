@@ -7,7 +7,8 @@ import 'login.dart';
 import 'users.dart';
 import 'coupons.dart';
 import 'notifications.dart';
-import 'settings.dart';
+import 'settings_lock.dart';
+import 'support.dart';
 import 'password.dart';
 
 class MorePage extends StatelessWidget {
@@ -41,9 +42,10 @@ class MorePage extends StatelessWidget {
         ]),
       ),
       item(Icons.notifications_outlined, 'الإشعارات', () => const NotificationsPage()),
+      item(Icons.chat_bubble_outline, 'الشكاوى والأسئلة', () => const SupportPage()),
       item(Icons.people_outline, 'العملاء والمديرين', () => const UsersPage()),
       item(Icons.confirmation_number_outlined, 'كوبونات التوصيل المجاني', () => const CouponsPage()),
-      item(Icons.settings_outlined, 'إعدادات المتجر', () => const SettingsPage()),
+      item(Icons.settings_outlined, 'الإعدادات', () => const SettingsHomePage()),
       item(Icons.lock_outline, 'تغيير كلمة المرور', () => const PasswordPage()),
       row(Icons.open_in_new, 'فتح الموقع', () => openLink(context, Uri.parse(Api.baseUrl))),
       row(Icons.logout, 'تسجيل الخروج', () async {

@@ -1,0 +1,11 @@
+@{
+    var act = ViewContext.RouteData.Values["action"]?.ToString();
+    var tabs = new[] { ("Index", "المتجر"), ("Email", "الإيميل"), ("Ai", "المساعد الذكي"), ("Password", "باسورد الإعدادات") };
+}
+<div class="ad-tabs">
+    <nav aria-label="أقسام الإعدادات">
+        @foreach (var (a, text) in tabs)
+        { <a class="@(a == act ? "active" : "")" asp-controller="Settings" asp-action="@a" aria-current="@(a == act ? "page" : null)">@text</a> }
+    </nav>
+    <form method="post" asp-controller="Settings" asp-action="Lock"><button type="submit" class="btn btn-outline-secondary btn-sm"><i class="bi bi-lock"></i>اقفل الإعدادات</button></form>
+</div>

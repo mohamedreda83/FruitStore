@@ -101,24 +101,17 @@ public class AIAssistantController : Controller
         bool aiPowered = false;
         string? debugReason = null;
 
-        if (_ai.IsConfigured)
+        var context = BuildGroundingContext(all, categories, matched);
+        var (aiReply, failReason) = await _ai.GetReplyWithDiagnosticsAsync(message, context, history, ct);
+        if (!string.IsNullOrWhiteSpace(aiReply))
         {
-            var context = BuildGroundingContext(all, categories, matched);
-            var (aiReply, failReason) = await _ai.GetReplyWithDiagnosticsAsync(message, context, history, ct);
-            if (!string.IsNullOrWhiteSpace(aiReply))
-            {
-                reply = aiReply;
-                aiPowered = true;
-            }
-            else
-            {
-                debugReason = failReason;
-                _logger.LogWarning("AI assistant fell back to database-only reply. Reason: {Reason}", failReason);
-            }
+            reply = aiReply;
+            aiPowered = true;
         }
         else
         {
-            debugReason = "لا يوجد مفتاح OpenRouter API مضبوط في AiChat:OpenRouter:ApiKey.";
+            debugReason = failReason;
+            _logger.LogWarning("AI assistant fell back to database-only reply. Reason: {Reason}", failReason);
         }
 
         // ── Step 4: persist this turn (both sides) so the NEXT message in this

@@ -1,0 +1,30 @@
+@model List<SupportMessage>
+@{ ViewData["Title"] = "الشكاوى والأسئلة"; Layout = "_AdminLayout"; var status = (SupportStatus?)ViewBag.Status; int pages = ViewBag.TotalPages, current = ViewBag.CurrentPage; }
+<div class="fs-chips mb-3">
+    <a class="fs-chip @(status == null ? "active" : "")" asp-action="Index">الكل</a>
+    @foreach (var x in Enum.GetValues<SupportStatus>()) { <a class="fs-chip @(status == x ? "active" : "")" asp-action="Index" asp-route-status="@x">@x.Label()</a> }
+</div>
+<div class="card overflow-hidden"><div class="table-responsive"><table class="table table-hover align-middle mb-0">
+    <thead><tr><th>العميل</th><th>الرسالة</th><th>التاريخ</th><th>الحالة</th><th></th></tr></thead>
+    <tbody>
+        @foreach (var m in Model)
+        {
+            <tr>
+                <td><b>@m.Name</b><div class="text-muted">@m.Type.Arabic()</div></td>
+                <td><div class="text-truncate" style="max-width:min(420px,70vw)">@m.Message</div></td>
+                <td class="text-muted num text-nowrap">@m.CreatedAt.ToCairo().ToString("dd/MM HH:mm")</td>
+                <td><span class="fs-status @m.Status.Css()">@m.Status.Label()</span></td>
+                <td class="text-end"><a asp-action="Details" asp-route-id="@m.Id" class="btn btn-sm btn-outline-secondary">فتح</a></td>
+            </tr>
+        }
+        @if (Model.Count == 0) { <tr><td colspan="5" class="text-center text-muted py-5">مفيش رسايل هنا.</td></tr> }
+    </tbody>
+</table></div></div>
+@if (pages > 1)
+{
+    <nav class="d-flex justify-content-center align-items-center gap-3 mt-3" aria-label="الصفحات">
+        @if (current > 1) { <a class="btn btn-outline-secondary btn-sm" asp-action="Index" asp-route-status="@status" asp-route-page="@(current - 1)">السابق</a> }
+        <span class="num">@current من @pages</span>
+        @if (current < pages) { <a class="btn btn-outline-secondary btn-sm" asp-action="Index" asp-route-status="@status" asp-route-page="@(current + 1)">التالي</a> }
+    </nav>
+}

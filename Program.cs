@@ -157,6 +157,11 @@ builder.Services.AddScoped<IWhatsAppMessageService, WhatsAppMessageService>();
 builder.Services.AddScoped<IOrderService, OrderService>();
 builder.Services.AddScoped<ImageService>();
 builder.Services.AddScoped<IAdminNotificationService, AdminNotificationService>();
+builder.Services.AddScoped<IntegrationSettingsService>();
+builder.Services.AddScoped<StoreMailer>();
+builder.Services.AddScoped<SupportService>();
+builder.Services.AddSingleton<EmailQueue>();
+builder.Services.AddHostedService<EmailWorker>();
 
 // Real-time admin notifications (new orders, new users, user-side errors) —
 // see Hubs/AdminNotificationHub.cs and wwwroot/js/admin-notifications.js.
@@ -213,6 +218,17 @@ builder.Services.AddRateLimiter(options =>
             {
                 PermitLimit = 20,
                 Window = TimeSpan.FromMinutes(5),
+                QueueLimit = 0
+            }));
+
+    // Complaints and questions
+    options.AddPolicy("support", httpContext =>
+        RateLimitPartition.GetFixedWindowLimiter(
+            partitionKey: httpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+            factory: _ => new FixedWindowRateLimiterOptions
+            {
+                PermitLimit = 5,
+                Window = TimeSpan.FromMinutes(10),
                 QueueLimit = 0
             }));
 

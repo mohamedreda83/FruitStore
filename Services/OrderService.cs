@@ -16,12 +16,13 @@ public class OrderService : IOrderService
     private readonly UserManager<ApplicationUser> _userManager;
     private readonly IAdminNotificationService     _notifier;
     private readonly ILogger<OrderService>        _logger;
+    private readonly StoreMailer                  _mailer;
 
     public OrderService(
         AppDbContext context, ICartService cartService,
         ICouponRepository couponRepo, ISiteSettingsRepository settingsRepo,
         UserManager<ApplicationUser> userManager, IAdminNotificationService notifier,
-        ILogger<OrderService> logger)
+        ILogger<OrderService> logger, StoreMailer mailer)
     {
         _context      = context;
         _cartService  = cartService;
@@ -30,6 +31,7 @@ public class OrderService : IOrderService
         _userManager  = userManager;
         _notifier     = notifier;
         _logger       = logger;
+        _mailer       = mailer;
     }
 
     public async Task<(bool Success, string Message, Order? Order)> PlaceOrderAsync(
@@ -271,6 +273,7 @@ public class OrderService : IOrderService
                     "طلب جديد",
                     $"طلب جديد #{order.Id} من {customerLabel} بقيمة {order.Total:#,##0.##} ج.م",
                     $"/Admin/OrderDetails/{order.Id}");
+                await _mailer.OrderPlacedAsync(order.Id);
 
                 return (true, "تم تقديم طلبك بنجاح!", (Order?)order);
             }

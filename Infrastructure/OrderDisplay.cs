@@ -16,6 +16,27 @@ public static class OrderDisplay
         _                          => "غير معروف"
     };
 
+    public static string Arabic(this SupportType t) => t switch
+    {
+        SupportType.Complaint  => "شكوى",
+        SupportType.Suggestion => "اقتراح",
+        _                      => "سؤال"
+    };
+
+    public static string Label(this SupportStatus s) => s switch
+    {
+        SupportStatus.New     => "جديدة",
+        SupportStatus.Replied => "اترد عليها",
+        _                     => "مقفولة"
+    };
+
+    public static string Css(this SupportStatus s) => s switch
+    {
+        SupportStatus.New     => "is-pending",
+        SupportStatus.Replied => "is-done",
+        _                     => "is-ready"
+    };
+
     /// <summary>CSS modifier used with the "fs-status" class.</summary>
     public static string Css(this OrderStatus s) => s switch
     {

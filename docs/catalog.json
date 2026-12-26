@@ -1,0 +1,10 @@
+[
+  { "name": "برتقال بلدي", "category": "موالح", "description": "برتقال بلدي للأكل والعصير.", "price": 20, "stock": 50, "unit": "كجم", "image": "/img/products/orange.webp" },
+  { "name": "يوسفي", "category": "موالح", "description": "يوسفي سهل التقشير، من فاكهة الشتا.", "price": 22, "stock": 50, "unit": "كجم", "image": "/img/products/mandarin.webp" },
+  { "name": "فراولة", "category": "فاكهة الموسم", "description": "فراولة للأكل والعصير والحلويات.", "price": 35, "stock": 30, "unit": "كجم", "image": "/img/products/strawberry.webp" },
+  { "name": "موز بلدي", "category": "فاكهة كل يوم", "description": "موز بلدي للأكل واللبن بالموز.", "price": 33, "stock": 50, "unit": "كجم", "image": "/img/products/banana.webp" },
+  { "name": "تفاح أحمر مستورد", "category": "فاكهة كل يوم", "description": "تفاح أحمر مستورد.", "price": 80, "stock": 30, "unit": "كجم", "image": "/img/products/apple.webp" },
+  { "name": "جوافة", "category": "فاكهة الموسم", "description": "جوافة للأكل والعصير.", "price": 22, "stock": 40, "unit": "كجم", "image": "/img/products/guava.webp" },
+  { "name": "رمان", "category": "فاكهة الموسم", "description": "رمان للأكل والعصير.", "price": 38, "stock": 30, "unit": "كجم", "image": "/img/products/pomegranate.webp" },
+  { "name": "عنب أحمر", "category": "فاكهة كل يوم", "description": "عنب أحمر بالعنقود.", "price": 35, "stock": 25, "unit": "كجم", "image": "/img/products/grapes.webp" }
+]

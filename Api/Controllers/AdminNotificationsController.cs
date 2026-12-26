@@ -12,6 +12,9 @@ public partial class AdminNotificationsController(IAdminNotificationService noti
     [GeneratedRegex(@"/OrderDetails/(\d+)", RegexOptions.IgnoreCase)]
     private static partial Regex OrderUrl();
 
+    [GeneratedRegex(@"/Support/Details/(\d+)", RegexOptions.IgnoreCase)]
+    private static partial Regex SupportUrl();
+
     [HttpGet]
     public async Task<ActionResult<NotificationListDto>> List([FromQuery] int count = 50)
     {
@@ -19,8 +22,10 @@ public partial class AdminNotificationsController(IAdminNotificationService noti
         return new NotificationListDto(await notifier.GetUnreadCountAsync(), items.Select(n =>
         {
             var order = OrderUrl().Match(n.Url ?? string.Empty);
+            var support = SupportUrl().Match(n.Url ?? string.Empty);
             return new NotificationDto(n.Id, n.Type.ToString(), n.Title, n.Message,
-                order.Success ? int.Parse(order.Groups[1].Value) : null, n.CreatedAt.AsUtc(), n.IsRead);
+                order.Success ? int.Parse(order.Groups[1].Value) : null, n.CreatedAt.AsUtc(), n.IsRead,
+                support.Success ? int.Parse(support.Groups[1].Value) : null);
         }).ToList());
     }
 

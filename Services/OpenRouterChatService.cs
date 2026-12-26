@@ -12,13 +12,8 @@ namespace FruitStore.Services;
 /// <paramref name="groundingContext"/> — the model is instructed not to invent
 /// prices, stock, or products that weren't given to it.
 ///
-/// Get a free key: https://openrouter.ai/keys
-/// Configure it in appsettings.json:
-///   "AiChat": { "OpenRouter": { "ApiKey": "sk-or-v1-...", "Model": "google/gemini-2.5-flash" } }
-/// (or user-secrets / env vars "AiChat__OpenRouter__ApiKey" / "AiChat__OpenRouter__Model"
-/// in production — never commit a real key to source control).
-/// If the key is empty, IsConfigured is false and the controller automatically
-/// falls back to the deterministic, database-only reply.
+/// The key and model come from the admin panel (Settings > المساعد الذكي), stored encrypted; until one is
+/// saved there, from AiChat:OpenRouter in the server settings. Without a key the assistant answers from the database only.
 /// </summary>
 public class OpenRouterChatService : IAiChatService
 {
@@ -26,41 +21,23 @@ public class OpenRouterChatService : IAiChatService
 
     private readonly HttpClient _http;
     private readonly ILogger<OpenRouterChatService> _logger;
-    private readonly string _apiKey;
-    private readonly string _model;
+    private readonly IntegrationSettingsService _settings;
 
-    public OpenRouterChatService(HttpClient http, IConfiguration config, ILogger<OpenRouterChatService> logger)
+    public OpenRouterChatService(HttpClient http, IntegrationSettingsService settings, ILogger<OpenRouterChatService> logger)
     {
         _http = http;
+        _settings = settings;
         _logger = logger;
-        _apiKey = (config["AiChat:OpenRouter:ApiKey"] ?? string.Empty).Trim();
-        _model = string.IsNullOrWhiteSpace(config["AiChat:OpenRouter:Model"])
-            ? "google/gemini-2.5-flash"
-            : config["AiChat:OpenRouter:Model"]!.Trim();
 
-        // OpenRouter reads these purely for its own leaderboard/analytics — sending
-        // them is optional but avoids a console warning on their side and costs nothing.
-        if (!_http.DefaultRequestHeaders.Contains("HTTP-Referer"))
-            _http.DefaultRequestHeaders.TryAddWithoutValidation("HTTP-Referer", "https://fruitstore.local");
-        if (!_http.DefaultRequestHeaders.Contains("X-Title"))
-            _http.DefaultRequestHeaders.TryAddWithoutValidation("X-Title", "FruitStore AI Assistant");
-
-        if (IsConfigured && !_apiKey.StartsWith("sk-or-"))
-        {
-            // Every OpenRouter key issued today starts with "sk-or-v1-…" — flag anything
-            // that clearly isn't that shape rather than silently failing at call time.
-            _logger.LogWarning(
-                "AiChat:OpenRouter:ApiKey doesn't look like an OpenRouter key (should start with 'sk-or-'). " +
-                "Copy it again from https://openrouter.ai/keys.");
-        }
+        // OpenRouter reads this purely for its own usage pages.
+        _http.DefaultRequestHeaders.TryAddWithoutValidation("X-Title", "FruitStore AI Assistant");
     }
-
-    public bool IsConfigured => !string.IsNullOrWhiteSpace(_apiKey);
 
     public async Task<(string? Reply, string? FailReason)> GetReplyWithDiagnosticsAsync(
         string userMessage, string groundingContext, IReadOnlyList<ChatTurn> history, CancellationToken ct = default)
     {
-        if (!IsConfigured) return (null, "لا يوجد مفتاح OpenRouter API مضبوط.");
+        var (apiKey, model) = await _settings.GetAiAsync();
+        if (apiKey.Length == 0) return (null, "لا يوجد مفتاح OpenRouter API مضبوط.");
 
         try
         {
@@ -95,7 +72,7 @@ public class OpenRouterChatService : IAiChatService
 
             var requestBody = new
             {
-                model = _model,
+                model,
                 messages,
                 temperature = 0.55,
                 max_tokens = 220
@@ -108,7 +85,7 @@ public class OpenRouterChatService : IAiChatService
             using var content = new StringContent(json, Encoding.UTF8, "application/json");
 
             using var request = new HttpRequestMessage(HttpMethod.Post, ApiUrl) { Content = content };
-            request.Headers.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", _apiKey);
+            request.Headers.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", apiKey);
 
             HttpResponseMessage response;
             try
@@ -132,16 +109,16 @@ public class OpenRouterChatService : IAiChatService
                     // is what usually explains "it keeps giving the old fallback answers".
                     _logger.LogWarning(
                         "OpenRouter API returned {Status} for model {Model}: {Body}",
-                        response.StatusCode, _model, Truncate(responseBody, 500));
+                        response.StatusCode, model, Truncate(responseBody, 500));
 
                     var reason = response.StatusCode switch
                     {
                         System.Net.HttpStatusCode.Unauthorized
                             => "مفتاح الـ API مرفوض (401) — انسخه تاني بالظبط من openrouter.ai/keys (من غير مسافات زيادة).",
                         System.Net.HttpStatusCode.PaymentRequired
-                            => $"الموديل '{_model}' محتاج رصيد/دفع (402) — جرّب موديل مجاني زي 'google/gemini-2.5-flash' أو موديل بلاحقة ':free'.",
+                            => $"الموديل '{model}' محتاج رصيد/دفع (402) — جرّب موديل مجاني زي 'google/gemini-2.5-flash' أو موديل بلاحقة ':free'.",
                         System.Net.HttpStatusCode.NotFound
-                            => $"اسم الموديل '{_model}' غير موجود على OpenRouter (404) — تأكد من الاسم في openrouter.ai/models.",
+                            => $"اسم الموديل '{model}' غير موجود على OpenRouter (404) — تأكد من الاسم في openrouter.ai/models.",
                         System.Net.HttpStatusCode.TooManyRequests
                             => "تم تجاوز الحد المسموح به دلوقتي (429) — جرّب تاني بعد شوية.",
                         _ => $"فشل الاتصال بالموديل: {(int)response.StatusCode} {response.StatusCode}."

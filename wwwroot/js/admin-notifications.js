@@ -9,6 +9,7 @@
         NewOrder: { icon: "bi-bag-check-fill", color: "text-success" },
         NewUser: { icon: "bi-person-plus-fill", color: "text-primary" },
         UserSideError: { icon: "bi-exclamation-triangle-fill", color: "text-danger" },
+        SupportMessage: { icon: "bi-chat-dots-fill", color: "text-primary" },
         OrderFailed: { icon: "bi-x-circle-fill", color: "text-danger" }
     };
 

@@ -1,0 +1,24 @@
+@model UnlockSettingsViewModel
+@{ ViewData["Title"] = "الإعدادات"; Layout = "_AdminLayout"; }
+<div class="card mx-auto" style="max-width:460px"><div class="card-body">
+    <div class="ad-lock"><i class="bi bi-lock"></i></div>
+    <h2>@(Model.FirstTime ? "اختار باسورد للإعدادات" : "الإعدادات مقفولة")</h2>
+    <p class="text-muted">@(Model.FirstTime
+        ? "الباسورد ده غير باسورد حسابك. هيتطلب كل مرة حد يفتح إعدادات الموقع أو الإيميل أو مفتاح المساعد."
+        : "اكتب باسورد الإعدادات. بتتقفل لوحدها بعد ربع ساعة من غير استخدام.")</p>
+    <form method="post" asp-controller="Settings" asp-action="Unlock" class="d-grid gap-3" data-busy>
+        <div asp-validation-summary="All" class="alert alert-danger mb-0"></div>
+        <input type="hidden" asp-for="ReturnUrl" />
+        @if (Model.FirstTime)
+        {
+            <div><label asp-for="NewPassword" class="form-label">باسورد الإعدادات الجديد</label><input asp-for="NewPassword" class="form-control" autocomplete="new-password" required minlength="8" maxlength="100" /></div>
+            <div><label asp-for="ConfirmPassword" class="form-label">اكتبه تاني</label><input asp-for="ConfirmPassword" class="form-control" autocomplete="new-password" required /></div>
+            <div><label asp-for="Password" class="form-label">باسورد حسابك للتأكيد</label><input asp-for="Password" class="form-control" autocomplete="current-password" required /></div>
+        }
+        else
+        {
+            <div><label asp-for="Password" class="form-label">باسورد الإعدادات</label><input asp-for="Password" class="form-control" autocomplete="off" required autofocus /></div>
+        }
+        <button type="submit" class="btn btn-success btn-lg">@(Model.FirstTime ? "حفظ وفتح" : "فتح الإعدادات")</button>
+    </form>
+</div></div>
