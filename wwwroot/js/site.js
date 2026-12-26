@@ -386,3 +386,15 @@
   }
 
 })();
+
+// A product photo whose file is gone shows the shop's logo instead of a broken-image icon.
+(() => {
+    const fix = img => {
+        if (!(img instanceof HTMLImageElement) || !img.src.includes('/images/products/')) return;
+        img.removeAttribute('srcset');
+        img.src = '/img/logo.svg';
+        img.classList.add('ph');
+    };
+    document.addEventListener('error', e => fix(e.target), true);
+    document.querySelectorAll('img').forEach(i => { if (i.complete && !i.naturalWidth && i.currentSrc) fix(i); });
+})();
