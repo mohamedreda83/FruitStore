@@ -4,10 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
   <title>الفكهاني الشاطر | لعبة فكهاني العبد</title>
-  <meta name="description" content="جهّز طلبات الزباين قبل ما يزهقوا، ونافس على المركز الأول كل أسبوع واكسب توصيل مجاني من فكهاني العبد.">
+  <meta name="description" content="لعبة إدارة محل فاكهة 3D: اشتري من السوق، سعّر، رصّ، حاسب وفاصل، ونافس كل أسبوع على توصيل مجاني من فكهاني العبد.">
   <link rel="canonical" href="https://alfkhany.runasp.net/game">
   <meta property="og:title" content="الفكهاني الشاطر">
-  <meta property="og:description" content="تقدر تكسر السكور ده؟ جهّز طلبات الزباين قبل ما يزهقوا.">
+  <meta property="og:description" content="تقدر تدير محل فاكهة أسبوع كامل وتطلع كسبان؟">
   <meta property="og:image" content="https://alfkhany.runasp.net/game/cover.jpg">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="ar_EG">
@@ -27,16 +27,28 @@
     <div class="score"><b id="score">0</b><span id="combo" hidden></span></div>
     <div class="tools"><button id="mute" type="button" class="round" aria-label="الصوت"></button><button id="pause" type="button" class="round" aria-label="وقفة"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button></div>
   </header>
+  <header id="shopHud" hidden>
+    <div class="till"><b id="cash"></b><span id="stars" class="stars" role="img"></span></div>
+    <div class="day"><span><b id="dayName"></b> <i id="clock"></i></span><div class="bar"><i id="dayBar"></i></div></div>
+    <div class="tools"><button id="pause2" type="button" class="round" aria-label="وقفة"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button></div>
+  </header>
+  <div id="labels" aria-hidden="true" hidden></div>
+  <div id="order" hidden><div class="top"><span>طلب دليفري</span><b id="orderPay"></b></div><div id="orderItems"></div><div class="bar"><i id="orderTime"></i></div></div>
+  <div id="stick" aria-hidden="true" hidden><i></i></div>
+  <button id="act" type="button" hidden></button>
+  <div id="deal" role="dialog" aria-label="الحساب" hidden><div id="dealGoods"></div><p id="dealText"></p><div id="dealButtons"></div></div>
   <div id="banner" aria-live="polite"></div>
 
   <section id="load" class="screen on"><div class="mid"><img src="logo.svg" alt="" width="96" height="96"><p id="loadText">بنفتح المحل...</p><div class="bar"><i id="loadBar"></i></div></div></section>
 
   <section id="home" class="screen">
     <div class="topbar"><a class="pillb" id="toShop" href="/">المحل</a><button class="round" type="button" id="mute2" aria-label="الصوت"></button></div>
-    <div class="title"><h1>الفكهاني <em>الشاطر</em></h1><p id="homeLine">جهّز الطلب قبل ما الزبون يزهق</p></div>
+    <div class="title"><h1>الفكهاني <em>الشاطر</em></h1><p id="homeLine">المحل محلك. ورّينا هتكسب كام.</p></div>
     <div class="menu">
       <div id="reward" class="note" hidden></div>
-      <button id="play" type="button" class="big">ابدأ اللعب</button>
+      <button id="playShop" type="button" class="big mode"><b>إدارة المحل</b><small id="shopLine"></small></button>
+      <button id="newWeek" type="button" class="link light" hidden>ابدأ أسبوع جديد من الأول</button>
+      <button id="play" type="button" class="alt mode"><b>الوردية السريعة</b><small>جهّز الطلب قبل ما الزبون يزهق</small></button>
       <div class="two"><button id="friends" type="button" class="alt">تحدّى صاحبك</button><button id="toBoard" type="button" class="alt">الترتيب</button></div>
       <div id="homeMe" class="me"></div>
     </div>
@@ -44,11 +56,27 @@
 
   <section id="closed" class="screen dim"><div class="panel"><h2>اللعبة مقفولة دلوقتي</h2><p id="closedText">هنفتحها تاني قريب. لحد ما نفتح، الفاكهة مستنياك في المحل.</p><a class="big" href="/Products">شوف الفاكهة</a></div></section>
 
-  <section id="paused" class="screen dim"><div class="panel"><h2>وقفة سريعة</h2><button id="resume" type="button" class="big">كمّل</button><div class="two"><button id="restart" type="button" class="alt">من الأول</button><button id="quit" type="button" class="alt">خروج</button></div></div></section>
+  <section id="plan" class="screen dim"><div class="panel sheet">
+    <div class="planhead"><div><small id="planDay"></small><h2>صباح الفل يا معلم</h2></div><b id="planCash"></b><button id="planQuit" type="button" class="round" aria-label="خروج"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+    <div class="news"><b id="newsT"></b><span id="newsD"></span></div>
+    <div class="seg" role="tablist"><button type="button" role="tab" data-tab="buy">البضاعة والأسعار</button><button type="button" role="tab" data-tab="up">تطوير المحل</button></div>
+    <p id="planTip" class="tip">القفص 10 كيلو. اشتري اللي هيتباع بس، الباقي ممكن يبوظ. لو محتار، دوس «اشتري المقترح».</p>
+    <div id="planList"></div>
+    <div class="two foot"><button id="suggest" type="button" class="alt">اشتري المقترح</button><button id="openShop" type="button" class="big">افتح المحل</button></div>
+  </div></section>
+
+  <section id="dayEnd" class="screen dim"><div class="panel">
+    <h2 id="dayTitle"></h2><div id="bill" class="bill"></div><div class="drawer"><span>في الدرج دلوقتي</span><b id="dayCash"></b></div>
+    <dl id="dayFacts" class="facts"></dl><p id="dayTip"></p><button id="nextDay" type="button" class="big">جهّز لبكرة</button>
+  </div></section>
+
+  <section id="wait" class="screen dim"><div class="panel"><p>لحظة، بنجهّز المحل...</p></div></section>
+
+  <section id="paused" class="screen dim"><div class="panel"><h2>وقفة سريعة</h2><p id="pauseNote" hidden>أسبوعك محفوظ. تقدر تخرج وتكمّل بعدين.</p><button id="resume" type="button" class="big">كمّل</button><div class="two"><button id="restart" type="button" class="alt">من الأول</button><button id="quit" type="button" class="alt">خروج</button></div></div></section>
 
   <section id="over" class="screen dim"><div class="panel">
-    <p id="overTitle" class="kick"></p><div class="final"><b id="overScore">0</b><span>نقطة</span></div>
-    <dl class="facts"><div><dt>زباين</dt><dd id="fServed"></dd></div><div><dt>أعلى سلسلة</dt><dd id="fCombo"></dd></div><div><dt>أحسن سكور ليك</dt><dd id="fBest"></dd></div></dl>
+    <p id="overTitle" class="kick"></p><div class="final"><b id="overScore">0</b><span id="overUnit">نقطة</span></div>
+    <dl class="facts"><div><dt>زباين</dt><dd id="fServed"></dd></div><div><dt id="lCombo">أعلى سلسلة</dt><dd id="fCombo"></dd></div><div><dt id="lBest">أحسن سكور ليك</dt><dd id="fBest"></dd></div></dl>
     <div id="overNote" class="note"></div>
     <button id="again" type="button" class="big">العب تاني</button>
     <div class="two"><button id="share" type="button" class="alt wa">ابعت التحدّي واتساب</button><button id="overBoard" type="button" class="alt">الترتيب</button></div>
@@ -58,14 +86,15 @@
 
   <section id="board" class="screen dim"><div class="panel tall">
     <div class="head"><h2>الترتيب</h2><button type="button" class="round" data-close aria-label="إغلاق"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
-    <div class="seg" role="tablist"><button type="button" role="tab" data-scope="week">الأسبوع ده</button><button type="button" role="tab" data-scope="all">كل الأوقات</button><button type="button" role="tab" data-scope="winners">الفائزين</button></div>
+    <div class="seg modes" id="boardModes" role="tablist"><button type="button" role="tab" data-mode="1">إدارة المحل</button><button type="button" role="tab" data-mode="0">الوردية السريعة</button></div>
+    <div class="seg" id="boardScopes" role="tablist"><button type="button" role="tab" data-scope="week">الأسبوع ده</button><button type="button" role="tab" data-scope="all">كل الأوقات</button><button type="button" role="tab" data-scope="winners">الفائزين</button></div>
     <div id="prizes" class="prizes"></div><ol id="rows" class="rows"></ol><div id="mine"></div>
   </div></section>
 
   <section id="friend" class="screen dim"><div class="panel tall">
     <div class="head"><h2 id="friendTitle">تحدّى صاحبك</h2><button type="button" class="round" data-close aria-label="إغلاق"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
     <p id="friendText"></p><ol id="friendRows" class="rows"></ol>
-    <button id="friendPlay" type="button" class="big"></button><button id="friendShare" type="button" class="alt wa wide" hidden>ابعت الرابط على واتساب</button>
+    <button id="friendPlay" type="button" class="big"></button><button id="friendQuick" type="button" class="alt wide" hidden>تحدّي الوردية السريعة</button><button id="friendShare" type="button" class="alt wa wide" hidden>ابعت الرابط على واتساب</button>
     <div id="friendList"></div>
   </div></section>
   <div id="toast" role="status"></div>

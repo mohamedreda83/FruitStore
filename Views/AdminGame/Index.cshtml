@@ -5,11 +5,11 @@
     var s = Model.Settings;
     var prizes = new[] { (GameSettings.NoPrize, "من غير جايزة"), (1, "أوردر واحد"), (2, "أوردرين"), (3, "3 أوردرات"), (5, "5 أوردرات"), (GameSettings.EveryOrder, "كل الأوردرات") };
 }
-@foreach (var (week, top) in Model.Waiting)
+@foreach (var (week, mode, top) in Model.Waiting)
 {
     <div class="card mb-3 ad-week"><div class="card-body">
-        <h2>أسبوع خلص ومستني الفايزين: @GameService.WeekName(week)</h2>
-        <partial name="_Entries" model="(week, top, s)" />
+        <h2>أسبوع خلص ومستني الفايزين: @GameService.WeekName(week) <small class="text-muted fw-normal">(@GameService.ModeName(mode))</small></h2>
+        <partial name="_Entries" model="(week, top, mode)" />
         <div class="d-flex flex-wrap align-items-center gap-3 mt-3">
             <form method="post" asp-action="Announce" data-confirm="هتعلن أول 3 وتفعّل جوايزهم دلوقتي؟ مش هتقدر ترجع فيها."><input type="hidden" name="week" value="@week.ToString("yyyy-MM-dd")" /><button class="btn btn-success" type="submit"><i class="bi bi-trophy"></i>أعلن الفايزين</button></form>
             <span class="text-muted">لو حد شكله بيغش، شيله الأول واللي بعده هياخد مكانه.</span>
@@ -21,12 +21,17 @@
     <div class="d-flex justify-content-between align-items-start gap-3 flex-wrap"><h2>التحكم في اللعبة</h2><a class="btn btn-outline-secondary btn-sm" href="/game" target="_blank" rel="noopener"><i class="bi bi-controller"></i>افتح اللعبة</a></div>
     <div class="ad-switches">
         <label class="form-check form-switch"><input class="form-check-input" type="checkbox" role="switch" name="open" value="true" checked="@s.Open" /><span><b>اللعبة مفتوحة للكل</b><small>لو قفلتها، محدش يلعب غير اللي تسمحله تحت.</small></span></label>
+        <label class="form-check form-switch"><input class="form-check-input" type="checkbox" role="switch" name="shopPlay" value="true" checked="@s.ShopPlay" /><span><b>إدارة المحل</b><small>أسبوع كامل جوه المحل: شرا وتسعير ورصّ وحساب.</small></span></label>
+        <label class="form-check form-switch"><input class="form-check-input" type="checkbox" role="switch" name="quickPlay" value="true" checked="@s.QuickPlay" /><span><b>الوردية السريعة</b><small>جهّز الطلب قبل ما الزبون يزهق.</small></span></label>
         <label class="form-check form-switch"><input class="form-check-input" type="checkbox" role="switch" name="publicPlay" value="true" checked="@s.PublicPlay" /><span><b>اللعب العام</b><small>اللعب على ترتيب الأسبوع والجوايز.</small></span></label>
         <label class="form-check form-switch"><input class="form-check-input" type="checkbox" role="switch" name="friendsPlay" value="true" checked="@s.FriendsPlay" /><span><b>اللعب مع الصحاب</b><small>روابط التحدّي على واتساب.</small></span></label>
         <label class="form-check form-switch"><input class="form-check-input" type="checkbox" role="switch" name="showBoard" value="true" checked="@s.ShowBoard" /><span><b>اعرض الترتيب للناس</b><small>لو قفلته، انت بس اللي هتشوفه من هنا.</small></span></label>
         <label class="form-check form-switch"><input class="form-check-input" type="checkbox" role="switch" name="rewards" value="true" checked="@s.Rewards" data-toggles="#prizes" /><span><b>جوايز توصيل مجاني</b><small>بتتفعّل لما تعلن الفايزين.</small></span></label>
     </div>
     <div class="row g-3 mt-1" id="prizes" hidden="@(!s.Rewards)">
+        <div class="col-12"><label class="form-label" for="prizeMode">الجوايز على ترتيب أنهي لعبة؟</label><select class="form-select" name="prizeMode" id="prizeMode" style="max-width:340px">
+            @foreach (var m in new[] { GameMode.Shop, GameMode.Quick }) { <option value="@((int)m)" selected="@(m == s.PrizeMode)">@GameService.ModeName(m)</option> }
+        </select><small class="text-muted d-block mt-1">@(s.PrizeFrom > GameService.ThisWeek ? $"التغيير هيبدأ من السبت {s.PrizeFrom:d/M}. الأسبوع ده بيكمّل على {GameService.ModeName(s.PrizeModeFor(GameService.ThisWeek))}." : "لو حد لعب الأسبوع ده، التغيير بيبدأ من السبت الجاي علشان محدش يتظلم.")</small></div>
         @foreach (var (n, label, value) in new[] { ("prize1", "المركز الأول", s.Prize1), ("prize2", "المركز التاني", s.Prize2), ("prize3", "المركز التالت", s.Prize3) })
         {
             <div class="col-md-3 col-6"><label class="form-label" for="@n">@label</label><select class="form-select" name="@n" id="@n">
@@ -43,7 +48,11 @@
 <div class="card mb-3"><div class="card-body">
     <h2>ترتيب الأسبوع ده <small class="text-muted fw-normal">(@GameService.WeekName(GameService.ThisWeek))</small></h2>
     <p class="text-muted">@Model.Counts.Players لاعب، @Model.Counts.Rounds دور. الأسبوع بيبدأ السبت ويخلص آخر يوم الجمعة. حسابات الإدارة مش بتدخل الترتيب.</p>
-    <partial name="_Entries" model="(GameService.ThisWeek, Model.Current, s)" />
+    @foreach (var (mode, top) in Model.Current)
+    {
+        <h3 class="h6 mt-3">@GameService.ModeName(mode) @if (s.Rewards && mode == s.PrizeModeFor(GameService.ThisWeek)) { <span class="fs-status is-done">عليها الجوايز</span> }</h3>
+        <partial name="_Entries" model="(GameService.ThisWeek, top, mode)" />
+    }
 </div></div>
 
 <div class="card mb-3" id="players"><div class="card-body">
@@ -73,7 +82,7 @@
             <h3 class="h6 mt-3">@GameService.WeekName(g.Key)</h3>
             @foreach (var w in g)
             {
-                <div class="ad-player"><span class="ad-rank r@(w.Rank)">@w.Rank</span><span><b>@w.User.FirstName @w.User.LastName</b><small>@w.Score.ToString("#,##0") نقطة</small></span>
+                <div class="ad-player"><span class="ad-rank r@(w.Rank)">@w.Rank</span><span><b>@w.User.FirstName @w.User.LastName</b><small>@w.Score.ToString("#,##0") @GameService.Unit(w.Mode)</small></span>
                     <span class="text-muted">@(GameService.PrizeText(w.Orders, GameService.Days(w)) ?? "من غير جايزة")@(w.Orders == 0 ? "" : $"، استخدم {w.Used}، لحد {w.ValidUntil.ToCairo():d/M}")</span></div>
             }
         }

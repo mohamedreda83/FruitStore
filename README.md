@@ -62,7 +62,7 @@ dotnet run -- set-settings-password secrets/settings-password.txt
 
 ## لعبة الفكهاني الشاطر
 
-لعبة 3D في [wwwroot/game](wwwroot/game) (three.js، رخصة MIT). قواعدها في `sim.js`، ونسختها على السيرفر `Services/GameSim.cs` بتعيد كل دور من الأول قبل ما تحسب السكور، فأي تعديل في واحدة لازم يتعمل في التانية.
+لعبة 3D في [wwwroot/game](wwwroot/game) (three.js، رخصة MIT). فيها لعبتين: «إدارة المحل» (أسبوع كامل: شرا وتسعير ورص وحساب، قواعدها في `shopsim.js` ونسختها على السيرفر `Services/ShopSim.cs`) و«الوردية السريعة». قواعد السريعة في `sim.js`، ونسختها على السيرفر `Services/GameSim.cs` بتعيد كل دور من الأول قبل ما تحسب السكور، فأي تعديل في واحدة لازم يتعمل في التانية.
 
 ## النشر
 

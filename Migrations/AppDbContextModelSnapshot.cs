@@ -400,6 +400,9 @@ namespace FruitStore.Migrations
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime2");
 
+                    b.Property<byte>("Mode")
+                        .HasColumnType("tinyint");
+
                     b.Property<long>("Seed")
                         .HasColumnType("bigint");
 
@@ -440,6 +443,9 @@ namespace FruitStore.Migrations
                         .HasMaxLength(64)
                         .HasColumnType("nvarchar(64)");
 
+                    b.Property<byte>("Mode")
+                        .HasColumnType("tinyint");
+
                     b.Property<int>("Score")
                         .HasColumnType("int");
 
@@ -462,12 +468,14 @@ namespace FruitStore.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("ChallengeId");
+
                     b.HasIndex("Hash", "ChallengeId")
                         .IsUnique();
 
                     b.HasIndex("UserId", "ChallengeId");
 
-                    b.HasIndex("ChallengeId", "Week", "Score");
+                    b.HasIndex("Mode", "ChallengeId", "Week", "Score");
 
                     b.ToTable("GameRuns");
                 });
@@ -499,7 +507,16 @@ namespace FruitStore.Migrations
                     b.Property<int>("Prize3")
                         .HasColumnType("int");
 
+                    b.Property<DateTime?>("PrizeFrom")
+                        .HasColumnType("datetime2");
+
+                    b.Property<byte>("PrizeMode")
+                        .HasColumnType("tinyint");
+
                     b.Property<bool>("PublicPlay")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("QuickPlay")
                         .HasColumnType("bit");
 
                     b.Property<DateTime?>("RemindedWeek")
@@ -509,6 +526,9 @@ namespace FruitStore.Migrations
                         .HasColumnType("int");
 
                     b.Property<bool>("Rewards")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("ShopPlay")
                         .HasColumnType("bit");
 
                     b.Property<bool>("ShowBoard")
@@ -526,6 +546,9 @@ namespace FruitStore.Migrations
                         .HasColumnType("int");
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<byte>("Mode")
+                        .HasColumnType("tinyint");
 
                     b.Property<int>("Orders")
                         .HasColumnType("int");

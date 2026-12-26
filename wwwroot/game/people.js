@@ -9,6 +9,10 @@ const LOOKS = [
   { skin: '#a56f49', top: 'work', c: ['#d9822b', '#2e4a66'], cap: 'cap', beard: '#1e1612', hair: 'short', hc: '#1e1612' },
   { skin: '#edc3a0', top: 'dress', c: ['#e3a63a', '#7b3a24'], hair: 'long', hc: '#4a2817', lash: 1 },
   { skin: '#c38b63', top: 'suit', c: ['#3c4250', '#f2f2f0', '#a23330'], hair: 'side', hc: '#6d6964', stache: 1, glasses: 1, old: 1 },
+  // the shop's own people: you, the helper and the delivery rider
+  { skin: '#c68c62', top: 'apron', c: ['#e9e2d2', '#b4481c', '#8a9aa6'], hair: 'side', hc: '#221813', stache: 1 },
+  { skin: '#b67c54', top: 'apron', c: ['#4d6070', '#b4481c', '#5d7182'], hair: 'curly', hc: '#1a1310' },
+  { skin: '#a8714b', top: 'hoodie', c: ['#a83a20', '#f0d9b0'], cap: 'cap', hair: 'short', hc: '#1c1511' },
 ];
 
 function cloth(look) {
@@ -28,6 +32,10 @@ function cloth(look) {
     } else if (top === 'hoodie') {
       x.strokeStyle = 'rgba(0,0,0,.3)'; x.lineWidth = 5; x.beginPath(); x.moveTo(mid - 130, h); x.lineTo(mid - 95, h - 190); x.lineTo(mid + 95, h - 190); x.lineTo(mid + 130, h); x.stroke();
       x.strokeStyle = c[1]; x.lineWidth = 6; for (const s of [-1, 1]) { x.beginPath(); x.moveTo(mid + s * 34, 0); x.quadraticCurveTo(mid + s * 44, 70, mid + s * 36, 150); x.stroke(); }
+    } else if (top === 'apron') {
+      for (let i = 0; i < 60; i++) { x.fillStyle = c[2] + '66'; x.fillRect(i * w / 60, 0, 5, h); }
+      x.fillStyle = c[1]; x.fillRect(mid - 175, 210, 350, h); x.fillRect(mid - 105, 95, 210, 130); x.fillRect(mid - 105, 0, 22, 110); x.fillRect(mid + 83, 0, 22, 110);
+      x.strokeStyle = 'rgba(255,240,220,.4)'; x.lineWidth = 3; x.strokeRect(mid - 80, 290, 160, 95); x.fillStyle = 'rgba(0,0,0,.18)'; x.fillRect(mid - 175, 210, 350, 5);
     } else if (top === 'work') {
       x.fillStyle = c[1]; x.fillRect(mid - 150, 190, 300, h); x.fillRect(mid - 150, 0, 42, h); x.fillRect(mid + 108, 0, 42, h);
       x.strokeStyle = 'rgba(255,255,255,.35)'; x.setLineDash([9, 6]); x.lineWidth = 3; x.strokeRect(mid - 70, 250, 140, 110); x.setLineDash([]);
@@ -47,9 +55,11 @@ const shell = (r, s, y, c, cut) => { // hair, beard and caps: part of a ball aro
 };
 const vc = o => std({ vertexColors: true, ...o });
 
-export function makePerson(k) {
+/** full: seen from head to toe and walking around, so with legs and an adult's proportions. */
+export function makePerson(k, full = false) {
   const L = LOOKS[k], woman = !!L.lash, root = new T.Group(), body = new T.Group(), head = new T.Group();
-  root.add(body); root.scale.setScalar(1.1); body.add(head); head.position.y = 2.36;
+  root.add(body); root.scale.setScalar(1.1); body.add(head); head.position.y = 2.36; if (full) { head.scale.setScalar(.77); head.position.y = 2.29; body.scale.set(.93, 1, .93); }
+  const long = woman || L.top === 'galabeya', legs = [];
   const skinMat = vc({ roughness: .58, envMapIntensity: .7 }), fabric = std({ map: cloth(L), roughness: .92, envMapIntensity: .5 }), soft = vc({ roughness: .88, envMapIntensity: .45, side: T.DoubleSide });
 
   // torso
@@ -57,10 +67,16 @@ export function makePerson(k) {
   const prof = woman
     ? [[.6, .2], [.56, .7], [.45, 1.12], [.42, 1.3], [.47, 1.52], [.49, 1.7], [.45, 1.84], [.31, 1.95], [.15, 2.02], [.12, 2.1]]
     : [[L.top === 'galabeya' ? .66 : .5, .2], [.55, .8], [.54 + (L.old ? .05 : 0), 1.12], [.53, 1.4], [.56, 1.64], [.5, 1.83], [.36, 1.95], [.17, 2.02], [.14, 2.1]];
+  if (full) { if (long) { prof[0] = [prof[0][0] * .82, .2]; prof[1][0] *= .88; } else prof.splice(0, 2, [.4, .98], [.45, 1.02]); }
   const curve = new T.CatmullRomCurve3(prof.map(p => new T.Vector3(p[0], p[1], 0)));
   const torso = sculpt(lathe(curve.getPoints(30).map(p => [p.x, p.y]), 36), v => { v.z *= .66; const f = noise(v.x * 5 + k, v.y * 4, v.z * 5) - .5; v.x *= 1 + f * .05; v.z *= 1 + f * .09; });
   torso.rotateY(Math.PI);
   body.add(mesh(torso, fabric));
+
+  if (full) for (const s of [-1, 1]) { // trousers and shoes, or just the feet under a long dress
+    const l = new T.Group(), shin = new T.Group(), pants = { work: '#2e4a66', suit: '#343a47', hoodie: '#2b3648', apron: '#3a3f4a' }[L.top] || '#4a4238', shoe = move(sculpt(ball(.12, 14, 10), v => { v.x *= .72; v.y *= .55; v.z *= 1.5; if (v.y < -.02) v.y = -.02; }), 0, -.5, .07);
+    l.position.set(s * .19, 1.06, 0); shin.position.y = -.5; if (!long) l.add(mesh(paint(move(rod(.2, .15, .56, 14), 0, -.25, 0), pants), soft)); shin.add(mesh(merge(long ? [paint(shoe, '#3a2a20')] : [paint(move(rod(.15, .115, .5, 14), 0, -.24, 0), pants), paint(shoe, '#2a211b')]), soft)); l.add(shin); root.add(l); legs.push({ l, shin, s });
+  }
 
   const extra = [];
   if (L.top === 'plaid' || L.top === 'suit') for (const s of [-1, 1]) extra.push(paint(move(sculpt(box(.2, .1, .02), v => { v.x += v.y * s * .5; }), s * .1, 2, .15, -.5, s * .5, s * -.55), L.top === 'suit' ? '#f4f4f1' : L.c[0]));
@@ -73,7 +89,7 @@ export function makePerson(k) {
     a.position.set(s * (W - .07), 1.72, 0); f.position.y = -.46;
     const sleeve = move(sculpt(pill(.125, .36), v => { const n = noise(v.x * 9, v.y * 9, v.z * 9 + k); v.x *= 1 + n * .08; }), 0, -.21, 0);
     a.add(mesh(sleeve, fabric), f);
-    const bare = L.top === 'work' || L.top === 'plaid', low = move(rod(.112, .085, .4, 14), 0, -.2, 0);
+    const bare = L.top === 'work' || L.top === 'apron' || L.top === 'plaid', low = move(rod(.112, .085, .4, 14), 0, -.2, 0);
     f.add(bare ? mesh(paint(low, L.skin), skinMat) : mesh(low, fabric));
     const h = [paint(move(ball(.1, 14, 10), 0, -.45, .01, 0, 0, 0, [.85, 1.1, .62]), L.skin)];
     for (let i = 0; i < 4; i++) h.push(paint(move(pill(.026, .1, 7), (i - 1.5) * .045, -.56, .025, -.25), L.skin));
@@ -162,6 +178,7 @@ export function makePerson(k) {
       head.rotation.set(m < -.2 ? .02 : -.09 + Math.sin(t * .7) * .02, shake + Math.sin(t * .43) * .1 * (m > -.2 ? 1 : .3), Math.sin(t * .6) * .03 + (m < -.3 ? Math.sin(t * 20) * .006 : 0));
       setMouth(m < 0 ? m : m * .95);
       brows.forEach((b, i) => { const s = i ? 1 : -1; b.position.y = .125 + (m > .5 ? .014 * m : 0) - (m < 0 ? -m * .022 : 0); b.rotation.z = s * (m < 0 ? -m * -.5 : -.06) * -1 * (m < 0 ? 1 : 1); });
+      const stride = Math.min(1, dt * 12); legs.forEach(({ l, shin, s }) => { const a = walking ? Math.sin(step + (s > 0 ? 0 : Math.PI)) : 0; l.rotation.x += (a * (long ? .28 : .62) - l.rotation.x) * stride; shin.rotation.x += ((walking ? Math.max(0, -Math.cos(step + (s > 0 ? 0 : Math.PI))) * .8 : 0) - shin.rotation.x) * stride; });
       this.blink -= dt; if (this.blink < -.14) this.blink = 1.6 + Math.random() * 3.4;
       const shut = this.blink < 0 ? Math.sin(-this.blink / .14 * Math.PI) : 0;
       eyes.forEach(({ b, lid }, i) => { lid.rotation.x = -.72 + shut * 1.8 + (m < 0 ? -m * .55 : m > .8 ? .3 : 0); b.rotation.set(-.2, Math.sin(t * .43 + 1) * .16, 0); });

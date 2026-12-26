@@ -26,10 +26,16 @@ class GamePage extends StatelessWidget {
                 for (final w in (g['waiting'] as List).cast<Map>()) ..._waiting(c, w),
                 _Settings(g['settings'] as Map),
                 SectionTitle('ترتيب الأسبوع ده (${now['name']})'),
+                Text('${_modeName(now['mode'])}${(g['settings'] as Map)['rewards'] == true ? '، وعليها الجوايز' : ''}', style: const TextStyle(fontWeight: FontWeight.w700)),
                 Text('${g['players']} لاعب، ${g['rounds']} دور', style: const TextStyle(color: kMuted)),
                 const SizedBox(height: 8),
                 if ((now['top'] as List).isEmpty) const Box(child: Text('لسه محدش لعب.', style: TextStyle(color: kMuted))),
                 for (final e in (now['top'] as List).cast<Map>()) _entry(c, e, '${now['week']}'),
+                if (g['other'] is Map && (g['other']['top'] as List).isNotEmpty) ...[
+                  Text(_modeName(g['other']['mode']), style: const TextStyle(fontWeight: FontWeight.w700)),
+                  const SizedBox(height: 8),
+                  for (final e in (g['other']['top'] as List).cast<Map>()) _entry(c, e, '${now['week']}'),
+                ],
                 const SectionTitle('لاعبين معيّنين'),
                 const Text('اقفل اللعبة على حد، أو اسمح لحد يلعب وهي مقفولة على الباقي.', style: TextStyle(color: kMuted)),
                 const SizedBox(height: 8),
@@ -45,7 +51,7 @@ class GamePage extends StatelessWidget {
       );
 
   List<Widget> _waiting(BuildContext c, Map w) => [
-        SectionTitle('مستني الفايزين: ${w['name']}'),
+        SectionTitle('مستني الفايزين: ${w['name']} (${_modeName(w['mode'])})'),
         for (final e in (w['top'] as List).cast<Map>()) _entry(c, e, '${w['week']}'),
         const Text('لو حد شكله بيغش، شيله الأول واللي بعده هياخد مكانه.', style: TextStyle(color: kMuted)),
         const SizedBox(height: 10),
@@ -66,7 +72,7 @@ class GamePage extends StatelessWidget {
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text('${e['name']}', style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
-              Text('${_score(e['score'])} نقطة، ${e['served']} زبون', style: const TextStyle(color: kMuted, fontSize: 13)),
+              Text('${_score(e['score'])} ${_unit(e['mode'])}، ${e['served']} زبون', style: const TextStyle(color: kMuted, fontSize: 13)),
               if (e['suspicious'] == true)
                 Text('سرعة مش طبيعية (${e['tapsPerSecond']} دوسة في الثانية)', style: const TextStyle(color: kBad, fontSize: 13, fontWeight: FontWeight.w600)),
             ]),
@@ -89,7 +95,7 @@ class GamePage extends StatelessWidget {
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text('${w['name']}', style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
-              Text('${w['weekName']}، ${_score(w['score'])} نقطة', style: const TextStyle(color: kMuted, fontSize: 13)),
+              Text('${w['weekName']}، ${_score(w['score'])} ${_unit(w['mode'])}', style: const TextStyle(color: kMuted, fontSize: 13)),
               Text(w['prize'] == null ? 'من غير جايزة' : '${w['prize']}، استخدم ${w['used']}، لحد ${fmtDay(parseDate(w['validUntil']))}',
                   style: const TextStyle(color: kMuted, fontSize: 13)),
             ]),
@@ -97,6 +103,10 @@ class GamePage extends StatelessWidget {
         ]),
       );
 }
+
+bool _isShop(dynamic mode) => mode == 1 || mode == 'Shop';
+String _modeName(dynamic mode) => _isShop(mode) ? 'إدارة المحل' : 'الوردية السريعة';
+String _unit(dynamic mode) => _isShop(mode) ? 'جنيه' : 'نقطة';
 
 String _score(dynamic v) => n(v).toInt().toString().replaceAllMapped(RegExp(r'(\d)(?=(\d{3})+$)'), (m) => '${m[1]},');
 
@@ -178,12 +188,27 @@ class _SettingsState extends State<_Settings> {
   Widget build(BuildContext context) => Box(
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           toggle('open', 'اللعبة مفتوحة للكل', 'لو قفلتها، محدش يلعب غير اللي تسمحله'),
+          toggle('shopPlay', 'إدارة المحل', 'أسبوع كامل جوه المحل: شرا وتسعير ورصّ وحساب'),
+          toggle('quickPlay', 'الوردية السريعة', 'جهّز الطلب قبل ما الزبون يزهق'),
           toggle('publicPlay', 'اللعب العام', 'اللعب على ترتيب الأسبوع والجوايز'),
           toggle('friendsPlay', 'اللعب مع الصحاب', 'روابط التحدّي على واتساب'),
           toggle('showBoard', 'اعرض الترتيب للناس', 'لو قفلته، انت بس اللي هتشوفه من هنا'),
           toggle('rewards', 'جوايز توصيل مجاني', 'بتتفعّل لما تعلن الفايزين'),
           const SizedBox(height: 10),
           if (v['rewards'] == true) ...[
+            const Text('الجوايز على ترتيب أنهي لعبة؟', style: TextStyle(fontWeight: FontWeight.w600)),
+            const SizedBox(height: 6),
+            Wrap(spacing: 8, children: [
+              for (final shop in const [true, false])
+                ChoiceChip(
+                  label: Text(_modeName(shop ? 1 : 0)),
+                  selected: _isShop(v['prizeMode']) == shop,
+                  labelStyle: TextStyle(color: _isShop(v['prizeMode']) == shop ? Colors.white : kInk, fontWeight: FontWeight.w600),
+                  onSelected: (_) => setState(() => v['prizeMode'] = v['prizeMode'] is String ? (shop ? 'Shop' : 'Quick') : (shop ? 1 : 0)),
+                ),
+            ]),
+            const Text('لو حد لعب الأسبوع ده، التغيير بيبدأ من السبت الجاي.', style: TextStyle(color: kMuted, fontSize: 13)),
+            const SizedBox(height: 12),
             prize('prize1', 'المركز الأول'),
             prize('prize2', 'المركز التاني'),
             prize('prize3', 'المركز التالت'),

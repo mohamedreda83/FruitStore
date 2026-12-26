@@ -114,7 +114,7 @@ public class AppDbContext : IdentityDbContext<ApplicationUser>
         builder.Entity<GameRun>(e =>
         {
             e.Property(r => r.Week).HasColumnType("date");
-            e.HasIndex(r => new { r.ChallengeId, r.Week, r.Score });
+            e.HasIndex(r => new { r.Mode, r.ChallengeId, r.Week, r.Score });
             e.HasIndex(r => new { r.UserId, r.ChallengeId });
             e.HasIndex(r => new { r.Hash, r.ChallengeId }).IsUnique().HasFilter(null);
             e.HasOne(r => r.User).WithMany().HasForeignKey(r => r.UserId).OnDelete(DeleteBehavior.Cascade);

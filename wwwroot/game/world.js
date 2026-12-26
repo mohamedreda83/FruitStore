@@ -2,13 +2,18 @@ import { T, TAU, ball, box, canvas, clamp, col, lathe, merge, mesh, mix, move, n
 import { NAMES, pile } from './fruit.js';
 
 const FONT = "'Baloo Bhaijaan 2',Tahoma,sans-serif";
-const wood = (base, dark, w = 512, h = 256, seams = 0) => texture(w, h, (x) => {
+export const wood = (base, dark, w = 512, h = 256, seams = 0) => texture(w, h, (x) => {
   x.fillStyle = base; x.fillRect(0, 0, w, h); const R = rng(base.charCodeAt(2) * 31 + h);
   for (let i = 0; i < 170; i++) { x.strokeStyle = dark + (R() > .7 ? '55' : '22'); x.lineWidth = .6 + R() * 1.8; const y = R() * h, a = 2 + R() * 6, f = .006 + R() * .01; x.beginPath(); for (let k = 0; k <= w; k += 16) x.lineTo(k, y + Math.sin(k * f + i) * a); x.stroke(); }
   for (let i = 0; i < 5; i++) { const a = R() * w, b = R() * h; for (let r = 11; r > 1; r -= 2.4) { x.strokeStyle = dark + '66'; x.beginPath(); x.ellipse(a, b, r * 1.9, r, 0, 0, TAU); x.stroke(); } }
   for (let i = 1; i <= seams; i++) { x.fillStyle = 'rgba(30,14,6,.55)'; x.fillRect(0, i * h / (seams + 1) - 2, w, 3); x.fillStyle = 'rgba(255,230,190,.18)'; x.fillRect(0, i * h / (seams + 1) + 1, w, 2); }
 }, { repeat: [1, 1] });
 export const sign = (text, w, h, bg, fg, size, more) => texture(w, h, x => { x.fillStyle = bg; x.fillRect(0, 0, w, h); if (more) more(x, w, h); x.fillStyle = fg; x.font = `800 ${size}px ${FONT}`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.direction = 'rtl'; x.fillText(text, w / 2, h / 2 + size * .06); });
+
+export function makeTuk() {
+  const tuk = new T.Group(); { const y = '#e8b22c', k = '#26231f', p = [paint(move(box(1.7, .5, 1), 0, .55, 0), k), paint(move(sculpt(box(1.9, .9, 1.02, 1, 1, 1), v => { if (v.y > 0) v.x *= .82; }), 0, 1.1, 0), y), paint(move(box(1.65, .14, 1.08), -.05, 1.62, 0), k), paint(move(box(.62, .52, 1.05), -.35, 1.2, 0), '#4a5a60'), paint(move(box(.42, .5, 1.05), .42, 1.2, 0), '#6d8087'), paint(move(ball(.1, 10, 8), 1, .75, 0), '#fff4d0')]; for (const [x, z] of [[-.6, .48], [-.6, -.48], [.72, 0]]) p.push(paint(move(rod(.27, .27, .14, 18), x, .27, z, Math.PI / 2), '#191715'), paint(move(rod(.12, .12, .16, 12), x, .27, z, Math.PI / 2), '#b9b4aa')); tuk.add(mesh(merge(p), std({ vertexColors: true, roughness: .4 }), 1)); }
+  return tuk;
+}
 
 /** Light through the day: a new part of it every few levels. */
 const DAY = [
@@ -18,15 +23,19 @@ const DAY = [
   { sky: ['#141d3d', '#2f3a68', '#6d5570'], sun: '#a9bdf5', si: 1.15, hemi: .55, env: .3, fog: '#39406a', night: 1, exp: 1.12, pos: [5, 8, 6] },
 ];
 
-export function makeWorld(renderer, fruits) {
-  const scene = new T.Scene(), camera = new T.PerspectiveCamera(50, 1, .1, 90);
-  scene.fog = new T.Fog('#dfe6e2', 15, 46);
-
-  // reflections: a small bright room, baked once
+/** What shiny things reflect: a small bright room, baked once and shared by both games. */
+export function makeEnvironment(renderer) {
   const room = new T.Scene(), glow = (c, i) => new T.MeshBasicMaterial({ color: col(c).multiplyScalar(i), side: T.DoubleSide });
   room.add(new T.Mesh(ball(20, 24, 12), new T.ShaderMaterial({ side: T.BackSide, fragmentShader: 'varying vec3 p;void main(){float h=normalize(p).y;vec3 c=mix(vec3(.55,.42,.30),vec3(.95,.97,1.05),smoothstep(-.25,.35,h));gl_FragColor=vec4(c*.9,1.);}', vertexShader: 'varying vec3 p;void main(){p=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}' })));
   for (const [x, y, z, w, h, i] of [[-7, 9, 8, 7, 4, 9], [8, 7, 6, 4, 5, 4], [0, 12, -3, 9, 3, 5]]) { const m = new T.Mesh(new T.PlaneGeometry(w, h), glow('#fff3df', i)); m.position.set(x, y, z); m.lookAt(0, 0, 0); room.add(m); }
-  const pm = new T.PMREMGenerator(renderer); scene.environment = pm.fromScene(room, .03).texture; pm.dispose();
+  const pm = new T.PMREMGenerator(renderer), tx = pm.fromScene(room, .03).texture; pm.dispose(); return tx;
+}
+
+export function makeWorld(renderer, fruits, environment) {
+  const scene = new T.Scene(), camera = new T.PerspectiveCamera(50, 1, .1, 90);
+  scene.fog = new T.Fog('#dfe6e2', 15, 46);
+
+  scene.environment = environment;
 
   const sun = new T.DirectionalLight('#fff', 3), hemi = new T.HemisphereLight('#e6f0ff', '#9a7a58', 1);
   sun.castShadow = true; sun.shadow.mapSize.set(1536, 1536); sun.shadow.bias = -.0006; sun.shadow.normalBias = .02; sun.shadow.radius = 5;
@@ -100,7 +109,7 @@ export function makeWorld(renderer, fruits) {
     const m = mesh(merge(p), std({ vertexColors: true, side: T.DoubleSide, roughness: .85, envMapIntensity: .4 }), 2); m.position.set(x, 0, z); m.rotation.y = r; scene.add(m); return m; };
   const palms = [palm(-4.9, -10.4, 5.6, 0), palm(6.3, -10.8, 6.3, 2)];
   // a tuk-tuk crosses the street now and then
-  const tuk = new T.Group(); { const y = '#e8b22c', k = '#26231f', p = [paint(move(box(1.7, .5, 1), 0, .55, 0), k), paint(move(sculpt(box(1.9, .9, 1.02, 1, 1, 1), v => { if (v.y > 0) v.x *= .82; }), 0, 1.1, 0), y), paint(move(box(1.65, .14, 1.08), -.05, 1.62, 0), k), paint(move(box(.62, .52, 1.05), -.35, 1.2, 0), '#4a5a60'), paint(move(box(.42, .5, 1.05), .42, 1.2, 0), '#6d8087'), paint(move(ball(.1, 10, 8), 1, .75, 0), '#fff4d0')]; for (const [x, z] of [[-.6, .48], [-.6, -.48], [.72, 0]]) p.push(paint(move(rod(.27, .27, .14, 18), x, .27, z, Math.PI / 2), '#191715'), paint(move(rod(.12, .12, .16, 12), x, .27, z, Math.PI / 2), '#b9b4aa')); tuk.add(mesh(merge(p), std({ vertexColors: true, roughness: .4 }), 1)); } tuk.position.set(40, 0, -8.6); scene.add(tuk);
+  const tuk = makeTuk(); tuk.position.set(40, 0, -8.6); scene.add(tuk);
 
   // the stall
   const plank = wood('#a8713f', '#4b2a12', 1024, 256, 2), pale = wood('#c99b63', '#7a4d22'), dark = wood('#7b4c2a', '#331a0a');

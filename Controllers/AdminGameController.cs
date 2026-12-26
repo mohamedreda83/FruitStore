@@ -8,8 +8,9 @@ namespace FruitStore.Controllers;
 public class AdminGameViewModel
 {
     public required GameSettings Settings { get; init; }
-    public required List<(DateTime Week, List<GameEntry> Top)> Waiting { get; init; }
-    public required List<GameEntry> Current { get; init; }
+    public required List<(DateTime Week, GameMode Mode, List<GameEntry> Top)> Waiting { get; init; }
+    /// <summary>This week's board of each game, the one with the prizes first.</summary>
+    public required List<(GameMode Mode, List<GameEntry> Top)> Current { get; init; }
     public required (int Players, int Rounds) Counts { get; init; }
     public required List<GameWinner> Winners { get; init; }
     public required List<GameAccess> Rules { get; init; }
@@ -24,23 +25,26 @@ public class AdminGameController(GameService game) : Controller
     [HttpGet("")]
     public async Task<IActionResult> Index(string? search)
     {
-        var waiting = new List<(DateTime, List<GameEntry>)>();
-        foreach (var week in await game.WaitingWeeksAsync()) waiting.Add((week, await game.EntriesAsync(week, 6)));
+        var waiting = new List<(DateTime, GameMode, List<GameEntry>)>();
+        var settings = await game.SettingsAsync();
+        foreach (var week in await game.WaitingWeeksAsync()) waiting.Add((week, settings.PrizeModeFor(week), await game.EntriesAsync(week, settings.PrizeModeFor(week), 6)));
+        var current = new List<(GameMode, List<GameEntry>)>();
+        foreach (var mode in Enum.GetValues<GameMode>().OrderBy(m => m != settings.PrizeModeFor(GameService.ThisWeek))) current.Add((mode, await game.EntriesAsync(GameService.ThisWeek, mode)));
         return View(new AdminGameViewModel
         {
-            Settings = await game.SettingsAsync(), Waiting = waiting,
-            Current = await game.EntriesAsync(GameService.ThisWeek), Counts = await game.WeekCountsAsync(GameService.ThisWeek),
+            Settings = settings, Waiting = waiting,
+            Current = current, Counts = await game.WeekCountsAsync(GameService.ThisWeek),
             Winners = await game.WinnersAsync(), Rules = await game.RulesAsync(), Found = await game.FindPlayersAsync(search), Search = search
         });
     }
 
     [HttpPost("Settings"), ValidateAntiForgeryToken]
-    public async Task<IActionResult> Settings(bool open, bool publicPlay, bool friendsPlay, bool showBoard, bool rewards, string? closedMessage, int prize1, int prize2, int prize3, int rewardDays)
+    public async Task<IActionResult> Settings(bool open, bool publicPlay, bool friendsPlay, bool showBoard, bool rewards, bool quickPlay, bool shopPlay, GameMode prizeMode, string? closedMessage, int prize1, int prize2, int prize3, int rewardDays)
     {
         await SaveAsync(game, new GameSettings
         {
             Open = open, PublicPlay = publicPlay, FriendsPlay = friendsPlay, ShowBoard = showBoard, Rewards = rewards,
-            ClosedMessage = closedMessage, Prize1 = prize1, Prize2 = prize2, Prize3 = prize3, RewardDays = rewardDays
+            QuickPlay = quickPlay, ShopPlay = shopPlay, PrizeMode = prizeMode, ClosedMessage = closedMessage, Prize1 = prize1, Prize2 = prize2, Prize3 = prize3, RewardDays = rewardDays
         });
         return Done("إعدادات اللعبة اتحفظت.");
     }
@@ -50,6 +54,8 @@ public class AdminGameController(GameService game) : Controller
     {
         var s = await game.SettingsAsync();
         (s.Open, s.PublicPlay, s.FriendsPlay, s.ShowBoard, s.Rewards) = (from.Open, from.PublicPlay, from.FriendsPlay, from.ShowBoard, from.Rewards);
+        (s.QuickPlay, s.ShopPlay) = (from.QuickPlay, from.ShopPlay);
+        if (Enum.IsDefined(from.PrizeMode)) await game.SetPrizeModeAsync(s, from.PrizeMode);
         var message = from.ClosedMessage?.Trim();
         s.ClosedMessage = string.IsNullOrEmpty(message) ? null : message[..Math.Min(200, message.Length)];
         (s.Prize1, s.Prize2, s.Prize3) = (Math.Clamp(from.Prize1, -1, 50), Math.Clamp(from.Prize2, -1, 50), Math.Clamp(from.Prize3, -1, 50));

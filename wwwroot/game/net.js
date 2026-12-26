@@ -16,22 +16,22 @@ async function call(path, body) {
 export async function refresh(code) {
   const s = await call('state' + (code ? '?c=' + encodeURIComponent(code) : '')); net.token = s.token; delete s.token; net.state = s; write('g.state', { ...s, challenge: null }); return s;
 }
-export const board = scope => call('board?scope=' + scope);
+export const board = (scope, mode) => call('board?scope=' + scope + '&mode=' + mode);
 export const challenges = () => call('challenges');
 
 /** Finished runs wait here until they reach the server, also across restarts and sign-in. */
 export const pending = () => read('g.runs', []);
-export function keep(run) { const l = pending(); l.push(run); write('g.runs', l.sort((a, b) => b.score - a.score).slice(0, 6)); }
+export function keep(run) { const l = pending(); l.push(run); const best = m => l.filter(r => (r.mode || 0) === m).sort((a, b) => b.score - a.score).slice(0, 5); write('g.runs', [...best(1), ...best(0)]); }
 let sending = null;
 export function flush() { return sending ??= send().finally(() => { sending = null; }); }
 async function send() {
   const results = new Map();
   if (!net.state.me) return results;
   for (const run of pending()) {
-    let r; try { r = await call('run', { seed: run.seed, log: run.log, challenge: run.challenge || null }); }
+    let r; try { r = await call('run', { mode: run.mode || 0, seed: run.seed, log: run.log, challenge: run.challenge || null }); }
     catch (e) { if (!e.status || e.status === 429 || e.status >= 500 || e.status === 401) break; r = { error: e.message }; }
     write('g.runs', pending().filter(x => x.id !== run.id)); results.set(run.id, r);
   }
   return results;
 }
-export const makeChallenge = run => call('challenge', { seed: run.seed, log: run.log });
+export const makeChallenge = run => call('challenge', { mode: run.mode || 0, seed: run.seed, log: run.log });

@@ -11,10 +11,10 @@ namespace FruitStore.Services;
 public record GameScore(int Rank, string Name, int Score, bool Me, string? Note = null);
 
 /// <summary>One player's best round of a week, as the admin sees it.</summary>
-public record GameEntry(int Rank, string UserId, string Name, string? Email, int Score, int Served, int Rounds, double TapsPerSecond, DateTime PlayedAt)
+public record GameEntry(int Rank, string UserId, string Name, string? Email, int Score, int Served, int Rounds, double TapsPerSecond, DateTime PlayedAt, GameMode Mode = GameMode.Quick)
 {
     /// <summary>Faster than people normally tap for minutes on end: worth a look before giving a prize.</summary>
-    public bool Suspicious => TapsPerSecond > 4.5;
+    public bool Suspicious => TapsPerSecond > (Mode == GameMode.Shop ? 2 : 4.5);
 }
 
 public record GameAccessState(bool CanPlay, string? Reason, GameSettings Settings);
@@ -48,6 +48,22 @@ public class GameService(AppDbContext db, IAdminNotificationService notifier, St
         _ => $"توصيل مجاني على {orders} أوردر"
     };
 
+    /// <summary>What a score is counted in.</summary>
+    public static string Unit(GameMode mode) => mode == GameMode.Shop ? "جنيه" : "نقطة";
+    public static string ModeName(GameMode mode) => mode == GameMode.Shop ? "إدارة المحل" : "الوردية السريعة";
+
+    /// <summary>
+    /// Moves the prizes to the other game. When people already played for them this week, the week ends by the
+    /// rules it started with and the change waits for Saturday.
+    /// </summary>
+    public async Task SetPrizeModeAsync(GameSettings s, GameMode mode)
+    {
+        if (mode == s.PrizeMode) return;
+        if (s.PrizeFrom > ThisWeek) s.PrizeFrom = null; // takes back a change that hadn't started
+        else s.PrizeFrom = await Counted(ThisWeek, s.PrizeModeFor(ThisWeek)).AnyAsync() ? ThisWeek.AddDays(7) : ThisWeek;
+        s.PrizeMode = mode;
+    }
+
     // ── Who may play ────────────────────────────────
     public async Task<GameAccessState> AccessAsync(string? userId, bool isAdmin)
     {
@@ -59,9 +75,16 @@ public class GameService(AppDbContext db, IAdminNotificationService notifier, St
     }
 
     // ── Rounds ──────────────────────────────────────
-    public async Task<(GameRun? Run, string? Error)> SubmitAsync(string userId, uint seed, int[] log, GameChallenge? challenge)
+    private static (int Score, int Served, int Ticks, int Taps)? Replay(GameMode mode, uint seed, int[] log) => mode switch
     {
-        if (GameSim.Replay(seed, log) is not { Score: > 0 } sim) return (null, "الدور ده ما اتحسبش.");
+        GameMode.Quick => GameSim.Replay(seed, log) is { } q ? (q.Score, q.Served, q.Tick, log.Length / 2) : null,
+        GameMode.Shop => ShopSim.Replay(seed, log) is { } s ? (s.Score, s.Served, s.Tick, s.Acts) : null,
+        _ => null
+    };
+
+    public async Task<(GameRun? Run, string? Error)> SubmitAsync(string userId, GameMode mode, uint seed, int[] log, GameChallenge? challenge)
+    {
+        if (Replay(mode, seed, log) is not { Score: > 0 } sim) return (null, "الدور ده ما اتحسبش.");
 
         var bytes = new byte[4 + log.Length * 4];
         BinaryPrimitives.WriteUInt32LittleEndian(bytes, seed);
@@ -74,8 +97,8 @@ public class GameService(AppDbContext db, IAdminNotificationService notifier, St
 
         var run = new GameRun
         {
-            UserId = userId, ChallengeId = challengeId, Week = ThisWeek, Hash = hash,
-            Score = sim.Score, Served = sim.Served, Ticks = sim.Tick, Taps = log.Length / 2
+            Mode = mode, UserId = userId, ChallengeId = challengeId, Week = ThisWeek, Hash = hash,
+            Score = sim.Score, Served = sim.Served, Ticks = sim.Ticks, Taps = sim.Taps
         };
         db.GameRuns.Add(run);
         try { await db.SaveChangesAsync(); }
@@ -101,8 +124,8 @@ public class GameService(AppDbContext db, IAdminNotificationService notifier, St
 
     // ── Boards ──────────────────────────────────────
     // Admins, blocked accounts and excluded rounds never take a place.
-    private IQueryable<GameRun> Counted(DateTime? week) =>
-        db.GameRuns.AsNoTracking().Where(r => r.ChallengeId == null && !r.Excluded && (week == null || r.Week == week)
+    private IQueryable<GameRun> Counted(DateTime? week, GameMode mode) =>
+        db.GameRuns.AsNoTracking().Where(r => r.Mode == mode && r.ChallengeId == null && !r.Excluded && (week == null || r.Week == week)
             && !db.GameAccess.Any(a => a.UserId == r.UserId && !a.Allowed)
             && (r.User.LockoutEnd == null || r.User.LockoutEnd < DateTimeOffset.UtcNow)
             && !db.UserRoles.Any(ur => ur.UserId == r.UserId && db.Roles.Any(x => x.Id == ur.RoleId && x.Name == "Admin")));
@@ -111,18 +134,18 @@ public class GameService(AppDbContext db, IAdminNotificationService notifier, St
         string.IsNullOrWhiteSpace(first) ? "لاعب" : string.IsNullOrWhiteSpace(last) ? first.Trim() : $"{first.Trim()} {last.Trim()[0]}.";
 
     /// <summary>Each player's best round. Equal scores: whoever got there first is ahead.</summary>
-    private IQueryable<GameRun> BestOf(DateTime? week) => Counted(week).Where(r => !db.GameRuns.Any(o =>
-        o.UserId == r.UserId && o.ChallengeId == null && !o.Excluded && (week == null || o.Week == week)
+    private IQueryable<GameRun> BestOf(DateTime? week, GameMode mode) => Counted(week, mode).Where(r => !db.GameRuns.Any(o =>
+        o.UserId == r.UserId && o.Mode == mode && o.ChallengeId == null && !o.Excluded && (week == null || o.Week == week)
         && (o.Score > r.Score || (o.Score == r.Score && o.Id < r.Id))));
 
-    public async Task<(List<GameScore> Rows, GameScore? Me)> BoardAsync(DateTime? week, string? me, int count = 50)
+    public async Task<(List<GameScore> Rows, GameScore? Me)> BoardAsync(GameMode mode, DateTime? week, string? me, int count = 50)
     {
-        var top = await BestOf(week).OrderByDescending(r => r.Score).ThenBy(r => r.Id).Take(count)
+        var top = await BestOf(week, mode).OrderByDescending(r => r.Score).ThenBy(r => r.Id).Take(count)
             .Select(r => new { r.UserId, r.Score, r.User.FirstName, r.User.LastName }).ToListAsync();
         var rows = top
             .Select((r, i) => new GameScore(i + 1, PublicName(r.FirstName, r.LastName), r.Score, r.UserId == me)).ToList();
         var mine = rows.FirstOrDefault(r => r.Me);
-        if (mine == null && me != null && await RankAsync(week, me) is { } rank)
+        if (mine == null && me != null && await RankAsync(mode, week, me) is { } rank)
         {
             var u = await db.Users.AsNoTracking().FirstAsync(x => x.Id == me);
             mine = new GameScore(rank.Rank, PublicName(u.FirstName, u.LastName), rank.Score, true);
@@ -131,24 +154,24 @@ public class GameService(AppDbContext db, IAdminNotificationService notifier, St
     }
 
     /// <summary>A player's place, best score, and how far the next player up is.</summary>
-    public async Task<(int Rank, int Score, int? ToNext)?> RankAsync(DateTime? week, string userId)
+    public async Task<(int Rank, int Score, int? ToNext)?> RankAsync(GameMode mode, DateTime? week, string userId)
     {
-        var mine = await BestOf(week).FirstOrDefaultAsync(r => r.UserId == userId);
+        var mine = await BestOf(week, mode).FirstOrDefaultAsync(r => r.UserId == userId);
         if (mine == null) return null;
-        var ahead = BestOf(week).Where(b => b.UserId != userId && (b.Score > mine.Score || (b.Score == mine.Score && b.Id < mine.Id)));
+        var ahead = BestOf(week, mode).Where(b => b.UserId != userId && (b.Score > mine.Score || (b.Score == mine.Score && b.Id < mine.Id)));
         var rank = await ahead.CountAsync() + 1;
         int? next = rank == 1 ? null : await ahead.MinAsync(b => b.Score) - mine.Score + 1;
         return (rank, mine.Score, next);
     }
 
-    public async Task<List<GameEntry>> EntriesAsync(DateTime week, int count = 20)
+    public async Task<List<GameEntry>> EntriesAsync(DateTime week, GameMode mode, int count = 20)
     {
-        var top = await BestOf(week).Include(r => r.User).OrderByDescending(r => r.Score).ThenBy(r => r.Id).Take(count).ToListAsync();
+        var top = await BestOf(week, mode).Include(r => r.User).OrderByDescending(r => r.Score).ThenBy(r => r.Id).Take(count).ToListAsync();
         var ids = top.Select(t => t.UserId).ToList();
-        var rounds = await Counted(week).Where(r => ids.Contains(r.UserId)).GroupBy(r => r.UserId)
+        var rounds = await Counted(week, mode).Where(r => ids.Contains(r.UserId)).GroupBy(r => r.UserId)
             .Select(g => new { g.Key, Count = g.Count() }).ToDictionaryAsync(g => g.Key, g => g.Count);
         return top.Select((r, i) => new GameEntry(i + 1, r.UserId, $"{r.User.FirstName} {r.User.LastName}".Trim(), r.User.Email, r.Score, r.Served, rounds[r.UserId],
-            Math.Round(r.Taps * 30.0 / Math.Max(1, r.Ticks), 1), r.CreatedAt)).ToList();
+            Math.Round(r.Taps * 30.0 / Math.Max(1, r.Ticks), 1), r.CreatedAt, mode)).ToList();
     }
 
     /// <summary>Takes a player's rounds of one week off the boards.</summary>
@@ -160,17 +183,17 @@ public class GameService(AppDbContext db, IAdminNotificationService notifier, St
         string.IsNullOrWhiteSpace(code) || code.Length > 12 ? Task.FromResult<GameChallenge?>(null)
             : db.GameChallenges.AsNoTracking().Include(c => c.User).FirstOrDefaultAsync(c => c.Code == code);
 
-    public async Task<(GameChallenge? Challenge, string? Error)> ChallengeAsync(string userId, uint seed, int[] log)
+    public async Task<(GameChallenge? Challenge, string? Error)> ChallengeAsync(string userId, GameMode mode, uint seed, int[] log)
     {
-        if (GameSim.Replay(seed, log) is not { Score: > 0 }) return (null, "الدور ده ما اتحسبش.");
-        var challenge = await db.GameChallenges.FirstOrDefaultAsync(c => c.UserId == userId && c.Seed == seed);
+        if (Replay(mode, seed, log) is not { Score: > 0 }) return (null, "الدور ده ما اتحسبش.");
+        var challenge = await db.GameChallenges.FirstOrDefaultAsync(c => c.UserId == userId && c.Seed == seed && c.Mode == mode);
         if (challenge == null)
         {
-            challenge = new GameChallenge { UserId = userId, Seed = seed, Code = RandomNumberGenerator.GetString("abcdefghjkmnpqrstuvwxyz23456789", 7) };
+            challenge = new GameChallenge { Mode = mode, UserId = userId, Seed = seed, Code = RandomNumberGenerator.GetString("abcdefghjkmnpqrstuvwxyz23456789", 7) };
             db.GameChallenges.Add(challenge);
             await db.SaveChangesAsync();
         }
-        var (_, error) = await SubmitAsync(userId, seed, log, challenge);
+        var (_, error) = await SubmitAsync(userId, mode, seed, log, challenge);
         return error == null ? (challenge, null) : (null, error);
     }
 
@@ -189,13 +212,17 @@ public class GameService(AppDbContext db, IAdminNotificationService notifier, St
 
     // ── Winners and prizes ──────────────────────────
     public async Task<bool> WaitingAsync(DateTime week) =>
-        week < ThisWeek && !await db.GameWinners.AnyAsync(w => w.Week == week) && await Counted(week).AnyAsync();
+        week < ThisWeek && !await db.GameWinners.AnyAsync(w => w.Week == week) && await Counted(week, (await SettingsAsync()).PrizeModeFor(week)).AnyAsync();
 
     /// <summary>Finished weeks of the last two months that nobody announced yet, oldest first.</summary>
     public async Task<List<DateTime>> WaitingWeeksAsync()
     {
         var from = ThisWeek.AddDays(-56);
-        var weeks = await Counted(null).Where(r => r.Week < ThisWeek && r.Week >= from && !db.GameWinners.Any(w => w.Week == r.Week)).Select(r => r.Week).Distinct().ToListAsync();
+        var s = await SettingsAsync();
+        var weeks = new List<DateTime>();
+        foreach (var mode in Enum.GetValues<GameMode>())
+            weeks.AddRange((await Counted(null, mode).Where(r => r.Week < ThisWeek && r.Week >= from && !db.GameWinners.Any(w => w.Week == r.Week)).Select(r => r.Week).Distinct().ToListAsync())
+                .Where(w => s.PrizeModeFor(w) == mode));
         return weeks.Order().ToList();
     }
 
@@ -204,14 +231,15 @@ public class GameService(AppDbContext db, IAdminNotificationService notifier, St
         week = week.Date;
         if (week >= ThisWeek) return "الأسبوع لسه ما خلصش.";
         if (await db.GameWinners.AnyAsync(w => w.Week == week)) return "فايزين الأسبوع ده اتعلنوا قبل كده.";
-        var top = await EntriesAsync(week, 3);
+        var s = await SettingsAsync();
+        var mode = s.PrizeModeFor(week);
+        var top = await EntriesAsync(week, mode, 3);
         if (top.Count == 0) return "محدش لعب في الأسبوع ده.";
 
-        var s = await SettingsAsync();
         var now = DateTime.UtcNow;
         var winners = top.Select(t => new GameWinner
         {
-            Week = week, Rank = t.Rank, UserId = t.UserId, Score = t.Score,
+            Week = week, Mode = mode, Rank = t.Rank, UserId = t.UserId, Score = t.Score,
             Orders = s.Rewards ? s.PrizeFor(t.Rank) : GameSettings.NoPrize, ValidFrom = now, ValidUntil = now.AddDays(s.RewardDays)
         }).ToList();
         db.GameWinners.AddRange(winners);
@@ -234,6 +262,7 @@ public class GameService(AppDbContext db, IAdminNotificationService notifier, St
         return all.Where(w => w.Week == all[0].Week)
             .Select(w => new GameScore(w.Rank, PublicName(w.User.FirstName, w.User.LastName), w.Score, w.UserId == me, PrizeText(w.Orders, Days(w)))).ToList();
     }
+    public Task<GameMode> LastWinnersModeAsync() => db.GameWinners.AsNoTracking().OrderByDescending(w => w.Week).Select(w => w.Mode).FirstOrDefaultAsync();
     public static int Days(GameWinner w) => (int)Math.Round((w.ValidUntil - w.ValidFrom).TotalDays);
 
     private IQueryable<GameWinner> Usable(string userId)

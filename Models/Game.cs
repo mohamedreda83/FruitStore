@@ -2,6 +2,9 @@ using System.ComponentModel.DataAnnotations;
 
 namespace FruitStore.Models;
 
+/// <summary>The two games: serving orders against the clock, and running the shop for a week.</summary>
+public enum GameMode : byte { Quick = 0, Shop = 1 }
+
 /// <summary>The admin's switches for the game. One row.</summary>
 public class GameSettings
 {
@@ -12,6 +15,8 @@ public class GameSettings
     /// <summary>Playing for the weekly and all-time boards.</summary>
     public bool PublicPlay { get; set; } = true;
     public bool FriendsPlay { get; set; } = true;
+    public bool QuickPlay { get; set; } = true;
+    public bool ShopPlay { get; set; } = true;
     public bool ShowBoard { get; set; } = true;
     public bool Rewards { get; set; } = true;
     [MaxLength(200)] public string? ClosedMessage { get; set; }
@@ -21,6 +26,11 @@ public class GameSettings
     public int Prize2 { get; set; } = 2;
     public int Prize3 { get; set; } = 1;
     public int RewardDays { get; set; } = 7;
+
+    /// <summary>The game whose board wins the prizes, from the week in PrizeFrom on; the other one before it.</summary>
+    public GameMode PrizeMode { get; set; }
+    public DateTime? PrizeFrom { get; set; }
+    public GameMode PrizeModeFor(DateTime week) => PrizeFrom is { } from && week < from ? (PrizeMode == GameMode.Quick ? GameMode.Shop : GameMode.Quick) : PrizeMode;
 
     /// <summary>The last finished week the admins were reminded about.</summary>
     public DateTime? RemindedWeek { get; set; }
@@ -41,6 +51,7 @@ public class GameAccess
 public class GameRun
 {
     public int Id { get; set; }
+    public GameMode Mode { get; set; }
     [MaxLength(450)] public string UserId { get; set; } = string.Empty;
     /// <summary>Null for a public round; a round against friends counts only inside its challenge.</summary>
     public int? ChallengeId { get; set; }
@@ -64,6 +75,7 @@ public class GameRun
 public class GameChallenge
 {
     public int Id { get; set; }
+    public GameMode Mode { get; set; }
     [MaxLength(12)] public string Code { get; set; } = string.Empty;
     [MaxLength(450)] public string UserId { get; set; } = string.Empty;
     public long Seed { get; set; }
@@ -77,6 +89,7 @@ public class GameWinner
 {
     public int Id { get; set; }
     public DateTime Week { get; set; }
+    public GameMode Mode { get; set; }
     public int Rank { get; set; }
     [MaxLength(450)] public string UserId { get; set; } = string.Empty;
     public int Score { get; set; }

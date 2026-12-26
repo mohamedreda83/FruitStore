@@ -96,8 +96,8 @@ Base URL: `https://<site>/api/admin` (Swagger: `https://<site>/swagger`).
 | POST | `/support/{id}/close` | |
 
 ### Game
-| GET | `/game` | `settings, waiting[] (أسابيع مستنية الإعلان), current {week, name, top[]}, players, rounds, winners[], rules[]` |
-| PUT | `/game/settings` | `open, publicPlay, friendsPlay, showBoard, rewards, closedMessage, prize1..3 (0 = مفيش، -1 = كل الأوردرات), rewardDays` |
+| GET | `/game` | `settings, waiting[] (أسابيع مستنية الإعلان), current {week, name, top[], mode}, other (ترتيب اللعبة التانية), players, rounds, winners[], rules[]` |
+| PUT | `/game/settings` | `open, publicPlay, friendsPlay, showBoard, rewards, closedMessage, prize1..3 (0 = مفيش، -1 = كل الأوردرات), rewardDays, quickPlay, shopPlay, prizeMode (اللعبة اللي عليها الجوايز؛ لو حد لعب الأسبوع ده بيبدأ من السبت الجاي)` |
 | POST | `/game/announce` | `{week}`، 409 لو الأسبوع ما خلصش أو اتعلن قبل كده |
 | POST | `/game/exclude` | `{week, userId}` يشيل لاعب من ترتيب الأسبوع |
 | GET | `/game/players?search=` | |
