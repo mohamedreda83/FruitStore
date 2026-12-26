@@ -29,6 +29,12 @@ void main() {
     expect(nextStep({'deliveryType': 'Delivery', 'status': 'Cancelled'}), isNull);
   });
 
+  test('an order only moves forward', () {
+    expect(laterSteps({'deliveryType': 'Pickup', 'status': 'Pending'}), ['Preparing', 'ReadyForPickup', 'Completed']);
+    expect(laterSteps({'deliveryType': 'Delivery', 'status': 'Completed'}), isEmpty);
+    expect(laterSteps({'deliveryType': 'Delivery', 'status': 'Cancelled'}), isEmpty);
+  });
+
   test('a transfer must be confirmed before the next step', () {
     expect(nextStep({'deliveryType': 'Pickup', 'status': 'Pending', 'paymentMethod': 'Wallet', 'paymentStatus': 'AwaitingReview'}), isNull);
     expect(nextStep({'deliveryType': 'Pickup', 'status': 'Pending', 'payment': {'method': 'Wallet', 'status': 'Confirmed'}}), 'Preparing');

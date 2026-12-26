@@ -136,9 +136,9 @@ class _FormState extends State<_Form> {
           onChanged: (v) => setState(() => free = v)),
       if (free) ...[
         Row(children: [
-          Expanded(child: DateField(label: 'من يوم', value: freeStart, onChanged: (d) => setState(() => freeStart = d))),
+          Expanded(child: DateField(label: 'من', value: freeStart, onChanged: (d) => setState(() => freeStart = d))),
           const SizedBox(width: 10),
-          Expanded(child: DateField(label: 'لحد يوم', value: freeEnd, endOfDay: true, onChanged: (d) => setState(() => freeEnd = d))),
+          Expanded(child: DateField(label: 'لحد', value: freeEnd, endOfDay: true, onChanged: (d) => setState(() => freeEnd = d))),
         ]),
         const Padding(
             padding: EdgeInsets.only(top: 6), child: Text('من غير تواريخ يفضل شغّال لحد ما توقفه.', style: TextStyle(color: kMuted, fontSize: 13))),

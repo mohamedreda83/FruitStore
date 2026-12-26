@@ -4,14 +4,19 @@ import '../nav.dart';
 import '../ui.dart';
 import 'orders.dart';
 import 'products.dart';
+import 'support.dart';
 
 class DashboardPage extends StatelessWidget {
   const DashboardPage({super.key});
 
   Future<dynamic> _load() async {
-    final r = await Api.i.get('/dashboard') as Map;
-    unread.value = n(r['unreadNotifications']).toInt();
-    return r;
+    final r = await Future.wait([
+      Api.i.get('/dashboard'),
+      Api.i.get('/orders', {'paymentReview': true, 'pageSize': 1}),
+    ]);
+    final m = r[0] as Map;
+    unread.value = n(m['unreadNotifications']).toInt();
+    return {...m, 'transfers': (r[1] as Map)['totalCount']};
   }
 
   @override
@@ -23,6 +28,8 @@ class DashboardPage extends StatelessWidget {
           final recent = (m['recentOrders'] as List?) ?? [];
           final low = (m['lowStockProducts'] as List?) ?? [];
           final pending = n(m['pendingOrders']).toInt();
+          final transfers = n(m['transfers']).toInt();
+          final messages = n(m['newSupportMessages']).toInt();
 
           void orders(String status) => Navigator.push(
               context,
@@ -32,6 +39,17 @@ class DashboardPage extends StatelessWidget {
               context,
               MaterialPageRoute(
                   builder: (_) => Scaffold(appBar: AppBar(title: const Text('المنتجات')), body: ProductsPage(initialFilter: filter))));
+
+          Widget todo(IconData icon, String text, VoidCallback onTap) => Box(
+                color: kBrandSoft,
+                onTap: onTap,
+                child: Row(children: [
+                  Icon(icon, color: kBrand),
+                  const SizedBox(width: 12),
+                  Expanded(child: Text(text, style: const TextStyle(fontWeight: FontWeight.w700))),
+                  const Icon(Icons.chevron_right, color: kBrand),
+                ]),
+              );
 
           Widget stat(String t, String v, {VoidCallback? onTap}) => Expanded(
                 child: Box(
@@ -60,6 +78,11 @@ class DashboardPage extends StatelessWidget {
                     const Icon(Icons.chevron_right, color: Colors.white),
                   ]),
                 ),
+              if (transfers > 0)
+                todo(Icons.account_balance_wallet_outlined, 'تحويلات محتاجة مراجعة: $transfers', () => orders(transfersFilter)),
+              if (messages > 0)
+                todo(Icons.chat_bubble_outline, 'شكاوى وأسئلة جديدة: $messages',
+                    () => Navigator.push(context, MaterialPageRoute(builder: (_) => const SupportPage()))),
               Row(children: [
                 stat('مبيعات النهارده', money(m['todayRevenue'])),
                 const SizedBox(width: 10),

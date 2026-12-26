@@ -98,6 +98,7 @@ Base URL: `https://<site>/api/admin` (Swagger: `https://<site>/swagger`).
 ### Settings
 كل اللي تحت `/settings` محتاج باسورد الإعدادات: `POST /settings/unlock {password}` بيرجّع `token`، ابعته في الهيدر `X-Settings-Token`. صالح 15 دقيقة، وكل رد فيه توكن متجدد في نفس الهيدر. من غيره الرد 403 ومعاه `code: settings_locked`.
 
+| POST | `/settings/password` | `current, new, confirm`. بيغيّر باسورد الإعدادات، والرد فيه `token` جديد لأن القديم بيتلغي |
 | GET / PUT | `/settings/payment` | `enabled, number, holder, instaPay`. الرقم اللي العملاء بيحوّلوا عليه |
 | GET / PUT | `/settings/email` | `enabled, host, port(587/465/2525), user, password?, senderName, notifyEmail?`. الباسورد مش بيرجع أبداً |
 | POST | `/settings/email/test` | رسالة تجربة |

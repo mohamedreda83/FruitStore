@@ -47,7 +47,7 @@ class CouponsPage extends StatelessWidget {
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text('${k['code']}', style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 17)),
-            Text('اتستخدم ${k['usedCount'] ?? 0} من ${k['maxUsageCount']}  •  ${exp == null ? 'من غير تاريخ انتهاء' : 'لحد ${fmtDay(exp)}'}',
+            Text('اتستخدم ${k['usedCount'] ?? 0} من ${k['maxUsageCount']}  •  ${exp == null ? 'من غير تاريخ انتهاء' : 'لحد ${fmtDate(k['expirationDate'])}'}',
                 style: const TextStyle(color: kMuted, fontSize: 13)),
           ]),
         ),
@@ -135,7 +135,7 @@ class _CouponFormState extends State<CouponForm> {
           const SizedBox(height: 12),
           TextField(controller: maxUse, keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'يتستخدم كام مرة *')),
           const SizedBox(height: 12),
-          DateField(label: 'آخر يوم (اختياري)', value: exp, endOfDay: true, onChanged: (d) => setState(() => exp = d)),
+          DateField(label: 'ينتهي في (اختياري)', value: exp, endOfDay: true, onChanged: (d) => setState(() => exp = d)),
           SwitchListTile(contentPadding: EdgeInsets.zero, value: active, title: const Text('شغّال'), onChanged: (v) => setState(() => active = v)),
           const SizedBox(height: 12),
           SaveButton(busy: busy, onPressed: save),

@@ -4,9 +4,11 @@
 
 ## البناء
 
-1. ثبّت Flutter (الإصدار المستقر) و JDK 17.
-2. نزّل `google-services.json` من مشروع Firebase وحطه في `android/app/` (متشال من Git).
-3. شغّل:
+على ويندوز: دوس دبل كليك على `BUILD-APK.bat`. الملف هيطلع في `release/`.
+
+السكريبت بينزّل الناقص بس (Flutter 3.38.10 و JDK 17 و Git وأدوات أندرويد) من المواقع الرسمية في `<drive>:\alfkhany-tools`، وبيتأكد من كل ملف قبل ما يستخدمه. محتاج `google-services.json` في `android/app/` (متشال من Git).
+
+من غير السكريبت، بنفس إصدار Flutter:
 
 ```powershell
 flutter pub get
@@ -18,5 +20,4 @@ flutter build apk --release
 
 ## التوقيع
 
-اعمل `android/key.properties` (متشال من Git) فيه `storeFile` و `storePassword` و `keyAlias` و `keyPassword`.
-من غيره التطبيق بيتوقّع بمفتاح التجربة. لو المفتاح اتغيّر لازم النسخة القديمة تتمسح من الموبايل قبل تثبيت الجديدة.
+أول تشغيل للسكريبت بيعمل مفتاح توقيع في `Documents\alfkhany-app-key` وبيستخدمه كل مرة. احتفظ بنسخة منه: من غيره مش هتعرف تنزّل تحديث فوق النسخة اللي على الموبايل.

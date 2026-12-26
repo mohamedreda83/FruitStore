@@ -73,6 +73,7 @@ class _SettingsHomePageState extends State<SettingsHomePage> {
                 item(Icons.account_balance_wallet_outlined, 'الدفع بالمحفظة', 'الرقم اللي العملاء بيحوّلوا عليه', const WalletSettingsPage()),
                 item(Icons.mail_outline, 'الإيميل', 'الحساب اللي بيبعت للعملاء', const EmailSettingsPage()),
                 item(Icons.auto_awesome_outlined, 'المساعد الذكي', 'مفتاح OpenRouter والموديل', const AiSettingsPage()),
+                item(Icons.key_outlined, 'باسورد الإعدادات', 'غيّر الباسورد اللي بيفتح الصفحة دي', const SettingsPasswordPage()),
               ]
             : [
                 const Text('اكتب باسورد الإعدادات. ده غير باسورد حسابك.', style: TextStyle(color: kMuted, height: 1.6)),
@@ -91,6 +92,60 @@ class _SettingsHomePageState extends State<SettingsHomePage> {
       ),
     );
   }
+}
+
+class SettingsPasswordPage extends StatefulWidget {
+  const SettingsPasswordPage({super.key});
+  @override
+  State<SettingsPasswordPage> createState() => _SettingsPasswordPageState();
+}
+
+class _SettingsPasswordPageState extends State<SettingsPasswordPage> {
+  final current = TextEditingController(), fresh = TextEditingController(), again = TextEditingController();
+  bool busy = false;
+
+  @override
+  void dispose() {
+    for (final c in [current, fresh, again]) {
+      c.dispose();
+    }
+    super.dispose();
+  }
+
+  Future<void> save() async {
+    if (current.text.isEmpty) return toast(context, 'اكتب الباسورد الحالي');
+    if (fresh.text.length < 8) return toast(context, 'الباسورد الجديد 8 حروف على الأقل');
+    if (fresh.text != again.text) return toast(context, 'الباسوردين مش زي بعض');
+    setState(() => busy = true);
+    final ok = await guard(context, () => Api.i.changeSettingsPassword(current.text, fresh.text), ok: 'باسورد الإعدادات اتغيّر');
+    if (!mounted) return;
+    setState(() => busy = false);
+    if (ok) Navigator.pop(context);
+  }
+
+  Widget field(TextEditingController c, String label) => Padding(
+        padding: const EdgeInsets.only(bottom: 12),
+        child: TextField(
+            controller: c,
+            obscureText: true,
+            autocorrect: false,
+            enableSuggestions: false,
+            textDirection: TextDirection.ltr,
+            decoration: InputDecoration(labelText: label)),
+      );
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+        appBar: AppBar(title: const Text('باسورد الإعدادات')),
+        body: ListView(padding: const EdgeInsets.all(16), children: [
+          field(current, 'الباسورد الحالي'),
+          field(fresh, 'الباسورد الجديد'),
+          field(again, 'اكتبه تاني'),
+          const Text('الباسورد ده بيفتح الإعدادات من الموقع ومن التطبيق.', style: TextStyle(color: kMuted)),
+          const SizedBox(height: 16),
+          SaveButton(busy: busy, onPressed: save),
+        ]),
+      );
 }
 
 class EmailSettingsPage extends StatelessWidget {

@@ -109,10 +109,11 @@ num? parseNum(String s) {
 
 String _two(int x) => x.toString().padLeft(2, '0');
 String fmtDay(DateTime? d) => d == null ? '' : '${d.year}/${_two(d.month)}/${_two(d.day)}';
+String fmtTime(DateTime? d) => d == null ? '' : '${_two(d.hour)}:${_two(d.minute)}';
 DateTime? parseDate(dynamic s) => DateTime.tryParse('$s')?.toLocal();
 String fmtDate(dynamic s) {
   final d = parseDate(s);
-  return d == null ? '' : '${fmtDay(d)}  ${_two(d.hour)}:${_two(d.minute)}';
+  return d == null ? '' : '${fmtDay(d)}  ${fmtTime(d)}';
 }
 
 String ago(dynamic s) {
@@ -217,22 +218,28 @@ class SaveButton extends StatelessWidget {
       );
 }
 
-/// زرار اختيار يوم، ومعاه زرار مسح لو التاريخ اختياري.
+/// زرار اختيار يوم وساعة، ومعاه زرار مسح لو التاريخ اختياري.
 class DateField extends StatelessWidget {
   final String label;
   final DateTime? value;
   final ValueChanged<DateTime?> onChanged;
 
-  /// تاريخ النهاية بيشمل اليوم المختار كله
+  /// تاريخ النهاية بيبدأ على آخر دقيقة في اليوم، يعني اليوم كله داخل
   final bool endOfDay;
   const DateField({super.key, required this.label, required this.value, required this.onChanged, this.endOfDay = false});
   @override
   Widget build(BuildContext context) => InkWell(
         borderRadius: BorderRadius.circular(14),
         onTap: () async {
+          final old = value;
           final d = await showDatePicker(
-              context: context, initialDate: value ?? DateTime.now(), firstDate: DateTime(2020), lastDate: DateTime(2100));
-          if (d != null) onChanged(endOfDay ? DateTime(d.year, d.month, d.day, 23, 59, 59) : d);
+              context: context, initialDate: old ?? DateTime.now(), firstDate: DateTime(2020), lastDate: DateTime(2100));
+          if (d == null || !context.mounted) return;
+          final start = old != null
+              ? TimeOfDay.fromDateTime(old)
+              : (endOfDay ? const TimeOfDay(hour: 23, minute: 59) : const TimeOfDay(hour: 0, minute: 0));
+          final t = await showTimePicker(context: context, initialTime: start, helpText: 'الساعة') ?? start;
+          onChanged(DateTime(d.year, d.month, d.day, t.hour, t.minute, endOfDay ? 59 : 0));
         },
         child: InputDecorator(
           isEmpty: value == null,
@@ -242,7 +249,7 @@ class DateField extends StatelessWidget {
                 ? const Icon(Icons.event_outlined)
                 : IconButton(tooltip: 'مسح التاريخ', icon: const Icon(Icons.close), onPressed: () => onChanged(null)),
           ),
-          child: value == null ? null : Text(fmtDay(value)),
+          child: value == null ? null : Text('${fmtDay(value)}\n${fmtTime(value)}'),
         ),
       );
 }

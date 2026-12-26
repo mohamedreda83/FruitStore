@@ -269,6 +269,7 @@ class _ProductFormPageState extends State<ProductFormPage> {
     final pr = parseNum(price.text);
     final st = parseNum(stock.text);
     if (name.text.trim().isEmpty) return toast(context, 'اسم المنتج مطلوب');
+    if (cat.text.trim().isEmpty) return toast(context, 'اكتب التصنيف أو اختاره');
     if (pr == null || pr <= 0) return toast(context, 'السعر لازم يكون أكبر من صفر');
     if (st == null || st < 0) return toast(context, 'اكتب كمية المخزون');
     if (((st * 1000) - (st * 1000).round()).abs() > 1e-6) return toast(context, 'المخزون بحد أقصى 3 أرقام بعد الفاصلة');
@@ -306,6 +307,18 @@ class _ProductFormPageState extends State<ProductFormPage> {
         await Api.i.post('/products', f);
       }
     }, ok: 'تم الحفظ');
+    if (!mounted) return;
+    setState(() => busy = false);
+    if (ok) {
+      refreshAll();
+      Navigator.pop(context);
+    }
+  }
+
+  Future<void> delete() async {
+    if (!await confirm(context, 'حذف «${p['name']}»؟\nهيختفي من المتجر، والطلبات القديمة هتفضل زي ما هي.', yes: 'حذف', danger: true) || !mounted) return;
+    setState(() => busy = true);
+    final ok = await guard(context, () => Api.i.delete('/products/${p['id']}'), ok: 'تم الحذف');
     if (!mounted) return;
     setState(() => busy = false);
     if (ok) {
@@ -367,7 +380,10 @@ class _ProductFormPageState extends State<ProductFormPage> {
   Widget build(BuildContext context) {
     final imgs = ((p['images'] as List?) ?? []).map((e) => Map<String, dynamic>.from(e as Map)).toList();
     return Scaffold(
-      appBar: AppBar(title: Text(edit ? 'تعديل منتج' : 'منتج جديد')),
+      appBar: AppBar(title: Text(edit ? 'تعديل منتج' : 'منتج جديد'), actions: [
+        if (edit && p['isActive'] == true)
+          IconButton(tooltip: 'حذف المنتج', icon: const Icon(Icons.delete_outline, color: kBad), onPressed: busy ? null : delete),
+      ]),
       body: ListView(padding: const EdgeInsets.all(16), children: [
         TextField(controller: name, decoration: const InputDecoration(labelText: 'اسم المنتج *')),
         const SizedBox(height: 10),
@@ -379,7 +395,7 @@ class _ProductFormPageState extends State<ProductFormPage> {
           Expanded(child: TextField(controller: stock, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: const InputDecoration(labelText: 'المخزون *'))),
         ]),
         const SizedBox(height: 10),
-        TextField(controller: cat, onChanged: (_) => setState(() {}), decoration: const InputDecoration(labelText: 'التصنيف')),
+        TextField(controller: cat, onChanged: (_) => setState(() {}), decoration: const InputDecoration(labelText: 'التصنيف *')),
         if (cats.isNotEmpty) suggestions(cats, cat),
         const SizedBox(height: 10),
         TextField(controller: unit, onChanged: (_) => setState(() {}), decoration: const InputDecoration(labelText: 'بيتباع بـ')),
@@ -392,9 +408,9 @@ class _ProductFormPageState extends State<ProductFormPage> {
             decoration: const InputDecoration(labelText: 'سعر العرض', helperText: 'سيبها فاضية لو مفيش عرض')),
         const SizedBox(height: 10),
         Row(children: [
-          Expanded(child: DateField(label: 'من يوم', value: offerStart, onChanged: (d) => setState(() => offerStart = d))),
+          Expanded(child: DateField(label: 'من', value: offerStart, onChanged: (d) => setState(() => offerStart = d))),
           const SizedBox(width: 10),
-          Expanded(child: DateField(label: 'لحد يوم', value: offerEnd, endOfDay: true, onChanged: (d) => setState(() => offerEnd = d))),
+          Expanded(child: DateField(label: 'لحد', value: offerEnd, endOfDay: true, onChanged: (d) => setState(() => offerEnd = d))),
         ]),
         const Divider(height: 28),
         Row(children: [

@@ -18,10 +18,16 @@ bool paymentWaiting(Map o) {
 }
 
 String? nextStep(Map o) {
-  if (paymentWaiting(o)) return null;
+  final later = laterSteps(o);
+  return later.isEmpty ? null : later.first;
+}
+
+/// الطلب بيمشي لقدام بس، زي لوحة الإدارة على الموقع.
+List<String> laterSteps(Map o) {
+  if (paymentWaiting(o)) return const [];
   final steps = orderSteps(o['deliveryType']);
   final i = steps.indexOf('${o['status']}');
-  return i >= 0 && i < steps.length - 1 ? steps[i + 1] : null;
+  return i < 0 ? const [] : steps.sublist(i + 1);
 }
 
 const _nextLabel = {
@@ -37,7 +43,7 @@ Future<bool> setOrderStatus(BuildContext c, dynamic id, String status) async {
   return ok;
 }
 
-const _transfers = 'transfers';
+const transfersFilter = 'transfers';
 
 class OrdersPage extends StatefulWidget {
   final String initialStatus;
@@ -53,11 +59,11 @@ class _OrdersPageState extends State<OrdersPage> {
   @override
   Widget build(BuildContext context) => Column(children: [
         SearchBox(hint: 'رقم الطلب أو اسم العميل أو الموبايل', onSearch: (v) => setState(() => search = v)),
-        ChipsRow(options: const {'': 'الكل', _transfers: 'تحويلات للمراجعة', ...statusAr}, value: status, onChanged: (v) => setState(() => status = v)),
+        ChipsRow(options: const {'': 'الكل', transfersFilter: 'تحويلات للمراجعة', ...statusAr}, value: status, onChanged: (v) => setState(() => status = v)),
         Expanded(
           child: PagedView(
             path: '/orders',
-            params: {if (status == _transfers) 'paymentReview': true else 'status': status, 'search': search},
+            params: {if (status == transfersFilter) 'paymentReview': true else 'status': status, 'search': search},
             emptyText: 'مفيش طلبات هنا',
             builder: (c, o) => OrderTile(o),
           ),
@@ -232,18 +238,17 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
       builder: (c) => SafeArea(
         child: SingleChildScrollView(
           child: Column(mainAxisSize: MainAxisSize.min, children: [
-            for (final s in statusAr.keys)
+            for (final s in laterSteps(m))
               ListTile(
                 leading: Icon(Icons.circle, color: statusColor(s), size: 14),
                 title: Text(statusAr[s]!),
-                trailing: s == m['status'] ? const Icon(Icons.check, color: kGood) : null,
                 onTap: () => Navigator.pop(c, s),
               ),
           ]),
         ),
       ),
     );
-    if (s != null && s != m['status'] && mounted) await change(m, s);
+    if (s != null && mounted) await change(m, s);
   }
 
   @override
@@ -262,7 +267,8 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
                 .map((k) => '${address[k] ?? ''}'.trim())
                 .where((v) => v.isNotEmpty)
                 .join('، ');
-            final cancelled = m['status'] == 'Cancelled';
+            final open = m['status'] != 'Cancelled' && m['status'] != 'Completed';
+            final more = laterSteps(m).length > 1;
             final next = nextStep(m);
             final coupon = '${m['couponCode'] ?? ''}';
 
@@ -288,11 +294,13 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
                       const SizedBox(height: 14),
                       SaveButton(busy: busy, onPressed: () => change(m, next), label: _nextLabel[next]!),
                     ],
-                    if (!cancelled) ...[
+                    if (open) ...[
                       const SizedBox(height: 8),
                       Row(children: [
-                        Expanded(child: OutlinedButton(onPressed: busy || paymentWaiting(m) ? null : () => pickStatus(m), child: const Text('حالة تانية'))),
-                        const SizedBox(width: 10),
+                        if (more) ...[
+                          Expanded(child: OutlinedButton(onPressed: busy ? null : () => pickStatus(m), child: const Text('حالة تانية'))),
+                          const SizedBox(width: 10),
+                        ],
                         Expanded(
                             child: OutlinedButton(
                                 style: OutlinedButton.styleFrom(foregroundColor: kBad),

@@ -139,6 +139,10 @@ class Api {
   Future<void> unlockSettings(String password) async =>
       settingsToken = (await dio.post('/settings/unlock', data: {'password': password})).data['token'] as String;
 
+  /// السيرفر بيلغي الفتح القديم ويرجّع واحد جديد.
+  Future<void> changeSettingsPassword(String current, String fresh) async =>
+      settingsToken = (await dio.post('/settings/password', data: {'current': current, 'new': fresh, 'confirm': fresh})).data['token'] as String;
+
   Future<dynamic> get(String p, [Map<String, dynamic>? q]) async => (await dio.get(p, queryParameters: q)).data;
   Future<dynamic> post(String p, [dynamic d]) async => (await dio.post(p, data: d)).data;
   Future<dynamic> put(String p, [dynamic d]) async => (await dio.put(p, data: d)).data;

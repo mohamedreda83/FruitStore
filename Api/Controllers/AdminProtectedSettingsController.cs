@@ -32,6 +32,16 @@ public class AdminProtectedSettingsController(
         return Ok(new { token = await integration.CreateTokenAsync(CurrentUserId!) });
     }
 
+    /// <summary>Change the settings password. Every earlier unlock stops working, so the answer carries a new token.</summary>
+    [HttpPost("password"), SettingsUnlocked, EnableRateLimiting("auth")]
+    public async Task<IActionResult> ChangePassword([FromBody] ChangeSettingsPasswordViewModel request)
+    {
+        if (!await integration.CheckPasswordAsync(request.Current))
+            return Problem(statusCode: 400, title: "باسورد الإعدادات الحالي مش صحيح.");
+        await integration.SetPasswordAsync(request.New);
+        return Ok(new { token = await integration.CreateTokenAsync(CurrentUserId!) });
+    }
+
     [HttpGet("email"), SettingsUnlocked]
     public async Task<EmailSettingsDto> GetEmail()
     {
