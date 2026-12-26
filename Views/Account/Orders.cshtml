@@ -5,6 +5,6 @@
     <div>
         <div class="page-head"><h1>طلباتي</h1></div>
         @if (Model.Any()) { <partial name="_OrderRows" model="Model" /> }
-        else { <div class="fs-empty"><img src="~/img/hero-crate.svg" alt="" /><h3>لسه ماطلبتش حاجة</h3><p>أول طلب ليك هيظهر هنا.</p><a asp-controller="Products" asp-action="Index" class="btn btn-success">ابدأ التسوق</a></div> }
+        else { <div class="fs-empty"><img src="~/img/empty-fruit.webp" alt="" width="420" height="300" /><h3>لسه ماطلبتش حاجة</h3><p>أول طلب ليك هيظهر هنا.</p><a asp-controller="Products" asp-action="Index" class="btn btn-success">ابدأ التسوق</a></div> }
     </div>
 </div></div>

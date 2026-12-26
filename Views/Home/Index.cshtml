@@ -3,52 +3,54 @@
 @{
     ViewData["Title"] = "";
     var settings   = await SettingsRepo.GetAsync();
-    var categories = Model.Select(p => p.Category).Where(c => !string.IsNullOrWhiteSpace(c)).Distinct().ToList();
+    var categories = (List<(string Name, string? Image)>)ViewBag.Categories;
     var guest      = User.Identity?.IsAuthenticated != true;
 }
-<section class="fs-hero">
-    <div class="container">
-        <div class="fs-hero-copy">
-            <h1>الفاكهة الطازة<br /><em>توصل لحد بيتك</em></h1>
-            <p>@settings.Slogan. اختار اللي نفسك فيه، حدد الكمية بالوزن أو بالمبلغ، وإحنا نجهزها ونوصلها.</p>
+<div class="container">
+    <form class="fs-search fs-home-search" role="search" method="get" asp-controller="Products" asp-action="Index">
+        <input type="search" name="search" placeholder="ابحث عن فاكهة" aria-label="بحث في المنتجات" maxlength="80" />
+        <button type="submit" aria-label="بحث"><i class="bi bi-search"></i></button>
+    </form>
+    <section class="fs-hero">
+        <div>
+            <h1>فاكهة طازة لحد باب بيتك</h1>
+            <p>اختار بالكيلو أو بالمبلغ اللي يناسبك، وإحنا نجهّزها ونوصّلهالك.</p>
             <div class="fs-hero-cta">
-                <a asp-controller="Products" asp-action="Index" class="btn btn-warning btn-lg"><i class="bi bi-basket2-fill"></i>اطلب دلوقتي</a>
-                <button type="button" class="btn btn-ghost-light btn-lg" data-ai-open><i class="bi bi-stars"></i>ساعدني أختار</button>
+                <a asp-controller="Products" asp-action="Index" class="btn btn-success btn-lg">اطلب دلوقتي</a>
+                <button type="button" class="btn btn-light btn-lg" data-ai-open>ساعدني أختار</button>
             </div>
         </div>
-        <img class="fs-hero-art" src="~/img/hero-crate.svg" alt="صندوق خشب مليان مانجو ورمان وبرتقال وعنب وتفاح وبطيخ" width="608" height="550" />
-    </div>
-</section>
+        <img class="fs-hero-art" src="~/img/hero-fruit.webp" srcset="/img/hero-fruit-640.webp 640w, /img/hero-fruit.webp 1120w" sizes="(max-width:991px) 330px, 600px" alt="تفاح وعنب وبرتقال وفراولة" width="1120" height="900" fetchpriority="high" />
+    </section>
 
-<div class="container">
-    <div class="fs-perks">
-        <div class="fs-perk"><i class="bi bi-truck"></i><div><b>توصيل لباب البيت</b><span>@(settings.IsFreeDeliveryActiveNow ? "مجاني لفترة محدودة" : $"بـ {settings.ShippingFee.Money()} جنيه للطلب")</span></div></div>
-        <div class="fs-perk"><i class="bi bi-cash-coin"></i><div><b>بالوزن أو بالمبلغ</b><span>اطلب بـ 50 جنيه مانجو، عادي</span></div></div>
-        <div class="fs-perk"><i class="bi bi-shop"></i><div><b>استلام من المحل</b><span>من غير رسوم توصيل</span></div></div>
-        <div class="fs-perk"><i class="bi bi-bell"></i><div><b>تابع طلبك</b><span>من التجهيز لحد التسليم</span></div></div>
-    </div>
+    @if (categories.Count > 1)
+    {
+        <nav class="fs-cats" aria-label="التصنيفات">
+            @foreach (var c in categories)
+            {
+                <a class="fs-cat" asp-controller="Products" asp-action="Index" asp-route-category="@c.Name">
+                    @if (c.Image != null) { <img src="@c.Image" alt="" loading="lazy" width="72" height="72" /> } else { <img class="ph" src="~/img/logo.svg" alt="" width="72" height="72" /> }
+                    <span>@c.Name</span>
+                </a>
+            }
+        </nav>
+    }
 </div>
 
 <section class="section">
     <div class="container">
         <div class="section-head">
-            <div><h2>طازة النهارده</h2><p>أحدث اللي وصل المحل، والأسعار محدثة أول بأول.</p></div>
-            @if (Model.Any()) { <a asp-controller="Products" asp-action="Index" class="btn btn-outline-success">كل المنتجات<i class="bi bi-arrow-left"></i></a> }
+            <h2>طازة النهارده</h2>
+            @if (Model.Any()) { <a asp-controller="Products" asp-action="Index" class="btn btn-outline-success">كل المنتجات</a> }
         </div>
         @if (Model.Any())
         {
-            @if (categories.Count > 1)
-            {
-                <div class="fs-chips mb-3">
-                    @foreach (var cat in categories) { <a asp-controller="Products" asp-action="Index" asp-route-category="@cat" class="fs-chip">@cat</a> }
-                </div>
-            }
             <div class="fs-grid">@foreach (var product in Model) { <partial name="_ProductCard" model="product" /> }</div>
         }
         else
         {
             <div class="fs-empty">
-                <img src="~/img/hero-crate.svg" alt="" />
+                <img src="~/img/empty-fruit.webp" alt="" width="420" height="300" />
                 <h3>بنرص الفاكهة على الرفوف</h3>
                 <p>المنتجات هتظهر هنا أول ما تتضاف. ارجعلنا قريب.</p>
                 @if (User.IsInRole("Admin")) { <a asp-controller="Admin" asp-action="CreateProduct" class="btn btn-success"><i class="bi bi-plus-lg"></i>أضف أول منتج</a> }
@@ -66,12 +68,12 @@
                 else { <h2>اعمل حسابك في دقيقة</h2> }
                 <p>اعمل حساب مجاني، احفظ عناوينك، وتابع كل طلباتك من مكان واحد.</p>
             </div>
-            <a asp-controller="Account" asp-action="Register" class="btn btn-lg">إنشاء حساب</a>
+            <a asp-controller="Account" asp-action="Register" class="btn btn-dark btn-lg">إنشاء حساب</a>
         </div>
     </div>
 }
 
-<section class="section">
+<section class="section pb-0">
     <div class="container">
         <div class="section-head"><h2>الطلب في 3 خطوات</h2></div>
         <ol class="fs-steps">
@@ -79,5 +81,11 @@
             <li><h3>حدد طريقة الاستلام</h3><p>توصيل لعنوانك، أو جهزها واستلمها بنفسك من المحل.</p></li>
             <li><h3>استلم وادفع</h3><p>تابع حالة الطلب، وادفع لما يوصلك.</p></li>
         </ol>
+        <div class="fs-perks mt-5">
+            <div class="fs-perk"><i class="bi bi-truck"></i><div><b>توصيل لباب البيت</b><span>@(settings.IsFreeDeliveryActiveNow ? "مجاني لفترة محدودة" : $"بـ {settings.ShippingFee.Money()} جنيه للطلب")</span></div></div>
+            <div class="fs-perk"><i class="bi bi-cash-coin"></i><div><b>بالوزن أو بالمبلغ</b><span>اطلب بـ 50 جنيه مانجو، عادي</span></div></div>
+            <div class="fs-perk"><i class="bi bi-shop"></i><div><b>استلام من المحل</b><span>من غير رسوم توصيل</span></div></div>
+            <div class="fs-perk"><i class="bi bi-bell"></i><div><b>تابع طلبك</b><span>من التجهيز لحد التسليم</span></div></div>
+        </div>
     </div>
 </section>

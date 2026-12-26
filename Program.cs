@@ -22,7 +22,6 @@ using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.AspNetCore.ResponseCompression;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
-using Microsoft.OpenApi.Models;
 using System.IO.Compression;
 using System.Threading.RateLimiting;
 
@@ -133,6 +132,12 @@ builder.Services.AddAntiforgery(options =>
 
 // Session for cart
 builder.Services.AddDistributedMemoryCache();
+builder.Services.AddHsts(options =>
+{
+    options.MaxAge = TimeSpan.FromDays(365);
+    options.IncludeSubDomains = false; // runasp.net is shared hosting
+});
+
 builder.Services.AddSession(options =>
 {
     options.IdleTimeout = TimeSpan.FromHours(2);
@@ -283,41 +288,10 @@ builder.Services
         };
     });
 
-builder.Services.AddEndpointsApiExplorer();
-builder.Services.AddSwaggerGen(c =>
+builder.Services.AddOpenApi(options =>
 {
-    c.SwaggerDoc("v1", new OpenApiInfo
-    {
-        Title = "FruitStore Admin API",
-        Version = "v1",
-        Description = "Admin back-office API used by the Flutter app. Login via POST /api/admin/auth/login, " +
-                      "then press Authorize and paste the token."
-    });
-    c.DocInclusionPredicate((_, api) =>
-        api.RelativePath?.StartsWith("api/", StringComparison.OrdinalIgnoreCase) == true);
-    c.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
-    {
-        Name = "Authorization",
-        Type = SecuritySchemeType.Http,
-        Scheme = "bearer",
-        BearerFormat = "JWT",
-        In = ParameterLocation.Header,
-        Description = "Paste only the token (Swagger adds the 'Bearer ' prefix)."
-    });
-    c.AddSecurityRequirement(new OpenApiSecurityRequirement
-    {
-        {
-            new OpenApiSecurityScheme
-            {
-                Reference = new OpenApiReference
-                {
-                    Type = ReferenceType.SecurityScheme,
-                    Id = "Bearer"
-                }
-            },
-            Array.Empty<string>()
-        }
-    });
+    options.ShouldInclude = api => api.RelativePath?.StartsWith("api/", StringComparison.OrdinalIgnoreCase) == true;
+    options.AddDocumentTransformer<BearerSecurityTransformer>();
 });
 
 // MVC — every state-changing action explicitly opts into
@@ -395,6 +369,11 @@ app.Use(async (context, next) =>
     // (needed by the "My Current Location" address picker) while still
     // blocking any third-party/embedded origin from requesting it — camera,
     // microphone and payment stay fully disabled since nothing here uses them.
+    headers["Cross-Origin-Opener-Policy"] = "same-origin-allow-popups";
+    headers["X-Permitted-Cross-Domain-Policies"] = "none";
+    // Admin data and tokens must not linger in a shared browser or proxy cache.
+    if (context.Request.Path.StartsWithSegments("/api") || context.Request.Path.StartsWithSegments("/Admin"))
+        headers.CacheControl = "no-store";
     headers["Permissions-Policy"] = "geolocation=(self), camera=(), microphone=(), payment=()";
     // Swagger UI (development only) ships its own inline scripts, so it is left out.
     if (!context.Request.Path.StartsWithSegments("/swagger"))
@@ -404,9 +383,10 @@ app.Use(async (context, next) =>
             // Inline scripts run only with this request's nonce; there is no 'unsafe-inline',
             // so injected markup or on* attributes can't execute.
             $"script-src 'self' 'nonce-{CspNonce.Get(context)}'; " +
-            "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net https://unpkg.com; " +
-            "font-src 'self' https://fonts.gstatic.com https://cdn.jsdelivr.net; " +
-            "img-src 'self' data: blob: https://*.tile.openstreetmap.org https://unpkg.com; " +
+            // Fonts, icons and libraries are all served from this site; only map tiles come from outside.
+            "style-src 'self' 'unsafe-inline'; " +
+            "font-src 'self'; " +
+            "img-src 'self' data: blob: https://*.tile.openstreetmap.org; " +
             "connect-src 'self' https://nominatim.openstreetmap.org; " +
             "frame-ancestors 'none'; " +
             "base-uri 'self'; " +
@@ -418,20 +398,42 @@ app.Use(async (context, next) =>
 });
 
 app.UseHttpsRedirection();
-app.UseStaticFiles();
 
 if (app.Environment.IsDevelopment())
 {
-    app.UseSwagger();
+    app.MapOpenApi().AllowAnonymous();
     app.UseSwaggerUI(c =>
     {
-        c.SwaggerEndpoint("/swagger/v1/swagger.json", "FruitStore Admin API v1");
+        c.SwaggerEndpoint("/openapi/v1.json", "FruitStore Admin API v1");
         c.DocumentTitle = "FruitStore Admin API";
         c.EnablePersistAuthorization();
     });
 }
 
+// Long browser caching, so moving between pages on a phone downloads nothing again. Safe because each
+// address changes with its content: ?v=<hash> on our files, a new GUID on uploads, a version bump on /lib.
+app.Use((context, next) =>
+{
+    var path = context.Request.Path;
+    var maxAge = context.Request.Query.ContainsKey("v") && (path.StartsWithSegments("/css") || path.StartsWithSegments("/js") || path.StartsWithSegments("/lib"))
+                 || path.StartsWithSegments("/images/products") || path.StartsWithSegments("/images/logos") ? "31536000, immutable"
+        : path.StartsWithSegments("/fonts") || path.StartsWithSegments("/lib") || path.StartsWithSegments("/img") ? "604800"
+        : null;
+    if (maxAge != null)
+        context.Response.OnStarting(() =>
+        {
+            if (context.Response.StatusCode is 200 or 304)
+                context.Response.Headers.CacheControl = $"public, max-age={maxAge}";
+            return Task.CompletedTask;
+        });
+    return next();
+});
+
 app.UseRouting();
+
+// Only for images uploaded while the site runs: the site's own files are matched above
+// and served by MapStaticAssets (compressed at build time, cached by content hash).
+app.UseStaticFiles();
 
 app.UseRateLimiter();
 
@@ -439,6 +441,8 @@ app.UseSession(); // Must be before UseAuthentication
 
 app.UseAuthentication();
 app.UseAuthorization();
+
+app.MapStaticAssets().DisableRateLimiting();
 
 // Error routes
 app.MapControllerRoute(

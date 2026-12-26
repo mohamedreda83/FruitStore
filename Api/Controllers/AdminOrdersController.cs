@@ -12,9 +12,11 @@ public class AdminOrdersController : AdminApiControllerBase
 {
     private readonly AppDbContext _context;
     private readonly IOrderRepository _orderRepo;
+    private readonly IWhatsAppMessageService _whatsApp;
 
-    public AdminOrdersController(AppDbContext context, IOrderRepository orderRepo)
+    public AdminOrdersController(AppDbContext context, IOrderRepository orderRepo, IWhatsAppMessageService whatsApp)
     {
+        _whatsApp = whatsApp;
         _context = context;
         _orderRepo = orderRepo;
     }
@@ -22,7 +24,7 @@ public class AdminOrdersController : AdminApiControllerBase
     /// <summary>Orders, newest first. The status filter is applied in the database (before paging).</summary>
     [HttpGet]
     public async Task<ActionResult<PagedResult<OrderListItemDto>>> List(
-        [FromQuery] string? status, [FromQuery] int page = 1, [FromQuery] int pageSize = 20)
+        [FromQuery] string? status, [FromQuery] string? search, [FromQuery] int page = 1, [FromQuery] int pageSize = 20)
     {
         (page, pageSize) = Paging.Normalize(page, pageSize);
 
@@ -33,6 +35,14 @@ public class AdminOrdersController : AdminApiControllerBase
             if (!Enum.TryParse<OrderStatus>(status, ignoreCase: true, out var parsed) || !Enum.IsDefined(parsed))
                 return InvalidStatus();
             query = query.Where(o => o.Status == parsed);
+        }
+
+        // An order number, or part of the customer's name or phone.
+        if (!string.IsNullOrWhiteSpace(search))
+        {
+            var s = search.Trim().TrimStart('#');
+            var id = int.TryParse(s, out var n) ? n : -1;
+            query = query.Where(o => o.Id == id || o.ShippingFullName.Contains(s) || o.ShippingPhone.Contains(s));
         }
 
         var total = await query.CountAsync();
@@ -54,7 +64,7 @@ public class AdminOrdersController : AdminApiControllerBase
     {
         var order = await _orderRepo.GetByIdAsync(id);
         if (order == null) return NotFound();
-        return order.ToDetailDto(Request);
+        return ToDetail(order);
     }
 
     [HttpPut("{id:int}/status")]
@@ -68,8 +78,11 @@ public class AdminOrdersController : AdminApiControllerBase
 
         if (order.Status != status && !await _orderRepo.TryUpdateStatusAsync(id, status))
             return Problem(statusCode: StatusCodes.Status409Conflict, title: "لا يمكن تغيير حالة طلب ملغي.");
-        return order.ToDetailDto(Request);
+        return ToDetail((await _orderRepo.GetByIdAsync(id))!);
     }
+
+    private OrderDetailDto ToDetail(Order order) =>
+        order.ToDetailDto(Request, _whatsApp.BuildReadyForPickupWhatsAppUrl(order).Url);
 
     private ActionResult InvalidStatus() =>
         Problem(statusCode: StatusCodes.Status400BadRequest,

@@ -75,6 +75,20 @@ public class AdminAuthController : ApiControllerBase
         return user.ToAdminDto();
     }
 
+    /// <summary>
+    /// Swaps a still-valid token for a fresh one, so the app stays signed in without ever storing the password.
+    /// The old token is checked against the security stamp first: a blocked or demoted admin gets 401 here.
+    /// </summary>
+    [HttpPost("refresh")]
+    [Authorize(AuthenticationSchemes = JwtBearerDefaults.AuthenticationScheme, Roles = AdminRole)]
+    public async Task<ActionResult<LoginResponse>> Refresh()
+    {
+        var user = await _userManager.FindByIdAsync(CurrentUserId!);
+        if (user == null) return Unauthorized();
+        var (token, expires) = _jwt.CreateToken(user, await _userManager.GetRolesAsync(user));
+        return new LoginResponse(token, "Bearer", expires, user.ToAdminDto());
+    }
+
     /// <summary>Changes the password. Old tokens stop working, so a fresh token is returned.</summary>
     [HttpPost("change-password")]
     [Authorize(AuthenticationSchemes = JwtBearerDefaults.AuthenticationScheme, Roles = AdminRole)]

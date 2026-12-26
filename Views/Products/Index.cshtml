@@ -34,7 +34,7 @@
             @if (!Model.Products.Any())
             {
                 <div class="fs-empty">
-                    <img src="~/img/hero-crate.svg" alt="" />
+                    <img src="~/img/empty-fruit.webp" alt="" width="420" height="300" />
                     @if (filtered) { <h2>مفيش منتجات بالمواصفات دي</h2><p>جرّب كلمة تانية أو شوف كل المنتجات.</p><a asp-action="Index" class="btn btn-success">كل المنتجات</a> }
                     else { <h2>بنرص الفاكهة على الرفوف</h2><p>المنتجات هتظهر هنا أول ما تتضاف.</p> }
                 </div>

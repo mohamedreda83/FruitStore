@@ -1,7 +1,7 @@
 @* Map / current-location helper for any form with Street, City, State, Latitude and Longitude inputs.
    The model is a DOM id suffix that must be unique on the page. *@
 @model string
-<link rel="stylesheet" href="https://unpkg.com/leaflet@@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+<link rel="stylesheet" href="~/lib/leaflet/leaflet.css" asp-append-version="true" />
 <div class="fs-addr-picker mb-3" data-uid="@Model">
     <div class="d-flex flex-wrap gap-2 align-items-center">
         <button type="button" class="btn btn-outline-success btn-sm" data-action="locate" data-uid="@Model"><i class="bi bi-crosshair"></i>موقعي الحالي</button>
@@ -16,5 +16,5 @@
         </div>
     </div>
 </div>
-<script src="https://unpkg.com/leaflet@@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin="" defer></script>
+<script src="~/lib/leaflet/leaflet.js" asp-append-version="true" defer></script>
 <script src="~/js/address-picker.js" asp-append-version="true" defer></script>

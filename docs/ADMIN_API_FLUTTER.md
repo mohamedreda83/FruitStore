@@ -88,6 +88,22 @@ Base URL: `https://<site>/api/admin` (Swagger: `https://<site>/swagger`).
 | GET | `/settings` | |
 | PUT | `/settings` | **multipart**: `SiteName*, Slogan, ShippingFee, WelcomeDiscountEnabled, WelcomeDiscountPercent(1-100), ContactEmail*, ContactPhone, Address, LogoFile` |
 
+### إضافات الإصدار 2
+
+| Method | Path | الوظيفة |
+|---|---|---|
+| POST | `/auth/refresh` | يبدّل توكن شغّال بتوكن جديد (التوكن مدته 30 يوم وبيقف فوراً لو الباسورد أو الدور اتغيّر أو الحساب اتحظر) |
+| GET | `/orders?search=` | رقم الطلب أو جزء من اسم العميل أو موبايله |
+| GET | `/products?filter=low` أو `hidden` | قرب يخلص / مخفي |
+| PUT | `/users/{id}` | `firstName, lastName, email, phoneNumber` |
+| GET | `/notifications?count=50` | `{ unreadCount, items: [{ id, type, title, message, orderId, createdAt, isRead }] }` |
+| POST | `/notifications/{id}/read` و `/notifications/read-all` | تعليم كمقروء |
+
+- تفاصيل الطلب فيها `latitude`, `longitude`, `whatsAppUrl` (رسالة "طلبك جاهز" مكتوبة).
+- الإعدادات فيها `freeDeliveryEnabled/Start/End` و `RemoveLogo`.
+- الكوبون بيلغي رسوم التوصيل بس. `discountPercent` مش مستخدم.
+- سعر العرض لازم معاه بداية ونهاية.
+
 ## 3) أمثلة ردود
 
 **Product**

@@ -1,5 +1,6 @@
 using FruitStore.Api.Dtos;
 using FruitStore.Data;
+using FruitStore.Infrastructure;
 using FruitStore.Models;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -47,11 +48,19 @@ public class AdminDashboardController : AdminApiControllerBase
             .Take(5)
             .ToListAsync();
 
+        // "Today" starts at midnight in Cairo, wherever the server is.
+        var today = DateTime.UtcNow.ToCairo().Date.FromCairo();
+        var todayTotals = await _context.Orders
+            .Where(o => o.CreatedAt >= today && o.Status != OrderStatus.Cancelled)
+            .Select(o => o.Total).ToListAsync();
+        var unread = await _context.AdminNotifications.CountAsync(n => !n.IsRead);
+
         return new DashboardDto(
             totalProducts, activeProducts, totalOrders,
             ordersByStatus[nameof(OrderStatus.Pending)], totalUsers, totalRevenue,
             ordersByStatus,
             recentRows.Select(r => r.ToDto()).ToList(),
-            lowStock.Select(p => p.ToDto(Request)).ToList());
+            lowStock.Select(p => p.ToDto(Request)).ToList(),
+            todayTotals.Count, todayTotals.Sum(), unread);
     }
 }

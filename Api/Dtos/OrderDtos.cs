@@ -20,7 +20,9 @@ public record OrderDetailDto(
     OrderCustomerDto Customer, OrderAddressDto? Address,
     decimal Subtotal, decimal ShippingFee, decimal DiscountAmount, decimal WelcomeDiscountAmount, decimal Total,
     string? CouponCode, decimal? CouponDiscountPercent, string? Notes,
-    List<OrderItemDto> Items, DateTime CreatedAt, DateTime? UpdatedAt);
+    List<OrderItemDto> Items, DateTime CreatedAt, DateTime? UpdatedAt,
+    // wa.me link with the "your order is ready" text filled in; null when the phone number is not a valid mobile
+    double? Latitude, double? Longitude, string? WhatsAppUrl);
 
 public class UpdateOrderStatusRequest
 {

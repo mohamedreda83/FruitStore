@@ -30,6 +30,12 @@ public class AdminSettingsController : AdminApiControllerBase
     public async Task<ActionResult<SiteSettingsDto>> Update([FromForm] SiteSettingsRequest request)
     {
         var files = request.LogoFile is null ? Array.Empty<IFormFile>() : new[] { request.LogoFile };
+        if (request.FreeDeliveryStart > request.FreeDeliveryEnd)
+        {
+            ModelState.AddModelError(nameof(request.FreeDeliveryEnd), "نهاية التوصيل المجاني لازم تكون بعد البداية");
+            return ValidationProblem(ModelState);
+        }
+
         var invalid = ValidateImageFiles(nameof(request.LogoFile), files);
         if (invalid != null) return invalid;
 
@@ -42,6 +48,19 @@ public class AdminSettingsController : AdminApiControllerBase
         settings.ContactEmail = request.ContactEmail.Trim();
         settings.ContactPhone = request.ContactPhone ?? string.Empty;
         settings.Address = request.Address;
+
+        if (request.FreeDeliveryEnabled is { } freeDelivery)
+        {
+            settings.FreeDeliveryEnabled = freeDelivery;
+            settings.FreeDeliveryStartUtc = request.FreeDeliveryStart.AsUtc();
+            settings.FreeDeliveryEndUtc = request.FreeDeliveryEnd.AsUtc();
+        }
+
+        if (request.RemoveLogo && request.LogoFile == null)
+        {
+            _imageService.DeleteImage(settings.LogoPath);
+            settings.LogoPath = null;
+        }
 
         if (request.LogoFile != null)
         {

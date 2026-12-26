@@ -67,6 +67,9 @@ public class ProductFormRequest : IValidatableObject
         if (OfferPrice.HasValue && OfferPrice.Value >= Price)
             yield return new ValidationResult("سعر العرض يجب أن يكون أقل من السعر الأصلي", new[] { nameof(OfferPrice) });
 
+        // Without both dates the price would be saved but the offer would never start.
+        if (OfferPrice.HasValue && (!OfferStartDate.HasValue || !OfferEndDate.HasValue))
+            yield return new ValidationResult("حدّد بداية ونهاية العرض", new[] { nameof(OfferStartDate) });
         if (OfferStartDate.HasValue && OfferEndDate.HasValue && OfferEndDate.Value < OfferStartDate.Value)
             yield return new ValidationResult("تاريخ انتهاء العرض يجب أن يكون بعد تاريخ البدء", new[] { nameof(OfferEndDate) });
     }

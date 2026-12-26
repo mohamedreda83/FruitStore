@@ -331,6 +331,9 @@ public class SiteSettingsViewModel
     public IFormFile? LogoFile        { get; set; }
     public string?    CurrentLogoPath { get; set; }
 
+    [Display(Name="ارجع للوجو الأساسي")]
+    public bool RemoveLogo { get; set; }
+
     [Required][Range(0, 9999999)]
     [Display(Name="رسوم التوصيل (جنيه مصري)")]
     public decimal ShippingFee { get; set; }

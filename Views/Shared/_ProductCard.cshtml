@@ -15,19 +15,20 @@
     <div class="fs-product-body">
         <span class="fs-product-cat">@Model.Category</span>
         <a asp-controller="Products" asp-action="Details" asp-route-id="@Model.Id" class="fs-product-name">@Model.Name</a>
-        <div class="fs-price-row">
-            <span class="fs-price">@Model.EffectivePrice.Money() <small>ج</small></span>
-            <span class="fs-unit">/ @Model.Unit</span>
-            @if (Model.HasActiveOffer) { <span class="fs-price-old">@Model.Price.Money() ج</span> }
+        <div class="fs-product-foot">
+            <div class="fs-price-row">
+                <span class="fs-price">@Model.EffectivePrice.Money() <small>ج</small></span>
+                <span class="fs-unit">/ @Model.Unit</span>
+                @if (Model.HasActiveOffer) { <span class="fs-price-old">@Model.Price.Money() ج</span> }
+            </div>
+            @if (Model.StockQuantity > 0)
+            {
+                <form method="post" asp-controller="Products" asp-action="AddToCart" class="fs-add-form">
+                    <input type="hidden" name="productId" value="@Model.Id" />
+                    <input type="hidden" name="quantity" value="@minQty" />
+                    <button type="submit" class="fs-plus" aria-label="أضف @Model.Name للسلة"><i class="bi bi-plus-lg"></i></button>
+                </form>
+            }
         </div>
-        @if (Model.StockQuantity > 0)
-        {
-            <form method="post" asp-controller="Products" asp-action="AddToCart" class="fs-add-form mt-auto">
-                <input type="hidden" name="productId" value="@Model.Id" />
-                <input type="hidden" name="quantity" value="@minQty" />
-                <button type="submit" class="btn btn-success fs-btn-add"><i class="bi bi-basket2"></i><span>أضف للسلة</span></button>
-            </form>
-        }
-        else { <button type="button" class="btn btn-outline-secondary fs-btn-add" disabled>غير متاح حالياً</button> }
     </div>
 </article>

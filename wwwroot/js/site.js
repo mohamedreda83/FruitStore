@@ -91,7 +91,7 @@
     document.querySelectorAll('form.fs-add-form').forEach(function (form) {
       form.addEventListener('submit', function (e) {
         e.preventDefault();
-        var btn = form.querySelector('.fs-btn-add');
+        var btn = form.querySelector('button[type=submit]');
         if (btn.disabled) return;
         btn.disabled = true;
         fetch(form.action, { method: 'POST', body: new FormData(form), headers: { 'X-Requested-With': 'XMLHttpRequest' } })
@@ -104,10 +104,19 @@
           .then(function (data) {
             flyToCart(btn);
             setCartCount(data.count);
+            var icon = btn.querySelector('i');
+            if (!btn.fsIcon) btn.fsIcon = icon.className;
             var label = btn.querySelector('span');
             btn.classList.add('added');
-            label.textContent = 'اتضاف';
-            setTimeout(function () { btn.classList.remove('added'); label.textContent = 'أضف للسلة'; }, 1500);
+            icon.className = 'bi bi-check-lg';
+            if (label) label.textContent = 'اتضاف';
+            if (navigator.vibrate) navigator.vibrate(12);
+            clearTimeout(btn.fsTimer);
+            btn.fsTimer = setTimeout(function () {
+              btn.classList.remove('added');
+              icon.className = btn.fsIcon;
+              if (label) label.textContent = 'أضف للسلة';
+            }, 1500);
           })
           .catch(function (err) { toast(err instanceof TypeError ? 'الاتصال وقع، جرّب تاني.' : err.message, true); })
           .then(function () { btn.disabled = false; });

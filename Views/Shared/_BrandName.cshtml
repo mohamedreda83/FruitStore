@@ -1,0 +1,3 @@
+@model string
+@{ var i = Model.Trim().LastIndexOf(' '); }
+<span>@if (i > 0) { @Model[..i] @(" ") <b>@Model[(i + 1)..]</b> } else { @Model }</span>

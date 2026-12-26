@@ -66,7 +66,7 @@ curl https://localhost:7250/api/admin/dashboard -k -H "Authorization: Bearer <to
 
 ## اللي اتأكدت منه واللي لأ
 
-- ✅ كود `Api/` اتعمله compile-check (0 errors / 0 warnings) على .NET 8 مقابل stubs للباكيدجات الناقصة (EF Core / JwtBearer).
+- ✅ كود `Api/` اتعمله compile-check (0 errors / 0 warnings) على .NET 10 مقابل stubs للباكيدجات الناقصة (EF Core / JwtBearer).
 - ✅ `Program.cs` مفيهوش syntax errors.
 - ⚠️ **ماقدرتش أعمل build كامل ولا أشغّل الـ API**: البيئة عندي مفيهاش NuGet ولا اتصال بالـ database. فأول حاجة تعملها `dotnet build` عندك، ولو طلع أي error ابعتهولي وأصلحه.
 - ⚠️ الـ endpoints ماتجرّبتش على بيانات حقيقية — جرّبها من Swagger الأول.

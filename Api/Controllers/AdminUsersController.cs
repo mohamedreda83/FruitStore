@@ -35,7 +35,9 @@ public class AdminUsersController : AdminApiControllerBase
         {
             var s = search.Trim();
             query = query.Where(u => (u.Email != null && u.Email.Contains(s)) ||
-                                     u.FirstName.Contains(s) || u.LastName.Contains(s));
+                                     u.FirstName.Contains(s) || u.LastName.Contains(s) ||
+                                     (u.UserName != null && u.UserName.Contains(s)) ||
+                                     (u.PhoneNumber != null && u.PhoneNumber.Contains(s)));
         }
 
         var total = await query.CountAsync();
@@ -60,6 +62,37 @@ public class AdminUsersController : AdminApiControllerBase
 
         return new PagedResult<UserDto>(items, page, pageSize, total);
     }
+
+    /// <summary>Edit a customer's or admin's name, email and phone (same rules as the website).</summary>
+    [HttpPut("{id}")]
+    public async Task<ActionResult<UserDto>> Update(string id, [FromBody] UserUpdateRequest request)
+    {
+        var user = await _userManager.FindByIdAsync(id);
+        if (user == null) return NotFound();
+
+        var email = request.Email.Trim();
+        if (!string.Equals(user.Email, email, StringComparison.OrdinalIgnoreCase))
+        {
+            var result = await _userManager.SetEmailAsync(user, email);
+            if (!result.Succeeded) return Failed(result);
+            // Staff may sign in with a user name; customers' user name follows their email.
+            if (user.UserName?.Contains('@') == true)
+                await _userManager.SetUserNameAsync(user, email);
+        }
+
+        user.FirstName = request.FirstName.Trim();
+        user.LastName = request.LastName?.Trim() ?? string.Empty;
+        user.PhoneNumber = string.IsNullOrWhiteSpace(request.PhoneNumber) ? null : request.PhoneNumber.Trim();
+        user.UpdatedAt = DateTime.UtcNow;
+
+        var saved = await _userManager.UpdateAsync(user);
+        if (!saved.Succeeded) return Failed(saved);
+        return user.ToDto(await _userManager.GetRolesAsync(user));
+    }
+
+    private ObjectResult Failed(IdentityResult result) =>
+        Problem(statusCode: StatusCodes.Status400BadRequest,
+            title: string.Join(" | ", result.Errors.Select(e => e.Description).Distinct()));
 
     /// <summary>Lock / unlock a customer account (same logic as the website).</summary>
     [HttpPost("{id}/toggle-lock")]

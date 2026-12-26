@@ -25,10 +25,23 @@ public class AdminProductsController : AdminApiControllerBase
     /// <summary>All products (including hidden ones), newest first.</summary>
     [HttpGet]
     public async Task<ActionResult<PagedResult<ProductDto>>> List(
-        [FromQuery] string? search, [FromQuery] string? category,
+        [FromQuery] string? search, [FromQuery] string? category, [FromQuery] string? filter,
         [FromQuery] int page = 1, [FromQuery] int pageSize = 15)
     {
         (page, pageSize) = Paging.Normalize(page, pageSize);
+
+        // low = running out, hidden = not shown in the shop
+        if (filter is "low" or "hidden")
+        {
+            var query = _context.Products.AsNoTracking().Include(p => p.Images)
+                .Where(p => filter == "low" ? p.IsActive && p.StockQuantity <= 10 : !p.IsActive);
+            if (!string.IsNullOrWhiteSpace(category)) query = query.Where(p => p.Category == category);
+            if (!string.IsNullOrWhiteSpace(search)) query = query.Where(p => p.Name.Contains(search.Trim()));
+            var count = await query.CountAsync();
+            var rows = await query.OrderBy(p => p.StockQuantity).ThenBy(p => p.Id)
+                .Skip((page - 1) * pageSize).Take(pageSize).ToListAsync();
+            return new PagedResult<ProductDto>(rows.Select(p => p.ToDto(Request)).ToList(), page, pageSize, count);
+        }
 
         var items = await _productRepo.GetPagedAsync(page, pageSize, category, search, includeInactive: true);
         var total = await _productRepo.GetFilteredCountAsync(category, search, includeInactive: true);

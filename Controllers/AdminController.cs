@@ -633,6 +633,11 @@ public class AdminController : Controller
             _imageService.DeleteImage(settings.LogoPath);
             settings.LogoPath = newLogo;
         }
+        else if (model.RemoveLogo)
+        {
+            _imageService.DeleteImage(settings.LogoPath);
+            settings.LogoPath = null;
+        }
 
         await _settingsRepo.UpdateAsync(settings);
         TempData["Success"] = "تم حفظ إعدادات الموقع.";

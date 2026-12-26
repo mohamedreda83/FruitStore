@@ -40,7 +40,7 @@ public static class ApiMapper
         new(r.Id, r.Status.ToString(), r.DeliveryType.ToString(), r.CustomerName, r.Phone,
             r.Total, r.ItemsCount, r.CreatedAt.AsUtc());
 
-    public static OrderDetailDto ToDetailDto(this Order o, HttpRequest request)
+    public static OrderDetailDto ToDetailDto(this Order o, HttpRequest request, string? whatsAppUrl = null)
     {
         var customer = new OrderCustomerDto(
             o.UserId, o.ShippingFullName, o.User?.Email ?? o.GuestEmail, o.ShippingPhone, o.UserId == null);
@@ -59,14 +59,15 @@ public static class ApiMapper
             o.Id, o.Status.ToString(), o.DeliveryType.ToString(), customer, address,
             o.Subtotal, o.ShippingFee, o.DiscountAmount, o.WelcomeDiscountAmount, o.Total,
             o.CouponCode, o.CouponDiscountPercent, o.Notes,
-            items, o.CreatedAt.AsUtc(), o.UpdatedAt.AsUtc());
+            items, o.CreatedAt.AsUtc(), o.UpdatedAt.AsUtc(),
+            (double?)o.ShippingLatitude, (double?)o.ShippingLongitude, whatsAppUrl);
     }
 
     public static UserDto ToDto(this ApplicationUser u, IEnumerable<string> roles) =>
         new(u.Id, u.FirstName, u.LastName, $"{u.FirstName} {u.LastName}".Trim(),
             u.Email, u.PhoneNumber, roles.ToList(),
             u.LockoutEnd.HasValue && u.LockoutEnd.Value > DateTimeOffset.UtcNow,
-            u.CreatedAt.AsUtc());
+            u.CreatedAt.AsUtc(), u.UserName);
 
     public static AdminUserDto ToAdminDto(this ApplicationUser u) =>
         new(u.Id, u.Email ?? string.Empty, u.FirstName, u.LastName, $"{u.FirstName} {u.LastName}".Trim(), u.PhoneNumber);
@@ -78,5 +79,6 @@ public static class ApiMapper
     public static SiteSettingsDto ToDto(this SiteSettings s, HttpRequest request) =>
         new(s.Id, s.SiteName, s.Slogan, request.ToAbsoluteUrl(s.LogoPath), s.ShippingFee,
             s.WelcomeDiscountEnabled, s.WelcomeDiscountPercent,
-            s.ContactEmail, s.ContactPhone, s.Address, s.UpdatedAt.AsUtc());
+            s.ContactEmail, s.ContactPhone, s.Address, s.UpdatedAt.AsUtc(),
+            s.FreeDeliveryEnabled, s.FreeDeliveryStartUtc.AsUtc(), s.FreeDeliveryEndUtc.AsUtc(), s.IsFreeDeliveryActiveNow);
 }

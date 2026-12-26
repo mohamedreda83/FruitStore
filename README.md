@@ -14,11 +14,11 @@
 
 ## التقنيات
 
-ASP.NET Core 8 MVC، Entity Framework Core، SQL Server، Identity و JWT، SignalR، Firebase Cloud Messaging.
+ASP.NET Core 10 MVC، Entity Framework Core، SQL Server، Identity و JWT، SignalR، Firebase Cloud Messaging.
 
 ## التشغيل على جهازك
 
-محتاج .NET 8 SDK و SQL Server محلي.
+محتاج .NET 10 SDK و SQL Server محلي.
 
 ```powershell
 dotnet run --launch-profile http
@@ -38,6 +38,10 @@ dotnet run --launch-profile http
 dotnet run -- create-admins secrets/admins.json
 ```
 
+## تطبيق الإدارة (أندرويد)
+
+الكود في [alfkhany_admin/alfkhany_admin](alfkhany_admin/alfkhany_admin)، وخطوات البناء في الـ README بتاعه.
+
 ## النشر
 
 1. انسخ `appsettings.Production.example.json` باسم `appsettings.Production.json` واملأ القيم.
@@ -51,6 +55,10 @@ dotnet run -- create-admins secrets/admins.json
 
 - [إعداد الـ API](docs/ADMIN_API_SETUP.md)
 - [ربط تطبيق Flutter](docs/ADMIN_API_FLUTTER.md)
+
+## الصور
+
+صور الفاكهة من Wikimedia Commons برخصة CC0 أو ملكية عامة.
 
 ---
 

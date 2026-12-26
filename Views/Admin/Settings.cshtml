@@ -6,7 +6,8 @@
     <div class="card"><div class="card-body"><h2>المتجر</h2><div class="row g-3">
         <div class="col-md-6"><label asp-for="SiteName" class="form-label"></label><input asp-for="SiteName" class="form-control" required /></div>
         <div class="col-md-6"><label asp-for="Slogan" class="form-label"></label><input asp-for="Slogan" class="form-control" /></div>
-        <div class="col-12"><label asp-for="LogoFile" class="form-label">اللوجو</label><div class="d-flex align-items-center gap-3"><img src="@(string.IsNullOrEmpty(Model.CurrentLogoPath) ? "/img/logo.svg" : Model.CurrentLogoPath)" alt="اللوجو الحالي" width="56" height="56" style="object-fit:contain" /><input asp-for="LogoFile" type="file" class="form-control" accept="image/jpeg,image/png,image/webp" /></div></div>
+        <div class="col-12"><label asp-for="LogoFile" class="form-label">اللوجو</label><div class="d-flex align-items-center gap-3"><img src="@(string.IsNullOrEmpty(Model.CurrentLogoPath) ? "/img/logo.svg" : Model.CurrentLogoPath)" alt="اللوجو الحالي" width="56" height="56" style="object-fit:contain" /><input asp-for="LogoFile" type="file" class="form-control" accept="image/jpeg,image/png,image/webp" /></div>
+            @if (!string.IsNullOrEmpty(Model.CurrentLogoPath)) { <div class="form-check mt-2"><input asp-for="RemoveLogo" class="form-check-input" /><label asp-for="RemoveLogo" class="form-check-label"></label></div> }</div>
     </div></div></div>
     <div class="card"><div class="card-body"><h2>التواصل</h2><p class="text-muted">بيظهر في أول الصفحة والفوتر. سيب الخانة فاضية لو مش عايزها تظهر.</p><div class="row g-3">
         <div class="col-md-6"><label asp-for="ContactPhone" class="form-label"></label><input asp-for="ContactPhone" class="form-control" type="tel" dir="ltr" style="text-align:right" /></div>

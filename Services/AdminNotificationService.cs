@@ -99,7 +99,8 @@ public class AdminNotificationService : IAdminNotificationService
                         Data = new Dictionary<string, string>
                         {
                             ["type"] = notification.Type.ToString(),
-                            ["id"] = notification.Id.ToString()
+                            ["id"] = notification.Id.ToString(),
+                            ["url"] = url ?? "" // lets the app open the order when the notification is tapped
                         }
                     };
 

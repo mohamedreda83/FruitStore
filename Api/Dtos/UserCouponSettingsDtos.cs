@@ -5,7 +5,26 @@ namespace FruitStore.Api.Dtos;
 // ─── Users ───────────────────────────────────────────
 public record UserDto(
     string Id, string FirstName, string LastName, string FullName,
-    string? Email, string? PhoneNumber, List<string> Roles, bool IsLocked, DateTime CreatedAt);
+    string? Email, string? PhoneNumber, List<string> Roles, bool IsLocked, DateTime CreatedAt, string? UserName);
+
+public class UserUpdateRequest
+{
+    [Required(ErrorMessage = "الاسم الأول مطلوب"), MaxLength(100)]
+    public string FirstName { get; set; } = string.Empty;
+
+    [MaxLength(100)]
+    public string? LastName { get; set; }
+
+    [Required(ErrorMessage = "البريد الإلكتروني مطلوب"), EmailAddress(ErrorMessage = "صيغة البريد غير صحيحة"), MaxLength(256)]
+    public string Email { get; set; } = string.Empty;
+
+    [MaxLength(30)]
+    public string? PhoneNumber { get; set; }
+}
+
+// ─── Notifications ───────────────────────────────────
+public record NotificationDto(int Id, string Type, string Title, string Message, int? OrderId, DateTime CreatedAt, bool IsRead);
+public record NotificationListDto(int UnreadCount, List<NotificationDto> Items);
 
 // ─── Coupons ─────────────────────────────────────────
 public record CouponDto(
@@ -21,7 +40,8 @@ public class CouponRequest
     [MaxLength(200)]
     public string? Description { get; set; }
 
-    [Range(1, 100, ErrorMessage = "النسبة بين 1 و 100")]
+    /// <summary>Not used: every coupon waives the delivery fee. Accepted so older app versions keep working.</summary>
+    [Range(0, 100, ErrorMessage = "النسبة بين 0 و 100")]
     public decimal DiscountPercent { get; set; }
 
     [Range(1, int.MaxValue, ErrorMessage = "الحد الأقصى للاستخدام يجب أن يكون 1 على الأقل")]
@@ -36,7 +56,8 @@ public class CouponRequest
 public record SiteSettingsDto(
     int Id, string SiteName, string Slogan, string? LogoUrl, decimal ShippingFee,
     bool WelcomeDiscountEnabled, decimal WelcomeDiscountPercent,
-    string ContactEmail, string ContactPhone, string? Address, DateTime UpdatedAt);
+    string ContactEmail, string ContactPhone, string? Address, DateTime UpdatedAt,
+    bool FreeDeliveryEnabled, DateTime? FreeDeliveryStart, DateTime? FreeDeliveryEnd, bool FreeDeliveryActiveNow);
 
 /// <summary>multipart/form-data (because of the optional logo file).</summary>
 public class SiteSettingsRequest
@@ -64,6 +85,14 @@ public class SiteSettingsRequest
     [MaxLength(500)]
     public string? Address { get; set; }
 
+    /// <summary>Leave out to keep the free-delivery period as it is (older app versions do not send it).</summary>
+    public bool? FreeDeliveryEnabled { get; set; }
+    public DateTime? FreeDeliveryStart { get; set; }
+    public DateTime? FreeDeliveryEnd { get; set; }
+
+    /// <summary>true = go back to the shop's built-in logo.</summary>
+    public bool RemoveLogo { get; set; }
+
     /// <summary>Optional new logo (jpg / jpeg / png / webp, max 5 MB).</summary>
     public IFormFile? LogoFile { get; set; }
 }
@@ -72,4 +101,5 @@ public class SiteSettingsRequest
 public record DashboardDto(
     int TotalProducts, int ActiveProducts, int TotalOrders, int PendingOrders, int TotalUsers,
     decimal TotalRevenue, Dictionary<string, int> OrdersByStatus,
-    List<OrderListItemDto> RecentOrders, List<ProductDto> LowStockProducts);
+    List<OrderListItemDto> RecentOrders, List<ProductDto> LowStockProducts,
+    int TodayOrders, decimal TodayRevenue, int UnreadNotifications);

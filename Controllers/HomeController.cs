@@ -19,6 +19,10 @@ public class HomeController : Controller
         var featured = products.Where(p => p.HasActiveOffer || p.StockQuantity > 0)
                                .Take(8)
                                .ToList();
+        ViewBag.Categories = products.Where(p => !string.IsNullOrWhiteSpace(p.Category))
+                                     .GroupBy(p => p.Category)
+                                     .Select(g => (Name: g.Key, Image: g.Select(p => p.PrimaryImage).FirstOrDefault(i => i != null)))
+                                     .ToList();
         return View(featured);
     }
 }

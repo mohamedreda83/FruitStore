@@ -57,6 +57,7 @@ public class Order
 
     public int?    CouponId              { get; set; }
     [MaxLength(50)] public string? CouponCode           { get; set; }
+    [Column(TypeName = "decimal(18,2)")]
     public decimal? CouponDiscountPercent { get; set; }
 
     /// <summary>How the free/discounted delivery on this order was granted, if any:

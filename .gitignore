@@ -26,3 +26,11 @@ App_Data/
 wwwroot/images/products/*
 !wwwroot/images/products/.gitkeep
 wwwroot/images/logos/
+
+# Admin app: Firebase config, signing keys and archives stay local
+google-services.json
+GoogleService-Info.plist
+key.properties
+*.jks
+*.keystore
+*.rar
