@@ -66,7 +66,7 @@ dotnet run -- set-settings-password secrets/settings-password.txt
 
 ## النشر
 
-1. انسخ `appsettings.Production.example.json` باسم `appsettings.Production.json` واملأ القيم.
+1. انسخ `appsettings.Example.json` باسم `appsettings.Production.json` واملأ القيم.
 2. حط ملف `firebase-adminsdk.json` لو عايز إشعارات الموبايل.
 3. حط باسورد النشر في `secrets/deploy-password.txt` أو المتغير `DEPLOY_PASSWORD`.
 4. شغّل `deploy.ps1`.

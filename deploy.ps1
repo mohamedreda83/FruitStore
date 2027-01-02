@@ -7,14 +7,14 @@ Set-Location $PSScriptRoot
 $site = 'site56046'
 $password = $env:DEPLOY_PASSWORD
 if (-not $password) { $password = (Get-Content 'secrets/deploy-password.txt' -Raw).Trim() }
-if (-not (Test-Path 'appsettings.Production.json')) { throw 'appsettings.Production.json is missing (see appsettings.Production.example.json).' }
+if (-not (Test-Path 'appsettings.Production.json')) { throw 'appsettings.Production.json is missing (see appsettings.Example.json).' }
 
 if (Test-Path publish) { Remove-Item publish -Recurse -Force }
 dotnet publish -c Release -o publish
 if ($LASTEXITCODE) { throw 'Build failed.' }
 
 # Never ship local-only files: the server keeps its own App_Data (login keys) and logs.
-foreach ($p in 'App_Data', 'secrets', 'logs', 'appsettings.Development.json', 'appsettings.Production.example.json') {
+foreach ($p in 'App_Data', 'secrets', 'logs', 'appsettings.Development.json', 'appsettings.Example.json') {
     if (Test-Path "publish/$p") { Remove-Item "publish/$p" -Recurse -Force }
 }
 

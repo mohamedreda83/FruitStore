@@ -32,7 +32,7 @@
 
   <ItemGroup>
     <!-- Local-only files that must never reach the server. -->
-    <Content Update="appsettings.Development.json;secrets/**" CopyToPublishDirectory="Never" />
+    <Content Update="appsettings.Development.json;appsettings.Example.json;secrets/**" CopyToPublishDirectory="Never" />
     <Content Update="firebase-adminsdk.json;appsettings.Production.json" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
 

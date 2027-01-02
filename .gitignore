@@ -3,13 +3,16 @@ appsettings.Production.json
 appsettings.*.local.json
 firebase-adminsdk*.json
 secrets/
+*.pubxml
 *.pubxml.user
+*.publishsettings
 *.pfx
 .env
 
 # Build output and deploy leftovers
 bin/
 obj/
+node_modules/
 publish/
 deploy.log
 logs/

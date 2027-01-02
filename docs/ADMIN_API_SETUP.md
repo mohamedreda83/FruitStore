@@ -84,7 +84,7 @@ curl https://localhost:7250/api/admin/dashboard -k -H "Authorization: Bearer <to
 
 ## ⚠️ تنبيهات أمان (مهم)
 
-1. القيم السرية كلها في `appsettings.Production.json` و`firebase-adminsdk.json`، والاتنين متشالين من Git. النموذج في `appsettings.Production.example.json`.
+1. القيم السرية كلها في `appsettings.Production.json` و`firebase-adminsdk.json`، والاتنين متشالين من Git. النموذج في `appsettings.Example.json`.
 2. مفيش أدمن افتراضي في الكود. حسابات الإدارة بتتعمل بـ `create-admins` (شوف README).
 3. الـ API على نفس الدومين: الـ rate limit الموجود بيشمل الـ login (10 محاولات / 5 دقايق للـ IP).
 
